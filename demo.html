@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>window.VELOX_DEMO = 1</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velox PC optimizer</title>
+<meta name="claude:search" content="Velox is a Windows PC optimization app for gamers. A dark dashboard shows live CPU, GPU and RAM graphs, a Game Mode that detects and boosts games, over 100 one-click reversible Windows, hardware, input latency, ping and privacy tweaks split into Free, Premium and Premium Pro plans, a junk file cleaner, a startup app manager, restore points and BIOS checks. Installed as a desktop app it reads and tunes the real PC; in a browser it shows sample data. Similar to FPS boosters and tweaking utilities.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Unbounded:wght@800&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
+<style>
+:root{color-scheme:dark;--bg:#08090c;--side:#0b0c10;--card:#101116;--card2:#15161c;--sunk:#0b0c10;--line:#1c1e25;--line2:#272a34;--ink:#f2f3f6;--mute:#8a8f9c;--dim:#5c606c;--acc:#ff3b5c;--acc2:#ff7a59;--accs:rgba(255,59,92,.14);--ok:#34d399;--oks:rgba(52,211,153,.12);--warn:#fbbf24;--warns:rgba(251,191,36,.12);--blue:#4da3ff;--teal:#2dd4bf;--r:16px;--f:'Geist','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;--fd:'Unbounded','Geist','Segoe UI',sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);height:100%}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{font:800 19px/1 var(--fd);letter-spacing:-.01em}
+.brand .ver{margin-left:auto;font-size:12px;color:var(--mute);border:1px solid var(--line2);border-radius:20px;padding:2px 8px}
+.navg{font-size:12.5px;color:var(--dim);margin:16px 12px 6px}
+.nv{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;color:#9aa0ad;font-weight:500;font-size:14.5px;text-decoration:none;position:relative;transition:background .15s,color .15s}
+.nv:hover{background:#121318;color:var(--ink)}
+.nv.on{background:#16171e;color:#fff}
+.nv.on svg{color:var(--acc)}
+.nv.hot{color:var(--acc)}
+.nv .cnt{margin-left:auto;font-size:12px;color:var(--mute);background:#17181f;border-radius:20px;padding:1px 8px}
+.nv .dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--accs)}
+.me{margin-top:auto;display:flex;align-items:center;gap:11px;background:#111217;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.av{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.me b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto;padding:26px clamp(16px,3vw,34px) 48px}
+.mbar{display:none}
+
+/* header */
+.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:30px;line-height:1.1;font-weight:650;margin:0;letter-spacing:-.02em}
+.top p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.top .acts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(255,59,92,.12),rgba(255,59,92,.02));border:1px solid rgba(255,59,92,.25);border-radius:14px;padding:10px 14px;margin-bottom:18px;font-size:14px}
+.banner span{flex:1;min-width:200px;color:#d9dbe2}
+.banner.warn{background:var(--warns);border-color:rgba(251,191,36,.3)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:11px;font-weight:600;font-size:14px;background:#191a21;border:1px solid var(--line2);white-space:nowrap;transition:transform .1s,background .15s,border-color .15s,opacity .15s}
+.btn:hover{background:#1f2029;border-color:#33364a}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 8px 24px -10px rgba(255,59,92,.7)}
+.btn.pri:hover{background:#ff5270}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn.ok{background:var(--oks);border-color:rgba(52,211,153,.3);color:var(--ok)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.ibtn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--mute);border:1px solid transparent}
+.ibtn:hover{background:#1a1b22;color:var(--ink);border-color:var(--line2)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.s2{grid-column:span 2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.card h2,.card h3{margin:0;font-size:15.5px;font-weight:600;display:flex;align-items:center;gap:9px}
+.card h2 svg{color:var(--mute)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ch .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.sub{color:var(--mute);font-size:13.5px}
+.big{font-size:40px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:20px;padding:3px 10px;background:#1a1b22;color:var(--mute);border:1px solid var(--line2);white-space:nowrap}
+.chip.ok{background:var(--oks);color:var(--ok);border-color:rgba(52,211,153,.28)}
+.chip.acc{background:var(--accs);color:#ff7a8f;border-color:rgba(255,59,92,.3)}
+.chip.warn{background:var(--warns);color:var(--warn);border-color:rgba(251,191,36,.28)}
+.chip svg.i{width:13px;height:13px}
+.sunk{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+
+/* home top tiles */
+.tile{display:flex;flex-direction:column;gap:12px;min-height:150px}
+.tile .tt{display:flex;align-items:center;gap:10px}
+.tile .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#181920;border:1px solid var(--line2);color:var(--ink)}
+.tile .tt .btn{margin-left:auto}
+.tile .bt{margin-top:auto;display:flex;align-items:flex-end;gap:12px}
+.glow::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 160px at 85% -10%,rgba(255,59,92,.22),transparent 70%);pointer-events:none}
+.dots::after{content:"";position:absolute;right:-10px;top:-10px;width:220px;height:130px;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.2px);background-size:9px 9px;mask-image:radial-gradient(closest-side,#000,transparent);-webkit-mask-image:radial-gradient(closest-side,#000,transparent);pointer-events:none}
+.ring{width:64px;height:64px;flex:none}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:#1d1f27}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring text{fill:var(--ink);font:700 18px var(--f);text-anchor:middle;dominant-baseline:central}
+
+/* chart */
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{height:30px;padding:0 14px;border-radius:7px;font-size:13px;font-weight:600;color:var(--dim)}
+.seg button.on{background:#1c1d25;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.readout{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.readout .sub b{color:var(--ink);font-weight:600}
+.chart{width:100%;height:230px;display:block}
+.chart text{fill:#4d515c;font:12px var(--f)}
+.chart .grid line{stroke:#1a1c23;stroke-dasharray:3 5}
+
+/* game card */
+.gm{display:flex;flex-direction:column;gap:10px}
+.gbox{display:flex;align-items:center;gap:12px}
+.gicon{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(150deg,#2a5bd7,#1b2c6b);overflow:hidden}
+.gicon img{width:32px;height:32px;image-rendering:auto}
+.gicon.none{background:#181920;color:var(--dim)}
+.gbox b{display:block;font-size:15px}
+.gbox small{display:block;color:var(--mute);font-size:13px}
+.gbox .ibtn{margin-left:auto}
+.lbl{font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.gm .acts{display:flex;gap:10px;margin-top:auto}
+.gm .acts .btn{flex:1}
+
+/* lists */
+.kv{display:flex;flex-direction:column}
+.kv div{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.kv div:first-child{border-top:0;padding-top:0}
+.kv svg{color:var(--dim)}
+.kv span{color:var(--mute);font-size:13.5px;width:84px;flex:none}
+.kv b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.procs{display:flex;flex-direction:column;gap:11px}
+.proc{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px;gap:10px;align-items:center;font-size:13.5px}
+.proc .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:6px;border-radius:6px;background:#1b1d24;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--acc);transition:width .6s ease}
+.proc em{font-style:normal;color:var(--mute);text-align:right}
+.mini{display:flex;flex-direction:column;gap:4px}
+
+/* tweak rows */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;height:42px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:0 14px;color:var(--dim)}
+.search input{flex:1;background:none;border:0;outline:0;font-size:16px;color:var(--ink);height:100%}
+.list{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.tw{display:flex;gap:14px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
+.tw:first-child{border-top:0}
+.tw .ic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;background:#16171e;border:1px solid var(--line2);color:var(--mute)}
+.tw.on .ic{color:var(--acc);background:var(--accs);border-color:rgba(255,59,92,.25)}
+.tw .tx{flex:1}
+.tw .tx b{font-weight:600;font-size:14.5px}
+.tw .tx p{margin:3px 0 7px;color:var(--mute);font-size:13.5px;line-height:1.45;max-width:72ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;color:var(--mute);background:#16171d;border:1px solid var(--line);border-radius:6px;padding:1px 7px;display:inline-flex;align-items:center;gap:5px}
+.tag svg.i{width:12px;height:12px}
+.tag.hi{color:#ff8197;border-color:rgba(255,59,92,.28);background:rgba(255,59,92,.07)}
+.tag.md{color:var(--warn);border-color:rgba(251,191,36,.25);background:rgba(251,191,36,.06)}
+.tag.ok{color:var(--ok);border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.06)}
+.sw{width:46px;height:26px;border-radius:26px;background:#22242d;position:relative;flex:none;transition:background .2s;border:1px solid #2c2f3a}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#8a8f9c;transition:transform .2s,background .2s}
+.sw[aria-checked=true]{background:var(--acc);border-color:var(--acc)}
+.sw[aria-checked=true]::after{transform:translateX(20px);background:#fff}
+.sw.busy::after{background:transparent;border:2px solid #fff;border-right-color:transparent;animation:spin .7s linear infinite}
+.swrap{padding:9px;margin:-9px;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cathead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.meter{flex:1;min-width:200px}
+.meter .bar{height:8px}
+
+/* cleaner / startup / backups */
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero .big{font-size:48px}
+.ck{width:22px;height:22px;border-radius:7px;border:1.5px solid #3a3d4a;display:grid;place-items:center;flex:none;color:transparent;transition:background .15s}
+.ck[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ck svg.i{width:14px;height:14px;stroke-width:3}
+.size{font-weight:600;font-size:14.5px;white-space:nowrap;text-align:right;min-width:80px}
+.app-ic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
+.app-ic.img{background:#16171e;border:1px solid var(--line2);transition:transform .35s var(--spring)}
+.app-ic img{width:28px;height:28px;display:block}
+@media (hover:hover){.tw:hover .app-ic.img{transform:scale(1.08) rotate(-4deg)}}
+.tl{display:flex;flex-direction:column}
+.tl div{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:flex-start;font-size:14px}
+.tl div:first-child{border-top:0}
+.tl time{color:var(--dim);font-size:13px;width:92px;flex:none}
+.tl i{width:8px;height:8px;border-radius:50%;background:var(--acc);margin-top:7px;flex:none}
+.tl i.ok{background:var(--ok)}
+.tl i.mu{background:var(--dim)}
+.empty{color:var(--mute);font-size:14px;padding:18px 0;text-align:center}
+.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.preset{text-align:left;background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
+.preset:hover{border-color:var(--line2)}
+.preset.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.preset b{font-size:15px}
+.preset ul{margin:4px 0 0;padding-left:18px;color:var(--mute);font-size:13px;line-height:1.6}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games .chip{font-weight:500;padding:5px 11px}
+.games .chip.run{color:#fff;border-color:var(--acc)}
+.games .chip.run::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.games .chip button{color:var(--dim);margin-left:2px}
+.addg{display:flex;gap:8px;margin-top:12px}
+.addg input{flex:1;height:40px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;outline:0}
+.addg input:focus{border-color:var(--acc)}
+.chk{display:flex;gap:14px;align-items:flex-start}
+.chk .st{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center}
+.chk .st.ok{background:var(--oks);color:var(--ok)}
+.chk .st.warn{background:var(--warns);color:var(--warn)}
+.chk .st.mu{background:#181920;color:var(--mute)}
+.chk b{display:block;font-size:14.5px}
+.chk p{margin:3px 0 0;color:var(--mute);font-size:13.5px}
+.lat{display:flex;flex-direction:column;gap:12px}
+.lat div{display:grid;grid-template-columns:110px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:13.5px}
+.lat em{font-style:normal;color:var(--mute);text-align:right;white-space:nowrap}
+
+/* overlay */
+.scrim{position:fixed;inset:0;background:rgba(3,4,6,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:16px;animation:fade .15s ease}
+.modal{width:min(560px,100%);max-height:calc(100% - 32px);overflow:auto;background:#101116;border:1px solid var(--line2);border-radius:20px;padding:22px;box-shadow:0 30px 80px -20px #000}
+.modal h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+.modal .sub{margin:0 0 16px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.mlist{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--sunk)}
+.mlist button{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:9px;text-align:left;font-size:14px}
+.mlist button:hover{background:#14151b}
+.mlist .tags{margin-left:auto;flex:none}
+.step{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 2px;color:var(--mute)}
+.step.done{color:var(--ink)}
+.step .sp{width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
+.step svg.i{color:var(--ok)}
+.step.bad svg.i{color:var(--acc)}
+.toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:60;max-width:min(380px,calc(100% - 36px))}
+.toast{background:#17181f;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:14px;box-shadow:0 18px 40px -16px #000;animation:up .2s ease}
+.toast svg.i{color:var(--ok);margin-top:1px}
+.toast.bad svg.i{color:var(--acc)}
+.gate{min-height:70vh;display:grid;place-items:center;text-align:center}
+.gate .card{max-width:520px;padding:30px}
+.gate h1{font-size:28px;margin:14px 0 8px;letter-spacing:-.02em}
+.gate p{color:var(--mute);margin:0 0 18px}
+.gate ul{text-align:left;color:#c9ccd4;font-size:14px;line-height:1.7;margin:0 0 20px;padding-left:20px}
+.skel{color:transparent!important;background:linear-gradient(90deg,#16171d,#1f2028,#16171d);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:6px}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+
+/* plans */
+.tier{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;color:#ff8197;background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.3)}
+.tier.pro{color:#fff;border-color:transparent;background:linear-gradient(120deg,var(--acc),var(--acc2))}
+.tw.locked .tx p,.tw.locked .tags{opacity:.6}
+.tw.locked .ic{opacity:.5}
+.lockbtn{flex:none}
+.lockbtn svg.i{width:15px;height:15px}
+.nv .cnt.up{color:#ff8197;background:rgba(255,59,92,.12)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.plan{display:flex;flex-direction:column;gap:10px;padding:22px}
+.plan.pop{border-color:rgba(255,59,92,.5)}
+.plan.pro{background:linear-gradient(180deg,#15161c,#101116)}
+.price{display:flex;align-items:baseline;gap:8px}
+.price span{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.price small{color:var(--mute);font-size:14px}
+.plan ul{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px;color:#d4d6dd;flex:1}
+.plan li{display:flex;gap:9px;align-items:flex-start}
+.plan li svg.i{color:var(--ok);width:16px;height:16px;margin-top:2px}
+.plan .btn{width:100%}
+.preset b{display:flex;align-items:center;gap:4px}
+.preset b svg.i{width:14px;height:14px;color:var(--mute)}
+/* license */
+.lic{margin-top:16px}
+.keyf{display:flex;gap:10px;flex-wrap:wrap}
+.keyf .search{min-width:240px}
+.keyf input{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.modal .keyf{margin-top:8px}
+@media (max-width:1000px){.plans{grid-template-columns:minmax(0,1fr)}}
+/* sign in */
+body.authing .app{visibility:hidden}
+#auth{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto}
+.auth{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100%}
+.auth-art{position:relative;overflow:hidden;background:var(--side);border-right:1px solid var(--line);padding:32px clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:24px}
+.auth-art::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 340px at 20% 0%,rgba(255,59,92,.2),transparent 70%),radial-gradient(500px 300px at 100% 100%,rgba(255,122,89,.1),transparent 70%);pointer-events:none}
+.auth-art::after{content:"";position:absolute;right:-40px;top:60px;width:360px;height:260px;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.2px);background-size:10px 10px;mask-image:radial-gradient(closest-side,#000,transparent);-webkit-mask-image:radial-gradient(closest-side,#000,transparent);pointer-events:none}
+.auth-art>*{position:relative}
+.brandrow{display:flex;align-items:center;gap:10px}
+.brandrow svg{width:34px;height:34px}
+.brandrow b{font:800 21px/1 var(--fd)}
+.art-mid{margin:auto 0;max-width:480px}
+.art-mid h1{font-size:clamp(32px,3.6vw,46px);line-height:1.05;letter-spacing:-.03em;margin:0 0 12px}
+.art-mid p{color:var(--mute);font-size:16.5px;margin:0 0 26px;max-width:44ch}
+.art-card{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:18px;box-shadow:0 30px 70px -30px #000}
+.art-card .ch{margin-bottom:6px}
+.art-line{width:100%;height:auto;display:block;margin:6px 0 12px}
+.art-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.art-stats div{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.art-stats b{display:block;font-size:20px}
+.art-stats span{color:var(--mute);font-size:13px}
+.auth-side{display:grid;place-items:center;padding:32px 20px}
+.auth-card{width:min(420px,100%);display:flex;flex-direction:column;gap:14px}
+.auth-card h2{margin:10px 0 0;font-size:28px;letter-spacing:-.02em}
+.auth-card>.sub{margin:-6px 0 6px}
+.auth-tabs{align-self:flex-start}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>span{font-size:13.5px;color:#c9ccd4;font-weight:500}
+.inp{display:flex;align-items:center;gap:10px;height:48px;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:0 6px 0 14px;color:var(--dim);transition:border-color .15s,box-shadow .15s}
+.inp:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--accs)}
+.inp input{flex:1;height:100%;background:none;border:0;outline:0;font-size:16px;color:var(--ink)}
+.inp input::placeholder{color:var(--dim)}
+.eye{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--dim)}
+.eye:hover{color:var(--ink);background:#1a1b22}
+.keep{display:flex;align-items:center;gap:10px;font-size:14.5px;cursor:pointer;min-height:32px;user-select:none}
+.keep input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border-radius:7px;border:1.5px solid #3a3d4a;display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.keep input:checked{background:var(--acc);border-color:var(--acc)}
+.keep input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.err{color:#ff7a8f;font-size:14px;margin:-4px 0 0;min-height:20px}
+.big-btn{height:48px;font-size:15px}
+.swap{text-align:center;margin:0}
+.link{color:#ff7a8f;font-weight:600}
+.link:hover{text-decoration:underline}
+.me .so{flex:none;width:30px;height:30px}
+@media (max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}.auth-art{display:none}}
+/* motion: hover and page animations (all off under prefers-reduced-motion) */
+:root{--ease:cubic-bezier(.22,.9,.28,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+.btn,.ibtn,.nv,.card,.tw,.preset,.seg button,.sw,.sw::after,.ck,.chip,.lockbtn,.eye,.link,.inp,.mlist button,.games .chip{transition:transform .28s var(--ease),background-color .22s var(--ease),border-color .22s var(--ease),color .22s var(--ease),box-shadow .3s var(--ease),opacity .22s var(--ease)}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn svg.i,.nv svg.i,.ibtn svg.i,.lockbtn svg.i{transition:transform .35s var(--spring),color .22s var(--ease)}
+.btn.pri::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.sw::after{transition:transform .38s var(--spring),background-color .2s,width .2s var(--ease)}
+.sw:active::after{width:24px}
+.sw[aria-checked=true]:active::after{transform:translateX(16px)}
+.nv::before{content:"";position:absolute;left:0;top:50%;width:3px;height:0;border-radius:3px;background:var(--acc);transform:translateY(-50%);transition:height .3s var(--spring)}
+.nv.on::before{height:18px}
+@media (hover:hover){
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+  .btn:hover svg.i{transform:scale(1.12) rotate(-6deg)}
+  .btn.pri:hover{box-shadow:0 14px 32px -10px rgba(255,59,92,.75),0 0 0 1px rgba(255,255,255,.08) inset}
+  .btn.pri:hover::after{transform:translateX(120%)}
+  .btn:active{transform:translateY(0) scale(.97);transition-duration:.08s}
+  .ibtn:hover{transform:scale(1.08)}
+  .ibtn:hover svg.i{transform:rotate(25deg)}
+  .nv:hover{transform:translateX(3px)}
+  .nv:hover svg.i{transform:scale(1.15)}
+  .card.tile:hover,.plan:hover,.chk:hover{border-color:var(--line2)}
+  .card.tile:hover,.plan:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(0,0,0,.9)}
+  .card:hover .ic{transform:scale(1.08) rotate(-4deg)}
+  .tile .ic,.tw .ic{transition:transform .35s var(--spring),background-color .22s,border-color .22s,color .22s}
+  .tw:hover{background:rgba(255,255,255,.018)}
+  .tw:hover .ic{transform:scale(1.08)}
+  .tw:hover .sw{box-shadow:0 0 0 4px rgba(255,59,92,.1)}
+  .preset:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px #000}
+  .seg button:hover{color:var(--ink)}
+  .sw:hover{box-shadow:0 0 0 5px rgba(255,255,255,.05)}
+  .sw[aria-checked=true]:hover{box-shadow:0 0 0 5px rgba(255,59,92,.16)}
+  .ck:hover{border-color:var(--acc);transform:scale(1.08)}
+  .lockbtn:hover svg.i{animation:wiggle .5s var(--ease)}
+  .games .chip:hover{transform:translateY(-2px);border-color:#3a3d4a;color:var(--ink)}
+  .mlist button:hover{transform:translateX(3px)}
+  .link:hover{opacity:.85}
+  .eye:hover{transform:scale(1.1)}
+  .me:hover .av{transform:rotate(-6deg) scale(1.05)}
+  .av{transition:transform .35s var(--spring)}
+  .proc:hover .bar i{filter:brightness(1.25)}
+}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,59,92,.55);border-color:var(--acc)}100%{box-shadow:0 0 0 14px rgba(255,59,92,0);border-color:var(--line)}}
+.flash{animation:flash 1.1s var(--ease) 2}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+#view.enter>*{animation:rise .45s var(--ease) both}
+#view.enter>.grid>*,#view.enter>.plans>*,#view.enter>.list>.tw{animation:rise .5s var(--ease) both}
+#view.enter>.grid>*:nth-child(2),#view.enter>.plans>*:nth-child(2),#view.enter>.list>.tw:nth-child(2){animation-delay:.04s}
+#view.enter>.grid>*:nth-child(3),#view.enter>.plans>*:nth-child(3),#view.enter>.list>.tw:nth-child(3){animation-delay:.08s}
+#view.enter>.grid>*:nth-child(4),#view.enter>.list>.tw:nth-child(4){animation-delay:.12s}
+#view.enter>.grid>*:nth-child(5),#view.enter>.list>.tw:nth-child(5){animation-delay:.16s}
+#view.enter>.grid>*:nth-child(n+6),#view.enter>.list>.tw:nth-child(n+6){animation-delay:.2s}
+.modal{animation:pop .32s var(--ease)}
+.auth-card,.art-mid{animation:rise .6s var(--ease) both}
+.art-mid{animation-delay:.08s}
+@media (max-width:1150px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pre{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .app{grid-template-columns:72px minmax(0,1fr)}
+  .side{padding:16px 10px;align-items:center}
+  .brand{padding:0 0 12px}.brand b,.brand .ver,.navg,.nv span,.nv .cnt,.me div,.me .so{display:none}
+  .nv{width:48px;justify-content:center;padding:0}
+  .nv .dot{position:absolute;top:8px;right:8px}
+  .navg+.nv{margin-top:14px}
+  .me{padding:6px;border:0;background:none}
+}
+@media (max-width:640px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:250px;z-index:40;transform:translateX(-100%);transition:transform .2s;align-items:stretch;padding:18px 12px}
+  .side.open{transform:none;box-shadow:20px 0 60px #000}
+  .brand b,.brand .ver,.navg,.nv span,.nv .cnt,.me div{display:revert}
+  .nv{width:auto;justify-content:flex-start;padding:0 12px}
+  .nv .dot{position:static;margin-left:auto}
+  .me{padding:10px 12px;border:1px solid var(--line);background:#111217}
+  .mbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--side);position:sticky;top:0;z-index:5}
+  .mbar b{font:800 16px var(--fd)}
+  .mbar svg.logo{width:24px;height:24px}
+  .grid{grid-template-columns:minmax(0,1fr)}.s2{grid-column:auto}
+  .top h1{font-size:25px}.big{font-size:34px}
+  .tw{padding:14px;align-items:flex-start}
+  .tw .ic{display:none}
+  .lat div{grid-template-columns:80px minmax(0,1fr) 92px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#mlogo svg{width:24px;height:24px;display:block}
+#logo{display:block;width:30px;height:30px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span id="logo"></span><b>VELOX</b><span class="ver">v1.0</span></div>
+    <nav id="nav" aria-label="Sections"></nav>
+    <div class="me" id="me"></div>
+  </aside>
+  <main class="main" id="main">
+    <div class="mbar"><button class="ibtn" id="menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="mlogo"></span><b>VELOX</b></div>
+    <div class="wrap view" id="view"><p class="sub">Loading Velox…</p></div>
+  </main>
+</div>
+<div id="auth" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="text/plain" id="ps-engine">
+# Velox engine: runs one batch of steps and prints the result as one line of ASCII JSON.
+# Input: JSON {"steps":[...]} on stdin, or -In <file>. With -Out the result is written to that file.
+param([string]$In, [string]$Out)
+$ErrorActionPreference = 'Stop'
+$Sandbox = $env:VELOX_SANDBOX -eq '1'
+$Dir = $PSScriptRoot
+
+function J($o) {
+  $s = ConvertTo-Json -InputObject $o -Depth 10 -Compress
+  [regex]::Replace($s, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
+}
+function Test-Admin {
+  $p = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+  $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+function Is-Denied($e) {
+  $x = $e.Exception
+  while ($x) {
+    if ($x -is [UnauthorizedAccessException] -or $x -is [Security.SecurityException]) { return $true }
+    $x = $x.InnerException
+  }
+  return $false
+}
+function Fail($e) { @{ ok = $false; denied = (Is-Denied $e); err = "$($e.Exception.Message)" } }
+
+# ---------- registry ----------
+function Split-Key([string]$k) {
+  $hive, $sub = $k -split '\\', 2
+  if ($Sandbox) { return @([Microsoft.Win32.Registry]::CurrentUser, "Software\VeloxSandbox\$hive\$sub") }
+  switch ($hive) {
+    'HKCU' { return @([Microsoft.Win32.Registry]::CurrentUser, $sub) }
+    'HKLM' { return @([Microsoft.Win32.Registry]::LocalMachine, $sub) }
+  }
+  throw "Unknown hive $hive"
+}
+function U32($x) { [BitConverter]::ToUInt32([BitConverter]::GetBytes([int32]$x), 0) }
+function I32($x) { [BitConverter]::ToInt32([BitConverter]::GetBytes([uint32][int64]$x), 0) }
+function Read-Val([string]$k, [string]$n) {
+  $root, $sub = Split-Key $k
+  $key = $root.OpenSubKey($sub)
+  if (-not $key) { return @{ e = $false } }
+  try {
+    if ($key.GetValueNames() -notcontains $n) { return @{ e = $false } }
+    $kind = $key.GetValueKind($n)
+    $v = $key.GetValue($n, $null, 'DoNotExpandEnvironmentNames')
+    switch ($kind) {
+      'DWord'  { $v = U32 $v }
+      'QWord'  { $v = [uint64]$v }
+      'Binary' { $v = ($v | ForEach-Object { $_.ToString('x2') }) -join '' }
+      'MultiString' { $v = $v -join "`n" }
+      default  { $v = "$v" }
+    }
+    return @{ e = $true; t = "$kind"; v = $v }
+  } finally { $key.Close() }
+}
+function Write-Val($op) {
+  $root, $sub = Split-Key $op.k
+  if ($op.del) {
+    $key = $root.OpenSubKey($sub, $true)
+    if ($key) { try { $key.DeleteValue($op.n, $false) } finally { $key.Close() } }
+    return
+  }
+  if ($op.mx) { $chk = $root.OpenSubKey($sub); if (-not $chk) { throw 'This Windows service is not on this PC' }; $chk.Close() }
+  $key = $root.CreateSubKey($sub)
+  try {
+    $t = if ($op.t) { $op.t } else { 'DWord' }
+    switch ($t) {
+      'DWord'  { $key.SetValue($op.n, (I32 $op.v), 'DWord') }
+      'QWord'  { $key.SetValue($op.n, [int64]$op.v, 'QWord') }
+      'Binary' { $h = "$($op.v)"; $b = New-Object byte[] ($h.Length / 2); for ($i = 0; $i -lt $b.Length; $i++) { $b[$i] = [Convert]::ToByte($h.Substring($i * 2, 2), 16) }; $key.SetValue($op.n, $b, 'Binary') }
+      'ExpandString' { $key.SetValue($op.n, "$($op.v)", 'ExpandString') }
+      default  { $key.SetValue($op.n, "$($op.v)", 'String') }
+    }
+  } finally { $key.Close() }
+}
+function Refresh-Mouse {
+  if ($Sandbox) { return }
+  if (-not ('VxMouse' -as [type])) {
+    Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class VxMouse { [DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, uint b, int[] c, uint d); }'
+  }
+  $m = Get-ItemProperty 'HKCU:\Control Panel\Mouse'
+  [void][VxMouse]::SystemParametersInfo(4, 0, [int[]]@([int]$m.MouseThreshold1, [int]$m.MouseThreshold2, [int]$m.MouseSpeed), 3)
+}
+
+# ---------- power ----------
+function Pcfg-Read($sub, $set) {
+  if ($Sandbox) { $r = Read-Val "HKCU\pcfg" "$sub-$set"; if ($r.e) { return @{ ac = [int]$r.v } } }
+  $o = powercfg /qh SCHEME_CURRENT $sub $set 2>&1
+  if ($LASTEXITCODE -ne 0) { throw "powercfg: $o" }
+  $hex = [regex]::Matches(($o -join "`n"), '0x[0-9a-fA-F]{8}')
+  if ($hex.Count -lt 2) { throw 'Setting not found' }
+  @{ ac = [Convert]::ToInt32($hex[$hex.Count - 2].Value, 16); dc = [Convert]::ToInt32($hex[$hex.Count - 1].Value, 16) }
+}
+function Active-Scheme {
+  $o = (powercfg /getactivescheme) -join ' '
+  $m = [regex]::Match($o, '([0-9a-fA-F-]{36})\s+\((.*)\)')
+  @{ guid = $m.Groups[1].Value.ToLower(); name = $m.Groups[2].Value }
+}
+function Scheme-List {
+  $l = New-Object System.Collections.ArrayList
+  foreach ($line in (powercfg /list)) {
+    $m = [regex]::Match($line, '([0-9a-fA-F-]{36})\s+\((.*)\)')
+    if ($m.Success) { [void]$l.Add(@{ guid = $m.Groups[1].Value.ToLower(); name = $m.Groups[2].Value }) }
+  }
+  , $l.ToArray()
+}
+
+# ---------- icons ----------
+function Get-IconData([string]$path, [int]$size = 48) {
+  if (-not $path -or -not (Test-Path -LiteralPath $path)) { return '' }
+  try {
+    if (-not ('VxIco' -as [type])) {
+      Add-Type -AssemblyName System.Drawing
+      Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+using System; using System.IO; using System.Drawing; using System.Runtime.InteropServices;
+public static class VxIco {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint PrivateExtractIcons(string f, int i, int cx, int cy, IntPtr[] h, int[] id, uint n, uint fl);
+  [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+  public static string Png(string path, int size) {
+    IntPtr[] h = new IntPtr[1]; int[] id = new int[1]; Bitmap bmp = null;
+    uint got = PrivateExtractIcons(path, 0, size, size, h, id, 1, 0);
+    if (got > 0 && got != 0xFFFFFFFF && h[0] != IntPtr.Zero) { using (Icon ic = Icon.FromHandle(h[0])) bmp = ic.ToBitmap(); DestroyIcon(h[0]); }
+    else { Icon ic = Icon.ExtractAssociatedIcon(path); if (ic == null) return ""; bmp = ic.ToBitmap(); }
+    using (MemoryStream ms = new MemoryStream()) { bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); bmp.Dispose(); return "data:image/png;base64," + Convert.ToBase64String(ms.ToArray()); }
+  }
+}
+"@
+    }
+    return [VxIco]::Png($path, $size)
+  } catch { return '' }
+}
+
+# ---------- startup ----------
+$ApproveBase ='Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
+function Exe-Of([string]$cmd) {
+  $c = [Environment]::ExpandEnvironmentVariables($cmd.Trim())
+  if ($c.StartsWith('"')) { return $c.Substring(1, $c.IndexOf('"', 1) - 1) }
+  $i = $c.ToLower().IndexOf('.exe')
+  if ($i -gt 0) { return $c.Substring(0, $i + 4) }
+  return ($c -split ' ')[0]
+}
+function Startup-List {
+  $items = New-Object System.Collections.ArrayList
+  $srcs = @(
+    @{ h = 'HKCU'; k = 'Software\Microsoft\Windows\CurrentVersion\Run'; a = 'Run'; scope = 'user' },
+    @{ h = 'HKLM'; k = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; a = 'Run'; scope = 'machine' },
+    @{ h = 'HKLM'; k = 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; a = 'Run32'; scope = 'machine' }
+  )
+  foreach ($s in $srcs) {
+    $root = if ($s.h -eq 'HKCU') { [Microsoft.Win32.Registry]::CurrentUser } else { [Microsoft.Win32.Registry]::LocalMachine }
+    $key = $root.OpenSubKey($s.k)
+    if (-not $key) { continue }
+    foreach ($n in $key.GetValueNames()) {
+      if (-not $n) { continue }
+      $cmd = "$($key.GetValue($n))"
+      [void]$items.Add(@{ name = $n; cmd = $cmd; exe = (Exe-Of $cmd); scope = $s.scope; ak = "$($s.h)\$ApproveBase\$($s.a)"; an = $n })
+    }
+    $key.Close()
+  }
+  $folders = @(
+    @{ p = [Environment]::GetFolderPath('Startup'); ak = "HKCU\$ApproveBase\StartupFolder"; scope = 'user' },
+    @{ p = [Environment]::GetFolderPath('CommonStartup'); ak = "HKLM\$ApproveBase\StartupFolder"; scope = 'machine' }
+  )
+  $sh = $null
+  foreach ($f in $folders) {
+    if (-not $f.p -or -not (Test-Path -LiteralPath $f.p)) { continue }
+    foreach ($file in Get-ChildItem -LiteralPath $f.p -File -Force -ErrorAction SilentlyContinue) {
+      if ($file.Name -eq 'desktop.ini') { continue }
+      $exe = $file.FullName
+      if ($file.Extension -eq '.lnk') {
+        if (-not $sh) { $sh = New-Object -ComObject WScript.Shell }
+        try { $t = $sh.CreateShortcut($file.FullName).TargetPath; if ($t) { $exe = $t } } catch {}
+      }
+      [void]$items.Add(@{ name = $file.BaseName; cmd = $file.FullName; exe = $exe; scope = $f.scope; ak = $f.ak; an = $file.Name })
+    }
+  }
+  foreach ($it in $items) {
+    $r = Read-Val $it.ak $it.an
+    $it.on = -not ($r.e -and $r.v.Length -ge 2 -and ([Convert]::ToInt32($r.v.Substring(0, 2), 16) % 2) -eq 1)
+    $it.admin = $it.ak.StartsWith('HKLM')
+    $it.pub = ''; $it.desc = ''; $it.icon = Get-IconData $it.exe
+    try {
+      if ($it.exe -and (Test-Path -LiteralPath $it.exe)) {
+        $vi = [Diagnostics.FileVersionInfo]::GetVersionInfo($it.exe)
+        $it.pub = "$($vi.CompanyName)".Trim(); $it.desc = "$($vi.FileDescription)".Trim()
+      }
+    } catch {}
+  }
+  , $items.ToArray()
+}
+
+# ---------- cleaner ----------
+function Clean-Paths($id) {
+  $la = $env:LOCALAPPDATA; $pd = $env:ProgramData; $w = $env:windir
+  switch ($id) {
+    'temp'  { @($env:TEMP) }
+    'wintemp' { @("$w\Temp") }
+    'dx'    { @("$la\D3DSCache") }
+    'nv'    { @("$la\NVIDIA\DXCache", "$la\NVIDIA\GLCache", "$pd\NVIDIA Corporation\NV_Cache") }
+    'amd'   { @("$la\AMD\DxCache", "$la\AMD\DxcCache", "$la\AMD\GLCache", "$la\AMD\VkCache") }
+    'crash' { @("$la\CrashDumps", "$la\Microsoft\Windows\WER", "$pd\Microsoft\Windows\WER\ReportArchive", "$pd\Microsoft\Windows\WER\ReportQueue") }
+    'wu'    { @("$w\SoftwareDistribution\Download") }
+    default { @() }
+  }
+}
+function Size-Of($id) {
+  if ($id -eq 'recycle') {
+    $bytes = 0; $count = 0
+    try { foreach ($i in (New-Object -ComObject Shell.Application).Namespace(10).Items()) { $bytes += [int64]$i.Size; $count++ } } catch {}
+    return @{ id = $id; bytes = $bytes; files = $count; found = $true }
+  }
+  $bytes = 0; $count = 0; $found = $false
+  foreach ($p in (Clean-Paths $id)) {
+    if (-not (Test-Path -LiteralPath $p)) { continue }
+    $found = $true
+    $m = Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum
+    $bytes += [int64]$m.Sum; $count += $m.Count
+  }
+  @{ id = $id; bytes = $bytes; files = $count; found = $found }
+}
+function Clean-One($id) {
+  $before = Size-Of $id
+  if ($Sandbox) { return @{ id = $id; freed = $before.bytes; left = 0 } }
+  if ($id -eq 'recycle') { Clear-RecycleBin -Force -ErrorAction SilentlyContinue }
+  else {
+    $wu = $id -eq 'wu'
+    if ($wu) { Stop-Service wuauserv -Force -ErrorAction SilentlyContinue }
+    foreach ($p in (Clean-Paths $id)) {
+      if (Test-Path -LiteralPath $p) { Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    if ($wu) { Start-Service wuauserv -ErrorAction SilentlyContinue }
+  }
+  $after = Size-Of $id
+  @{ id = $id; freed = [math]::Max(0, $before.bytes - $after.bytes); left = $after.bytes }
+}
+
+# ---------- info ----------
+function Sys-Info {
+  $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+  $os = Get-CimInstance Win32_OperatingSystem
+  $mods = @(Get-CimInstance Win32_PhysicalMemory)
+  $cs = Get-CimInstance Win32_ComputerSystem
+  $vram = @{}
+  Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue | ForEach-Object {
+    $p = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+    if ($p.DriverDesc -and $p.'HardwareInformation.qwMemorySize') { $vram[$p.DriverDesc] = [int64]$p.'HardwareInformation.qwMemorySize' }
+  }
+  $gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object {
+    $mem = if ($vram.ContainsKey($_.Name)) { $vram[$_.Name] } else { [int64]$_.AdapterRAM }
+    @{ name = "$($_.Name)".Trim(); driver = "$($_.DriverVersion)"; vram = $mem; w = $_.CurrentHorizontalResolution; h = $_.CurrentVerticalResolution; hz = $_.CurrentRefreshRate }
+  } | Sort-Object { $_.vram } -Descending)
+  $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$($env:SystemDrive)'"
+  $media = ''
+  try { $media = "$((Get-PhysicalDisk | Sort-Object DeviceId | Select-Object -First 1).MediaType)" } catch {}
+  $dv = ''
+  try { $dv = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').DisplayVersion } catch {}
+  $bios = Get-CimInstance Win32_BIOS; $board = Get-CimInstance Win32_BaseBoard
+  $sb = Read-Val 'HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\State' 'UEFISecureBootEnabled'
+  if ($Sandbox) { $sb = @{ e = $true; v = 1 } }
+  $ifs = @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces' -ErrorAction SilentlyContinue | Where-Object {
+    $p = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+    ($p.DhcpIPAddress -and $p.DhcpIPAddress -ne '0.0.0.0') -or ($p.IPAddress -and "$($p.IPAddress)" -ne '0.0.0.0' -and "$($p.IPAddress)" -ne '')
+  } | ForEach-Object { $_.PSChildName })
+  $inAdmins = $false
+  try { $inAdmins = [bool](whoami /groups | Select-String 'S-1-5-32-544') } catch {}
+  @{
+    user = $env:USERNAME; pc = $env:COMPUTERNAME; admin = (Test-Admin); canElevate = $inAdmins
+    cpu = @{ name = "$($cpu.Name)".Trim(); cores = $cpu.NumberOfCores; threads = $cpu.NumberOfLogicalProcessors; mhz = $cpu.MaxClockSpeed; virt = [bool]$cpu.VirtualizationFirmwareEnabled }
+    gpus = $gpus
+    ram = @{ total = [int64]$cs.TotalPhysicalMemory; sticks = $mods.Count; rated = ($mods | Measure-Object Speed -Maximum).Maximum; speed = ($mods | Measure-Object ConfiguredClockSpeed -Minimum).Minimum; maker = "$($mods[0].Manufacturer)".Trim(); part = "$($mods[0].PartNumber)".Trim(); type = $mods[0].SMBIOSMemoryType }
+    os = @{ name = "$($os.Caption)".Replace('Microsoft ', ''); build = "$($os.BuildNumber)"; ver = "$dv"; boot = $os.LastBootUpTime.ToUniversalTime().ToString('o') }
+    disk = @{ drive = $env:SystemDrive; size = [int64]$disk.Size; free = [int64]$disk.FreeSpace; media = $media }
+    board = @{ maker = "$($board.Manufacturer)".Trim(); model = "$($board.Product)".Trim(); bios = "$($bios.SMBIOSBIOSVersion)"; date = $bios.ReleaseDate.ToString('yyyy-MM-dd') }
+    fw = "$env:firmware_type"; secureBoot = ($sb.e -and $sb.v -eq 1)
+    ifaces = $ifs
+    scheme = (Active-Scheme); schemes = (Scheme-List)
+  }
+}
+
+# ---------- steps ----------
+function Run-Step($s) {
+  try {
+    switch ($s.t) {
+      'info' { return @{ ok = $true; v = (Sys-Info) } }
+      'regget' {
+        $l = New-Object System.Collections.ArrayList
+        foreach ($op in $s.ops) { [void]$l.Add((Read-Val $op.k $op.n)) }
+        return @{ ok = $true; v = $l.ToArray() }
+      }
+      'regset' {
+        $prev = New-Object System.Collections.ArrayList
+        $mouse = $false
+        foreach ($op in $s.ops) {
+          $old = Read-Val $op.k $op.n
+          [void]$prev.Add(@{ k = $op.k; n = $op.n; e = $old.e; t = $old.t; v = $old.v })
+          Write-Val $op
+          if ($op.k -like '*Control Panel\Mouse') { $mouse = $true }
+        }
+        if ($mouse) { Refresh-Mouse }
+        return @{ ok = $true; prev = $prev.ToArray() }
+      }
+      'pcfgget' {
+        $l = New-Object System.Collections.ArrayList
+        foreach ($it in $s.items) { try { [void]$l.Add((Pcfg-Read $it.s $it.g)) } catch { [void]$l.Add(@{ ac = $null }) } }
+        return @{ ok = $true; v = $l.ToArray(); scheme = (Active-Scheme) }
+      }
+      'pcfgset' {
+        $old = Pcfg-Read $s.s $s.g
+        $scheme = (Active-Scheme).guid
+        if ($Sandbox) { Write-Val @{ k = 'HKCU\pcfg'; n = "$($s.s)-$($s.g)"; t = 'DWord'; v = $s.v } }
+        else {
+          $o = powercfg /setacvalueindex SCHEME_CURRENT $s.s $s.g $s.v 2>&1
+          if ($LASTEXITCODE -ne 0) { return @{ ok = $false; denied = $true; err = "$o" } }
+          powercfg /setactive SCHEME_CURRENT | Out-Null
+        }
+        return @{ ok = $true; prev = $old.ac; scheme = $scheme }
+      }
+      'powerset' {
+        $prev = (Active-Scheme).guid
+        $target = "$($s.guid)"
+        if ($target -eq 'high') {
+          $hp = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+          if ((Scheme-List | ForEach-Object { $_.guid }) -contains $hp) { $target = $hp }
+          elseif (-not $Sandbox) {
+            $m = [regex]::Match(((powercfg -duplicatescheme $hp) -join ' '), '[0-9a-fA-F-]{36}')
+            if (-not $m.Success) { return @{ ok = $false; denied = $true; err = 'Could not create the High performance plan' } }
+            $target = $m.Value
+          }
+        }
+        if (-not $Sandbox) {
+          $o = powercfg /setactive $target 2>&1
+          if ($LASTEXITCODE -ne 0) { return @{ ok = $false; denied = $true; err = "$o" } }
+        }
+        return @{ ok = $true; prev = $prev; now = $target }
+      }
+      'startup' { return @{ ok = $true; v = (Startup-List) } }
+      'startupset' {
+        $hex = if ($s.on) { '020000000000000000000000' } else { '03000000' + ((([BitConverter]::GetBytes([DateTime]::UtcNow.ToFileTimeUtc())) | ForEach-Object { $_.ToString('x2') }) -join '') }
+        Write-Val @{ k = $s.ak; n = $s.an; t = 'Binary'; v = $hex }
+        return @{ ok = $true }
+      }
+      'scan' { return @{ ok = $true; v = @($s.ids | ForEach-Object { Size-Of $_ }) } }
+      'clean' { return @{ ok = $true; v = @($s.ids | ForEach-Object { Clean-One $_ }) } }
+      'restore' {
+        if ($s.create) {
+          if ($Sandbox) { Start-Sleep -Milliseconds 800 }
+          else {
+            $rk = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore'
+            $had = $null
+            try { $had = Get-ItemPropertyValue -LiteralPath $rk -Name SystemRestorePointCreationFrequency } catch {}
+            Set-ItemProperty -LiteralPath $rk -Name SystemRestorePointCreationFrequency -Value 0 -Type DWord
+            try {
+              try { Checkpoint-Computer -Description "$($s.desc)" -RestorePointType MODIFY_SETTINGS -WarningAction Stop }
+              catch { if ($s.enable) { Enable-ComputerRestore -Drive "$env:SystemDrive\"; Checkpoint-Computer -Description "$($s.desc)" -RestorePointType MODIFY_SETTINGS } else { throw } }
+            } finally {
+              if ($null -eq $had) { Remove-ItemProperty -LiteralPath $rk -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue }
+              else { Set-ItemProperty -LiteralPath $rk -Name SystemRestorePointCreationFrequency -Value $had -Type DWord }
+            }
+          }
+        }
+        $pts = @()
+        if (-not $Sandbox) {
+          $pts = @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue | ForEach-Object {
+            @{ seq = $_.SequenceNumber; desc = "$($_.Description)"; t = ([Management.ManagementDateTimeConverter]::ToDateTime($_.CreationTime)).ToUniversalTime().ToString('o') }
+          })
+        }
+        return @{ ok = $true; v = $pts }
+      }
+      'ping' {
+        $p = New-Object System.Net.NetworkInformation.Ping
+        $out = foreach ($h in $s.hosts) {
+          $times = New-Object System.Collections.ArrayList; $lost = 0
+          for ($i = 0; $i -lt 6; $i++) {
+            try { $r = $p.Send($h, 1000); if ($r.Status -eq 'Success') { [void]$times.Add([int]$r.RoundtripTime) } else { $lost++ } } catch { $lost++ }
+          }
+          $avg = if ($times.Count) { ($times | Measure-Object -Average).Average } else { $null }
+          $jit = 0
+          for ($i = 1; $i -lt $times.Count; $i++) { $jit += [math]::Abs($times[$i] - $times[$i - 1]) }
+          if ($times.Count -gt 1) { $jit = $jit / ($times.Count - 1) }
+          @{ host = $h; avg = $avg; min = ($times | Measure-Object -Minimum).Minimum; jitter = $jit; loss = $lost / 6 }
+        }
+        return @{ ok = $true; v = @($out) }
+      }
+      'prio' {
+        $done = 0
+        $procs = if ($s.pid) { @(Get-Process -Id $s.pid -ErrorAction SilentlyContinue) } else { @(Get-Process -Name $s.names -ErrorAction SilentlyContinue) }
+        foreach ($p in $procs) { try { if (-not $Sandbox) { $p.PriorityClass = $s.cls }; $done++ } catch {} }
+        if ($s.pid -and $done -eq 0) { return @{ ok = $false; err = 'The game refused the priority change (anti-cheat protected?)' } }
+        return @{ ok = $true; n = $done }
+      }
+      'icon' {
+        $v = Get-IconData $s.path 48
+        return @{ ok = [bool]$v; v = $v }
+      }
+      'flushdns' {
+        if (-not $Sandbox) { $o = ipconfig /flushdns 2>&1; if ($LASTEXITCODE -ne 0) { return @{ ok = $false; denied = $true; err = "$o" } } }
+        return @{ ok = $true }
+      }
+      'elevate' {
+        if ($Sandbox -or (Test-Admin)) { return @{ ok = $true; v = @($s.steps | ForEach-Object { Run-Step $_ }) } }
+        $id = [guid]::NewGuid().ToString('N')
+        $inF = Join-Path $Dir "elev-$id.json"; $outF = Join-Path $Dir "elev-$id.out.json"
+        [IO.File]::WriteAllText($inF, (J @{ steps = $s.steps }))
+        try {
+          $args2 = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"", '-In', "`"$inF`"", '-Out', "`"$outF`"")
+          try { Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList $args2 }
+          catch { return @{ ok = $false; cancelled = $true; err = 'Windows permission was declined' } }
+          if (-not (Test-Path -LiteralPath $outF)) { return @{ ok = $false; err = 'The elevated helper did not finish' } }
+          $res = [IO.File]::ReadAllText($outF) | ConvertFrom-Json
+          return @{ ok = $true; v = $res.r }
+        } finally { Remove-Item -LiteralPath $inF, $outF -ErrorAction SilentlyContinue }
+      }
+      default { return @{ ok = $false; err = "Unknown step $($s.t)" } }
+    }
+  } catch { return (Fail $_) }
+}
+
+$raw = if ($In) { [IO.File]::ReadAllText($In) } else { [Console]::In.ReadToEnd() }
+$req = $raw | ConvertFrom-Json
+$results = New-Object System.Collections.ArrayList
+foreach ($s in @($req.steps)) { [void]$results.Add((Run-Step $s)) }
+$json = J @{ ok = $true; admin = (Test-Admin); sandbox = $Sandbox; r = $results.ToArray() }
+if ($Out) { [IO.File]::WriteAllText($Out, $json) } else { [Console]::Out.WriteLine($json) }
+
+</script>
+<script type="text/plain" id="ps-agent">
+# Velox live agent: prints one JSON line of performance data per second until stdout closes.
+$ErrorActionPreference = 'Stop'
+$Dir = $PSScriptRoot
+$Ver = 3
+$Dll = Join-Path $Dir "VeloxAgent$Ver.dll"
+$Src = @'
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+
+public static class VeloxAgent {
+  [StructLayout(LayoutKind.Explicit)] struct Val { [FieldOffset(0)] public uint Status; [FieldOffset(8)] public double D; }
+  [StructLayout(LayoutKind.Explicit)] struct Item { [FieldOffset(0)] public IntPtr Name; [FieldOffset(8)] public uint Status; [FieldOffset(16)] public double D; }
+  [StructLayout(LayoutKind.Sequential)] struct Mem { public uint Len; public uint Load; public ulong Total; public ulong Avail; public ulong PTotal; public ulong PAvail; public ulong VTotal; public ulong VAvail; public ulong Ext; }
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhOpenQuery(string src, IntPtr user, out IntPtr q);
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounter(IntPtr q, string path, IntPtr user, out IntPtr c);
+  [DllImport("pdh.dll")] static extern uint PdhCollectQueryData(IntPtr q);
+  [DllImport("pdh.dll")] static extern uint PdhGetFormattedCounterValue(IntPtr c, uint fmt, IntPtr type, out Val v);
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArray(IntPtr c, uint fmt, ref uint size, ref uint count, IntPtr buf);
+  [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref Mem m);
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, uint flags, StringBuilder sb, ref uint size);
+
+  const uint DBL = 0x200, NOCAP = 0x8000;
+  static IntPtr q;
+  static Dictionary<string, IntPtr> c = new Dictionary<string, IntPtr>();
+
+  static void Add(string key, string path, string fallback) {
+    IntPtr h;
+    if (PdhAddEnglishCounter(q, path, IntPtr.Zero, out h) == 0) { c[key] = h; return; }
+    if (fallback != null && PdhAddEnglishCounter(q, fallback, IntPtr.Zero, out h) == 0) c[key] = h;
+  }
+  static double One(string key, uint fmt) {
+    IntPtr h; Val v;
+    if (!c.TryGetValue(key, out h)) return -1;
+    if (PdhGetFormattedCounterValue(h, fmt, IntPtr.Zero, out v) != 0) return -1;
+    return v.D;
+  }
+  static List<KeyValuePair<string, double>> Many(string key, uint fmt) {
+    var list = new List<KeyValuePair<string, double>>();
+    IntPtr h;
+    if (!c.TryGetValue(key, out h)) return list;
+    uint size = 0, count = 0;
+    PdhGetFormattedCounterArray(h, fmt, ref size, ref count, IntPtr.Zero);
+    if (size == 0) return list;
+    IntPtr buf = Marshal.AllocHGlobal((int)size);
+    try {
+      if (PdhGetFormattedCounterArray(h, fmt, ref size, ref count, buf) != 0) return list;
+      for (int i = 0; i < count; i++) {
+        Item it = (Item)Marshal.PtrToStructure(new IntPtr(buf.ToInt64() + i * 24), typeof(Item));
+        if (it.Status > 1) continue;
+        list.Add(new KeyValuePair<string, double>(Marshal.PtrToStringUni(it.Name), it.D));
+      }
+    } finally { Marshal.FreeHGlobal(buf); }
+    return list;
+  }
+  static string N(double d) { return d < 0 ? "null" : Math.Round(d, 1).ToString(CultureInfo.InvariantCulture); }
+  static string S(string s) {
+    var sb = new StringBuilder("\"");
+    foreach (char ch in s ?? "") {
+      if (ch == '"' || ch == '\\') sb.Append('\\').Append(ch);
+      else if (ch < 32 || ch > 126) sb.Append("\\u").Append(((int)ch).ToString("x4"));
+      else sb.Append(ch);
+    }
+    return sb.Append('"').ToString();
+  }
+  static string ImagePath(int pid) {
+    IntPtr h = OpenProcess(0x1000, false, pid);
+    if (h == IntPtr.Zero) return "";
+    try { var sb = new StringBuilder(1024); uint n = 1024; return QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString() : ""; }
+    finally { CloseHandle(h); }
+  }
+
+  public static void Run(string gamesFile, double baseMhz, int threads) {
+    PdhOpenQuery(null, IntPtr.Zero, out q);
+    Add("cpu", "\\Processor Information(_Total)\\% Processor Utility", "\\Processor(_Total)\\% Processor Time");
+    Add("perf", "\\Processor Information(_Total)\\% Processor Performance", null);
+    Add("gpu", "\\GPU Engine(*)\\Utilization Percentage", null);
+    Add("vram", "\\GPU Adapter Memory(*)\\Dedicated Usage", null);
+    Add("disk", "\\PhysicalDisk(_Total)\\% Idle Time", null);
+    Add("rd", "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", null);
+    Add("wr", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec", null);
+    Add("rx", "\\Network Interface(*)\\Bytes Received/sec", null);
+    Add("tx", "\\Network Interface(*)\\Bytes Sent/sec", null);
+    Add("pcpu", "\\Process(*)\\% Processor Time", null);
+    Add("pmem", "\\Process(*)\\Working Set - Private", null);
+    Add("pid", "\\Process(*)\\ID Process", null);
+    PdhCollectQueryData(q);
+    var games = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    DateTime gamesTime = DateTime.MinValue;
+    var paths = new Dictionary<int, string>();
+    var stdout = Console.Out;
+    long tick = 0;
+    while (true) {
+      Thread.Sleep(1000);
+      tick++;
+      PdhCollectQueryData(q);
+      try {
+        if (File.Exists(gamesFile) && File.GetLastWriteTimeUtc(gamesFile) != gamesTime) {
+          gamesTime = File.GetLastWriteTimeUtc(gamesFile);
+          games.Clear();
+          foreach (var line in File.ReadAllLines(gamesFile)) { var t = line.Trim(); if (t.Length > 0) games.Add(t); }
+        }
+      } catch { }
+      var m = new Mem(); m.Len = (uint)Marshal.SizeOf(typeof(Mem)); GlobalMemoryStatusEx(ref m);
+      var engines = new Dictionary<string, double>();
+      foreach (var kv in Many("gpu", DBL | NOCAP)) {
+        int i = kv.Key.IndexOf("_luid_");
+        string eng = i >= 0 ? kv.Key.Substring(i) : kv.Key;
+        double cur; engines.TryGetValue(eng, out cur); engines[eng] = cur + kv.Value;
+      }
+      double gpu = 0; foreach (var v in engines.Values) gpu = Math.Max(gpu, v);
+      double vram = 0; foreach (var kv in Many("vram", DBL)) vram = Math.Max(vram, kv.Value);
+      double rx = 0, tx = 0;
+      foreach (var kv in Many("rx", DBL)) rx += kv.Value;
+      foreach (var kv in Many("tx", DBL)) tx += kv.Value;
+      double perf = One("perf", DBL | NOCAP);
+      var sb = new StringBuilder("{");
+      sb.Append("\"cpu\":").Append(N(Math.Min(100, Math.Max(0, One("cpu", DBL | NOCAP)))));
+      sb.Append(",\"ghz\":").Append(perf > 0 && baseMhz > 0 ? N(baseMhz * perf / 100000.0) : "null");
+      sb.Append(",\"ram\":").Append(N(100.0 * (m.Total - m.Avail) / m.Total));
+      sb.Append(",\"ramUsed\":").Append((m.Total - m.Avail).ToString(CultureInfo.InvariantCulture));
+      sb.Append(",\"ramTotal\":").Append(m.Total.ToString(CultureInfo.InvariantCulture));
+      sb.Append(",\"gpu\":").Append(c.ContainsKey("gpu") ? N(Math.Min(100, gpu)) : "null");
+      sb.Append(",\"vram\":").Append(N(vram));
+      double idle = One("disk", DBL);
+      sb.Append(",\"disk\":").Append(idle < 0 ? "null" : N(Math.Max(0, 100 - idle)));
+      sb.Append(",\"rd\":").Append(N(One("rd", DBL))).Append(",\"wr\":").Append(N(One("wr", DBL)));
+      sb.Append(",\"rx\":").Append(N(rx)).Append(",\"tx\":").Append(N(tx));
+      sb.Append(",\"up\":").Append((Environment.TickCount64Safe() / 1000).ToString(CultureInfo.InvariantCulture));
+
+      var cpuBy = new Dictionary<string, double>(); var memBy = new Dictionary<string, double>(); var pidBy = new Dictionary<string, int>();
+      var pc = Many("pcpu", DBL | NOCAP); var pm = Many("pmem", DBL); var pi = Many("pid", DBL);
+      foreach (var kv in pc) { string b = Base(kv.Key); if (b == "_Total" || b == "Idle") continue; double cur; cpuBy.TryGetValue(b, out cur); cpuBy[b] = cur + kv.Value / Math.Max(1, threads); }
+      foreach (var kv in pm) { string b = Base(kv.Key); double cur; memBy.TryGetValue(b, out cur); memBy[b] = cur + kv.Value; }
+      foreach (var kv in pi) { string b = Base(kv.Key); if (!pidBy.ContainsKey(b) && kv.Value > 0) pidBy[b] = (int)kv.Value; }
+      string game = null; int gpid = 0;
+      foreach (var b in pidBy.Keys) if (games.Contains(b)) { game = b; gpid = pidBy[b]; break; }
+      if (game != null) {
+        if (!paths.ContainsKey(gpid)) paths[gpid] = ImagePath(gpid);
+        sb.Append(",\"game\":{\"exe\":").Append(S(game)).Append(",\"pid\":").Append(gpid).Append(",\"path\":").Append(S(paths[gpid])).Append("}");
+      } else sb.Append(",\"game\":null");
+      if (tick % 2 == 0) {
+        var names = new List<string>(cpuBy.Keys);
+        names.Sort((a, b2) => cpuBy[b2].CompareTo(cpuBy[a]));
+        sb.Append(",\"procs\":[");
+        int n = 0;
+        foreach (var name in names) {
+          if (n == 6) break;
+          double mem; memBy.TryGetValue(name, out mem);
+          if (n > 0) sb.Append(',');
+          sb.Append("{\"n\":").Append(S(name)).Append(",\"c\":").Append(N(cpuBy[name])).Append(",\"m\":").Append(N(mem)).Append('}');
+          n++;
+        }
+        sb.Append(']');
+      }
+      sb.Append('}');
+      try { stdout.WriteLine(sb.ToString()); stdout.Flush(); } catch { return; }
+    }
+  }
+  static string Base(string inst) { int i = inst.LastIndexOf('#'); return i > 0 ? inst.Substring(0, i) : inst; }
+}
+'@
+# TickCount64 is not in .NET Framework; use the 32-bit tick count widened safely.
+$Src = $Src.Replace('Environment.TickCount64Safe()', '((long)(uint)Environment.TickCount)')
+try {
+  if (Test-Path -LiteralPath $Dll) { Add-Type -LiteralPath $Dll }
+  else { Add-Type -TypeDefinition $Src -OutputAssembly $Dll -OutputType Library; Add-Type -LiteralPath $Dll }
+} catch {
+  Add-Type -TypeDefinition $Src
+}
+$mhz = 0
+try { $mhz = [double](Get-ItemPropertyValue 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0' '~MHz') } catch {}
+[VeloxAgent]::Run((Join-Path $Dir 'games.txt'), $mhz, [Environment]::ProcessorCount)
+
+</script>
+<script>
+{
+// ---------- icons ----------
+const IC = {
+  home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  shield: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z',
+  shieldck: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  pad: 'M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01',
+  win: 'M4 5.6 11 4.6v7H4zM13 4.3 20 3.2v8.4h-7zM4 12.6h7v7l-7-1zM13 12.6h7v8.2l-7-1z',
+  cpu: 'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM9.5 9.5h5v5h-5zM9 1.5V4M15 1.5V4M9 20v2.5M15 20v2.5M1.5 9H4M1.5 15H4M20 9h2.5M20 15h2.5',
+  net: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  power: 'M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0',
+  chip: 'M3 7h18v10H3zM7 7V4.5M12 7V4.5M17 7V4.5M7 19.5V17M12 19.5V17M17 19.5V17',
+  bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  check: 'M5 12.5 10 17 19 7',
+  x: 'M6 6l12 12M18 6 6 18',
+  refresh: 'M20 11a8 8 0 0 0-14.7-4M4 4v4h4M4 13a8 8 0 0 0 14.7 4M20 20v-4h-4',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  mouse: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 7v4',
+  gauge: 'M12 14l4-4M3.5 18a9 9 0 1 1 17 0',
+  monitor: 'M3 4h18v12H3zM8 20h8M12 16v4',
+  disk: 'M3 6h18v12H3zM7 14h.01M11 14h6',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  mem: 'M3 7h18v10H3zM7 11v2M11 11v2M15 11v2M7 17v2.5M17 17v2.5',
+  alert: 'M12 3 2 20h20zM12 9.5v4.5M12 17h.01',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
+  undo: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+  plus: 'M12 5v14M5 12h14',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  keys: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10',
+  layers: 'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5',
+  signal: 'M4 20v-4M9 20v-8M14 20V8M19 20V4',
+  spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
+  plug: 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  mail: 'M3 6h18v12H3zM3.5 6.5l8.5 6.5 8.5-6.5',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  restart: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5',
+};
+const ico = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n] || IC.info}"/></svg>`;
+const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#16171d"/><path d="M8 11h7.2L20 23.5 24.8 11H32l-9.2 19h-5.6z" fill="url(#lg)"/><path d="M24.8 11H32l-2.2 4.6h-7z" fill="#fff" opacity=".9"/></svg>`;
+
+// ---------- tweak catalogue ----------
+// reg ops: [key, value name, type (D = DWord, S = String), value when applied, Windows default when the value is missing (null = not set)]
+const HK = {
+  gb: 'HKCU\\Software\\Microsoft\\GameBar', mouse: 'HKCU\\Control Panel\\Mouse', desk: 'HKCU\\Control Panel\\Desktop',
+  acc: 'HKCU\\Control Panel\\Accessibility', mm: 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile',
+  cdm: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager', adv: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', pol: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows',
+};
+const CATS = {
+  windows: { name: 'Windows', icon: 'win', blurb: 'Input, visuals and background behaviour that make Windows feel faster and keep it out of your game.' },
+  hardware: { name: 'Hardware', icon: 'cpu', blurb: 'Power, CPU scheduling and GPU settings that keep clocks high and frame times steady.' },
+  network: { name: 'Network', icon: 'net', blurb: 'Lower-latency networking and tools to check your connection.' },
+  input: { name: 'Input & display', icon: 'mouse', blurb: 'Lower latency from your mouse, keyboard and USB devices to the frame on screen.' },
+  privacy: { name: 'Privacy', icon: 'lock', blurb: 'Turn off telemetry, ads and suggestions that run quietly in the background.' },
+};
+const TWEAKS = [
+  { id: 'gamemode', cat: 'windows', icon: 'pad', name: 'Windows Game Mode', impact: 'Medium', rec: 1,
+    desc: 'Lets Windows prioritise the game in focus and hold back Windows Update installs and driver restarts while you play.',
+    reg: [[HK.gb, 'AutoGameModeEnabled', 'D', 1, 1], [HK.gb, 'AllowAutoGameMode', 'D', 1, 1]] },
+  { id: 'gamedvr', cat: 'windows', icon: 'monitor', name: 'Turn off background recording', impact: 'High', rec: 1,
+    desc: 'Stops Xbox Game Bar from silently recording gameplay, which uses the GPU video encoder and writes to disk.',
+    reg: [['HKCU\\System\\GameConfigStore', 'GameDVR_Enabled', 'D', 0, 1], ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR', 'AppCaptureEnabled', 'D', 0, 1]] },
+  { id: 'mouse', cat: 'windows', icon: 'mouse', name: 'Disable mouse acceleration', impact: 'High', rec: 1,
+    desc: 'Turns off "Enhance pointer precision" so the cursor moves exactly as far as your hand does. Applies instantly.',
+    reg: [[HK.mouse, 'MouseSpeed', 'S', '0', '1'], [HK.mouse, 'MouseThreshold1', 'S', '0', '6'], [HK.mouse, 'MouseThreshold2', 'S', '0', '10']] },
+  { id: 'sticky', cat: 'windows', icon: 'keys', name: 'Disable accessibility shortcuts', impact: 'Low', rec: 1, after: 'signout',
+    desc: 'Stops the Sticky, Toggle and Filter Keys prompts from popping up when you hold or tap Shift mid-game.',
+    reg: [[HK.acc + '\\StickyKeys', 'Flags', 'S', '506', '510'], [HK.acc + '\\ToggleKeys', 'Flags', 'S', '58', '62'], [HK.acc + '\\Keyboard Response', 'Flags', 'S', '122', '126']] },
+  { id: 'menus', cat: 'windows', icon: 'bolt', name: 'Snappier menus', impact: 'Low', rec: 1, after: 'signout',
+    desc: 'Removes the 400 ms delay before menus and submenus open.',
+    reg: [[HK.desk, 'MenuShowDelay', 'S', '0', '400']] },
+  { id: 'transp', cat: 'windows', icon: 'layers', name: 'Turn off transparency effects', impact: 'Low',
+    desc: 'Disables the blur behind Start, the taskbar and windows. Frees a little GPU time on modest systems.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize', 'EnableTransparency', 'D', 0, 1]] },
+  { id: 'anim', cat: 'windows', icon: 'spark', name: 'Reduce window animations', impact: 'Low', after: 'signout',
+    desc: 'Windows open, minimise and switch instantly instead of animating.',
+    reg: [[HK.desk + '\\WindowMetrics', 'MinAnimate', 'S', '0', '1'], ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'TaskbarAnimations', 'D', 0, 1]] },
+  { id: 'bgapps', cat: 'windows', icon: 'layers', name: 'Stop Store apps running in the background', impact: 'Medium', rec: 1,
+    desc: 'Keeps Store apps from waking up in the background to refresh tiles, sync and notify while you play.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications', 'GlobalUserDisabled', 'D', 1, 0], ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search', 'BackgroundAppGlobalToggle', 'D', 0, 1]] },
+
+  { id: 'power', cat: 'hardware', icon: 'bolt', name: 'High performance power plan', impact: 'High', rec: 1, kind: 'power',
+    desc: 'Switches to the High performance plan so the CPU never drops to its lowest clocks. Counts as on when your current plan already keeps the CPU at 100%.' },
+  { id: 'hags', cat: 'hardware', icon: 'monitor', name: 'Hardware-accelerated GPU scheduling', impact: 'Medium', rec: 1, admin: 1, after: 'restart',
+    desc: 'Lets the graphics card schedule its own memory, lowering latency and CPU overhead. Needs a recent GPU driver.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers', 'HwSchMode', 'D', 2, 1]] },
+  { id: 'throttle', cat: 'hardware', icon: 'gauge', name: 'Disable power throttling', impact: 'Medium', rec: 1, admin: 1, after: 'restart',
+    desc: 'Stops Windows from slowing down background apps like launchers, voice chat and capture tools to save power.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling', 'PowerThrottlingOff', 'D', 1, 0]] },
+  { id: 'mmcss', cat: 'hardware', icon: 'pad', name: 'Prioritise games in the scheduler', impact: 'Medium', rec: 1, admin: 1,
+    desc: 'Raises the multimedia scheduler\'s priority for games so they get CPU and GPU time ahead of background work.',
+    reg: [[HK.mm + '\\Tasks\\Games', 'Priority', 'D', 6, 2], [HK.mm + '\\Tasks\\Games', 'Scheduling Category', 'S', 'High', 'Medium'], [HK.mm + '\\Tasks\\Games', 'SFIO Priority', 'S', 'High', 'Normal'], [HK.mm + '\\Tasks\\Games', 'GPU Priority', 'D', 8, 8], [HK.mm, 'SystemResponsiveness', 'D', 10, 20, 'le']] },
+  { id: 'fgboost', cat: 'hardware', icon: 'cpu', name: 'Boost the app in focus', impact: 'Low', admin: 1,
+    desc: 'Gives the window you are using longer CPU time slices than background programs.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl', 'Win32PrioritySeparation', 'D', 38, 2, 'ne2']] },
+  { id: 'parking', cat: 'hardware', icon: 'cpu', name: 'Disable CPU core parking', impact: 'Medium', rec: 1, kind: 'pcfg',
+    sub: 'SUB_PROCESSOR', set: 'CPMINCORES', v: 100, d: 10,
+    desc: 'Keeps every CPU core awake so a game thread never waits for a parked core to wake. Applies to your current power plan.' },
+  { id: 'usb', cat: 'hardware', icon: 'plug', name: 'Disable USB selective suspend', impact: 'Low', rec: 1, kind: 'pcfg',
+    sub: '2a737441-1930-4402-8d77-b2bebba308a3', set: '48e6b7a6-50f5-4782-a5d4-53bb8f07e226', v: 0, d: 1,
+    desc: 'Stops Windows powering down USB ports, which can cause mouse, keyboard or headset dropouts.' },
+  { id: 'aspm', cat: 'hardware', icon: 'chip', name: 'Turn off PCI Express power saving', impact: 'Low', kind: 'pcfg',
+    sub: '501a4d13-42af-4429-9fd1-a8218c268e20', set: 'ee12f906-d277-404b-b6da-e5fa1a576df5', v: 0, d: 1,
+    desc: 'Keeps the graphics card\'s PCIe link at full power instead of dropping into low-power states between frames.' },
+
+  { id: 'nagle', cat: 'network', icon: 'net', name: 'Disable Nagle\'s algorithm', impact: 'Medium', rec: 1, admin: 1, after: 'restart', kind: 'nagle',
+    desc: 'Sends small packets right away instead of batching them. Helps older and TCP-based games; most modern shooters use UDP.' },
+  { id: 'netthrottle', cat: 'network', icon: 'signal', name: 'Disable network throttling', impact: 'Medium', rec: 1, admin: 1, after: 'restart',
+    desc: 'Removes the cap Windows puts on network packet processing while media is playing.',
+    reg: [[HK.mm, 'NetworkThrottlingIndex', 'D', 4294967295, 10]] },
+  { id: 'dosvc', cat: 'network', icon: 'net', name: 'Stop sharing updates with other PCs', impact: 'Low', admin: 1,
+    desc: 'Turns off peer-to-peer update delivery so your upload bandwidth is not used to send Windows updates to strangers.',
+    reg: [[HK.pol + '\\DeliveryOptimization', 'DODownloadMode', 'D', 0, null]] },
+
+  { id: 'telemetry', cat: 'privacy', icon: 'eye', name: 'Limit diagnostic data', impact: 'Low', rec: 1, admin: 1,
+    desc: 'Sets Windows diagnostic data to the lowest level your edition allows.',
+    reg: [[HK.pol + '\\DataCollection', 'AllowTelemetry', 'D', 0, null]] },
+  { id: 'adid', cat: 'privacy', icon: 'user', name: 'Turn off the advertising ID', impact: 'Low', rec: 1,
+    desc: 'Stops apps from using a per-user ID to show you targeted ads.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo', 'Enabled', 'D', 0, 1]] },
+  { id: 'suggest', cat: 'privacy', icon: 'spark', name: 'Hide tips, ads and suggested apps', impact: 'Low', rec: 1,
+    desc: 'Removes suggestions from Start and Settings and stops Windows silently installing promoted apps.',
+    reg: [[HK.cdm, 'SystemPaneSuggestionsEnabled', 'D', 0, 1], [HK.cdm, 'SubscribedContent-338388Enabled', 'D', 0, 1], [HK.cdm, 'SubscribedContent-338389Enabled', 'D', 0, 1], [HK.cdm, 'SubscribedContent-353694Enabled', 'D', 0, 1], [HK.cdm, 'SilentInstalledAppsEnabled', 'D', 0, 1], [HK.cdm, 'SoftLandingEnabled', 'D', 0, 1]] },
+  { id: 'websearch', cat: 'privacy', icon: 'search', name: 'Remove web results from Start search', impact: 'Low', admin: 1, after: 'signout',
+    desc: 'Start search only looks through your apps, files and settings instead of sending what you type to Bing.',
+    reg: [['HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer', 'DisableSearchBoxSuggestions', 'D', 1, null]] },
+  { id: 'widgets', cat: 'privacy', icon: 'layers', name: 'Turn off Widgets', impact: 'Low', admin: 1,
+    desc: 'Disables the Widgets board and its news feed, which keeps a web process running in the background.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh', 'AllowNewsAndInterests', 'D', 0, null]] },
+  { id: 'activity', cat: 'privacy', icon: 'clock', name: 'Turn off activity history', impact: 'Low', admin: 1,
+    desc: 'Stops Windows collecting a timeline of the apps and files you open.',
+    reg: [[HK.pol + '\\System', 'PublishUserActivities', 'D', 0, null], [HK.pol + '\\System', 'UploadUserActivities', 'D', 0, null]] },
+  { id: 'tailored', cat: 'privacy', icon: 'eye', name: 'Turn off tailored experiences', impact: 'Low', rec: 1,
+    desc: 'Stops Microsoft using your diagnostic data to show personalised tips and ads.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy', 'TailoredExperiencesWithDiagnosticDataEnabled', 'D', 0, 1]] },
+  { id: 'feedback', cat: 'privacy', icon: 'info', name: 'Stop feedback prompts', impact: 'Low',
+    desc: 'Windows stops asking you to rate it and send feedback.',
+    reg: [['HKCU\\Software\\Microsoft\\Siuf\\Rules', 'NumberOfSIUFInPeriod', 'D', 0, null]] },
+
+  // ---- input & display ----
+  { id: 'mouseq', cat: 'input', icon: 'mouse', name: 'Smaller mouse input buffer', impact: 'Medium', rec: 1, admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Shrinks the mouse driver\'s event queue from 100 to 20 so movement reaches the game with less buffering. Raise it again if the cursor ever skips.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters', 'MouseDataQueueSize', 'D', 20, 100]] },
+  { id: 'kbq', cat: 'input', icon: 'keys', name: 'Smaller keyboard input buffer', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Same as above for the keyboard driver: key presses are handed over with less queuing.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters', 'KeyboardDataQueueSize', 'D', 20, 100]] },
+  { id: 'keyrep', cat: 'input', icon: 'keys', name: 'Fastest key repeat', impact: 'Low', after: 'signout',
+    desc: 'Held keys start repeating sooner and repeat at the maximum rate.',
+    reg: [['HKCU\\Control Panel\\Keyboard', 'KeyboardDelay', 'S', '0', '1'], ['HKCU\\Control Panel\\Keyboard', 'KeyboardSpeed', 'S', '31', '31']] },
+  { id: 'winopt', cat: 'input', icon: 'monitor', name: 'Optimizations for windowed games', impact: 'Medium', rec: 1,
+    desc: 'Lets borderless and windowed DirectX games present frames like true fullscreen, cutting input lag. Also needed for Auto HDR and VRR in windowed mode.',
+    reg: [['HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences', 'DirectXUserGlobalSettings', 'S', 'SwapEffectUpgradeEnable=1;', null, 'has']] },
+  { id: 'fso', cat: 'input', icon: 'monitor', name: 'Turn off fullscreen optimizations', impact: 'Medium', tier: 'premium',
+    desc: 'Runs exclusive-fullscreen games in true exclusive mode. Can lower input lag in older games; leave it off if alt-tab gets slow.',
+    reg: [['HKCU\\System\\GameConfigStore', 'GameDVR_FSEBehaviorMode', 'D', 2, 0], ['HKCU\\System\\GameConfigStore', 'GameDVR_HonorUserFSEBehaviorMode', 'D', 1, 0], ['HKCU\\System\\GameConfigStore', 'GameDVR_DXGIHonorFSEWindowsCompatible', 'D', 1, 0]] },
+  { id: 'mpo', cat: 'input', icon: 'layers', name: 'Disable multiplane overlay', impact: 'Medium', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Fixes flicker, black screens and stutter that some GPU drivers show with multiplane overlay, especially with two monitors.',
+    reg: [['HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm', 'OverlayTestMode', 'D', 5, null]] },
+  { id: 'timer', cat: 'input', icon: 'clock', name: 'Consistent timer resolution', impact: 'Medium', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Windows 11 lowers the timer precision of games that are minimised or covered. This keeps it high everywhere, which smooths frame pacing and input timing.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel', 'GlobalTimerResolutionRequests', 'D', 1, null]] },
+  { id: 'hiddelay', cat: 'input', icon: 'plug', name: 'Keep USB hubs awake', impact: 'Low', kind: 'pcfg', tier: 'premium',
+    sub: '2a737441-1930-4402-8d77-b2bebba308a3', set: '0853a681-27c8-4100-a2fd-82013e970683', v: 0, d: 50,
+    desc: 'Removes the idle timeout that puts USB hubs to sleep, so the first click after a pause is never delayed.' },
+
+  // ---- more network ----
+  { id: 'dnsprio', cat: 'network', icon: 'net', name: 'Faster name resolution', impact: 'Low', rec: 1, admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Puts the local cache, hosts file and DNS first in line when Windows looks up a server address, before slower legacy lookups.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\ServiceProvider', 'LocalPriority', 'D', 4, 499], ['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\ServiceProvider', 'HostsPriority', 'D', 5, 500], ['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\ServiceProvider', 'DnsPriority', 'D', 6, 2000], ['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\ServiceProvider', 'NetbtPriority', 'D', 7, 2001]] },
+  { id: 'negcache', cat: 'network', icon: 'refresh', name: 'Don\'t remember failed lookups', impact: 'Low', admin: 1, tier: 'premium',
+    desc: 'Windows normally caches a failed server lookup for 15 minutes. With this, a game server that was briefly down is found again right away.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters', 'MaxNegativeCacheTtl', 'D', 0, null]] },
+  { id: 'qos', cat: 'network', icon: 'signal', name: 'Release reserved QoS bandwidth', impact: 'Low', admin: 1, tier: 'premium',
+    desc: 'Sets the bandwidth Windows may hold back for priority traffic to zero. Small effect, but nothing is ever reserved away from your game.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched', 'NonBestEffortLimit', 'D', 0, null]] },
+  { id: 'ports', cat: 'network', icon: 'net', name: 'Faster connection recycling', impact: 'Low', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Frees closed connections after 30 seconds instead of 2 minutes and allows more open ports, which helps when a launcher, browser and game all download at once.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters', 'TcpTimedWaitDelay', 'D', 30, null], ['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters', 'MaxUserPort', 'D', 65534, null]] },
+
+  // ---- more hardware & windows ----
+  { id: 'boost', cat: 'hardware', icon: 'bolt', name: 'Aggressive CPU boost', impact: 'Medium', kind: 'pcfg', tier: 'pro',
+    sub: 'SUB_PROCESSOR', set: 'PERFBOOSTMODE', v: 2, d: 1,
+    desc: 'Tells the CPU to jump to its boost clock as soon as there is load. Runs slightly warmer; best with a good cooler.' },
+  { id: 'diskidle', cat: 'hardware', icon: 'disk', name: 'Never power down drives', impact: 'Low', kind: 'pcfg', tier: 'premium',
+    sub: 'SUB_DISK', set: 'DISKIDLE', v: 0, d: 1200,
+    desc: 'Stops hard drives spinning down after 20 minutes idle, so games on them never pause while the disk wakes.' },
+  { id: 'ntfs', cat: 'hardware', icon: 'disk', name: 'Skip last-access timestamps', impact: 'Low', admin: 1, tier: 'pro',
+    desc: 'NTFS stops writing a timestamp every time a file is read, cutting thousands of small disk writes while games load.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem', 'NtfsDisableLastAccessUpdate', 'D', 2147483649, 2147483650]] },
+  { id: 'startdelay', cat: 'windows', icon: 'power', name: 'No startup app delay', impact: 'Low', rec: 1,
+    desc: 'Windows waits about 10 seconds after sign-in before launching startup apps. This starts them right away so your desktop is ready sooner.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize', 'StartupDelayInMSec', 'D', 0, null]] },
+
+  // ---- batch 3 ----
+  { id: 'gbtips', cat: 'windows', icon: 'pad', name: 'Hide the Game Bar startup tips', impact: 'Low',
+    desc: 'Stops the Xbox Game Bar tip panel from appearing when a game starts.',
+    reg: [[HK.gb, 'ShowStartupPanel', 'D', 0, 1]] },
+  { id: 'autoplay', cat: 'windows', icon: 'disk', name: 'Turn off AutoPlay', impact: 'Low',
+    desc: 'USB sticks, phones and discs no longer pop up a "what do you want to do" prompt over your game.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers', 'DisableAutoplay', 'D', 1, 0]] },
+  { id: 'fileext', cat: 'windows', icon: 'eye', name: 'Show file extensions', impact: 'Low',
+    desc: 'Shows .exe, .zip and other extensions in File Explorer, so a fake "song.mp3.exe" is easy to spot.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'HideFileExt', 'D', 0, 1]] },
+  { id: 'thispc', cat: 'windows', icon: 'monitor', name: 'Open File Explorer to This PC', impact: 'Low',
+    desc: 'File Explorer opens straight to your drives instead of Home with recent files.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'LaunchTo', 'D', 1, 2]] },
+  { id: 'wallq', cat: 'windows', icon: 'monitor', name: 'Full-quality wallpaper', impact: 'Low', after: 'signout',
+    desc: 'Windows normally recompresses your wallpaper to 85% quality. This keeps it at 100%.',
+    reg: [[HK.desk, 'JPEGImportQuality', 'D', 100, null]] },
+  { id: 'fastboot', cat: 'windows', icon: 'power', name: 'Turn off Fast Startup', impact: 'Low', admin: 1,
+    desc: 'Shut down really shuts down, so drivers and updates load fresh. Fixes many "only works after a restart" problems; cold boots take a few seconds longer.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power', 'HiberbootEnabled', 'D', 0, 1]] },
+  { id: 'noreboot', cat: 'windows', icon: 'restart', name: 'No surprise update restarts', impact: 'Medium', rec: 1, admin: 1, tier: 'premium',
+    desc: 'Windows Update waits for you to restart while you are signed in, instead of rebooting in the middle of a session.',
+    reg: [[HK.pol + '\\WindowsUpdate\\AU', 'NoAutoRebootWithLoggedOnUsers', 'D', 1, null]] },
+  { id: 'hiber', cat: 'windows', icon: 'disk', name: 'Turn off hibernation', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Removes the hibernation file, freeing disk space equal to a big chunk of your RAM. Sleep still works.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power', 'HibernateEnabled', 'D', 0, 1]] },
+  { id: 'wudrv', cat: 'windows', icon: 'chip', name: 'Keep your own GPU driver', impact: 'Medium', admin: 1, tier: 'pro',
+    desc: 'Stops Windows Update replacing drivers you installed yourself, such as your NVIDIA or AMD driver, with older generic ones.',
+    reg: [[HK.pol + '\\WindowsUpdate', 'ExcludeWUDriversInQualityUpdate', 'D', 1, null]] },
+  { id: 'epp', cat: 'hardware', icon: 'gauge', name: 'Maximum CPU energy preference', impact: 'Medium', kind: 'pcfg', tier: 'pro',
+    sub: 'SUB_PROCESSOR', set: 'PERFEPP', v: 0, d: 50,
+    desc: 'Tells modern CPUs to favour speed over power saving at every moment. Runs a little warmer at idle.' },
+  { id: 'ipv4', cat: 'network', icon: 'net', name: 'Prefer IPv4 over IPv6', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Uses IPv4 first when both are available. Some game servers route better over IPv4; IPv6 keeps working.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters', 'DisabledComponents', 'D', 32, null]] },
+  { id: 'location', cat: 'privacy', icon: 'eye', name: 'Turn off location access', impact: 'Low', admin: 1,
+    desc: 'No app can read your location. You can still allow it again in Settings at any time.',
+    reg: [['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location', 'Value', 'S', 'Deny', 'Allow']] },
+  { id: 'typing', cat: 'privacy', icon: 'keys', name: 'Turn off typing insights', impact: 'Low',
+    desc: 'Stops Windows collecting what you type to improve suggestions.',
+    reg: [['HKCU\\Software\\Microsoft\\Input\\TIPC', 'Enabled', 'D', 0, 1]] },
+  { id: 'speech', cat: 'privacy', icon: 'user', name: 'Turn off online speech recognition', impact: 'Low',
+    desc: 'Voice typing stays on your PC instead of being sent to Microsoft.',
+    reg: [['HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy', 'HasAccepted', 'D', 0, null]] },
+  { id: 'lockads', cat: 'privacy', icon: 'lock', name: 'Remove lock screen ads', impact: 'Low', rec: 1,
+    desc: 'No more fun facts, tips and promotions on the lock screen.',
+    reg: [[HK.cdm, 'RotatingLockScreenOverlayEnabled', 'D', 0, 1], [HK.cdm, 'SubscribedContent-338387Enabled', 'D', 0, 1]] },
+  { id: 'copilot', cat: 'privacy', icon: 'spark', name: 'Turn off Copilot', impact: 'Low', admin: 1, after: 'signout',
+    desc: 'Hides Windows Copilot and stops it running in the background.',
+    reg: [['HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot', 'TurnOffWindowsCopilot', 'D', 1, null]] },
+  { id: 'recall', cat: 'privacy', icon: 'eye', name: 'Turn off Recall snapshots', impact: 'Low', admin: 1,
+    desc: 'Stops Windows saving snapshots of your screen on PCs that support Recall.',
+    reg: [['HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI', 'DisableAIDataAnalysis', 'D', 1, null]] },
+
+  // ---- batch 4: Windows ----
+  { id: 'endtask', cat: 'windows', icon: 'x', name: 'End task from the taskbar', impact: 'Medium', rec: 1,
+    desc: 'Adds "End task" to the right-click menu of taskbar apps, so a frozen game closes in one click without Task Manager.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings', 'TaskbarEndTask', 'D', 1, null]] },
+  { id: 'taskview', cat: 'windows', icon: 'layers', name: 'Hide the Task View button', impact: 'Low',
+    desc: 'Removes the Task View button from the taskbar. Win+Tab still opens it.',
+    reg: [[HK.adv, 'ShowTaskViewButton', 'D', 0, 1]] },
+  { id: 'chaticon', cat: 'windows', icon: 'user', name: 'Hide the Chat button', impact: 'Low',
+    desc: 'Removes the Teams Chat button from the taskbar.',
+    reg: [[HK.adv, 'TaskbarMn', 'D', 0, 1]] },
+  { id: 'searchicon', cat: 'windows', icon: 'search', name: 'Compact taskbar search', impact: 'Low',
+    desc: 'Shrinks the taskbar search box to a single icon and frees taskbar space.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search', 'SearchboxTaskbarMode', 'D', 1, 2]] },
+  { id: 'hidden', cat: 'windows', icon: 'eye', name: 'Show hidden files', impact: 'Low',
+    desc: 'File Explorer shows hidden files and folders, handy for game configs in AppData.',
+    reg: [[HK.adv, 'Hidden', 'D', 1, 2]] },
+  { id: 'startrec', cat: 'windows', icon: 'spark', name: 'Clean up Start recommendations', impact: 'Low', rec: 1,
+    desc: 'Removes recommended websites, tips and recently opened files from the Start menu.',
+    reg: [[HK.adv, 'Start_IrisRecommendations', 'D', 0, 1], [HK.adv, 'Start_TrackDocs', 'D', 0, 1]] },
+  { id: 'syncads', cat: 'windows', icon: 'monitor', name: 'No OneDrive ads in File Explorer', impact: 'Low',
+    desc: 'Stops sync-provider promotions from appearing at the top of File Explorer.',
+    reg: [[HK.adv, 'ShowSyncProviderNotifications', 'D', 0, 1]] },
+  { id: 'scoobe', cat: 'windows', icon: 'info', name: 'Stop "finish setting up" screens', impact: 'Low', rec: 1,
+    desc: 'Windows stops showing full-screen "Let\'s finish setting up your PC" pages after updates.',
+    reg: [['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement', 'ScoobeSystemSettingEnabled', 'D', 0, 1]] },
+  { id: 'shake', cat: 'windows', icon: 'layers', name: 'Turn off window shake', impact: 'Low',
+    desc: 'Shaking a window while dragging no longer minimises everything else.',
+    reg: [[HK.adv, 'DisallowShaking', 'D', 1, null]] },
+  { id: 'verbose', cat: 'windows', icon: 'info', name: 'Detailed startup and shutdown messages', impact: 'Low', admin: 1,
+    desc: 'Shows what Windows is doing while it starts or shuts down instead of a plain spinner, so slow steps are easy to spot.',
+    reg: [['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'VerboseStatus', 'D', 1, null]] },
+  { id: 'hung', cat: 'windows', icon: 'clock', name: 'Close frozen apps faster', impact: 'Medium', tier: 'premium', after: 'signout',
+    desc: 'Windows treats an app as not responding after 1 second instead of 5, and waits 2 seconds instead of 20 for apps to close at shutdown.',
+    reg: [[HK.desk, 'HungAppTimeout', 'S', '1000', '5000'], [HK.desk, 'WaitToKillAppTimeout', 'S', '2000', '20000']] },
+  { id: 'wer', cat: 'windows', icon: 'alert', name: 'Turn off Windows Error Reporting', impact: 'Low', admin: 1, tier: 'premium',
+    desc: 'Crashed apps close immediately instead of collecting and uploading a report first.',
+    reg: [['HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting', 'Disabled', 'D', 1, null]] },
+  { id: 'maps', cat: 'windows', icon: 'net', name: 'Turn off the offline maps service', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Stops the Downloaded Maps Manager service, which few people use, from starting with Windows.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\MapsBroker', 'Start', 'D', 4, 2, 'svc']] },
+  { id: 'maint', cat: 'windows', icon: 'gear', name: 'Turn off automatic maintenance', impact: 'Medium', admin: 1, tier: 'pro',
+    desc: 'Stops Windows starting defrags, scans and updates when it thinks you are idle, for example in a long loading screen. Run maintenance yourself now and then.',
+    reg: [['HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance', 'MaintenanceDisabled', 'D', 1, null]] },
+  { id: 'sysmain', cat: 'windows', icon: 'disk', name: 'Turn off SysMain (Superfetch)', impact: 'Medium', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Stops Windows preloading apps into memory. Cuts constant disk activity on hard drives; on fast SSDs apps may open a little slower.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\SysMain', 'Start', 'D', 4, 2, 'svc']] },
+  { id: 'wsearch', cat: 'windows', icon: 'search', name: 'Turn off search indexing', impact: 'Medium', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Stops Windows constantly indexing your files in the background. Searching inside files gets slower; app search still works.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\WSearch', 'Start', 'D', 4, 2, 'svc']] },
+
+  // ---- batch 4: hardware ----
+  { id: 'pagingexec', cat: 'hardware', icon: 'mem', name: 'Keep Windows core in memory', impact: 'Low', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Stops Windows paging its own kernel and drivers out to disk. Best with 16 GB of RAM or more.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management', 'DisablePagingExecutive', 'D', 1, 0]] },
+  { id: 'nosleep', cat: 'hardware', icon: 'power', name: 'Never sleep while plugged in', impact: 'Low', kind: 'pcfg',
+    sub: 'SUB_SLEEP', set: 'STANDBYIDLE', v: 0, d: 1800,
+    desc: 'Your PC stays awake during long downloads and installs instead of sleeping after 30 minutes.' },
+  { id: 'hybrid', cat: 'hardware', icon: 'power', name: 'Turn off hybrid sleep', impact: 'Low', kind: 'pcfg', tier: 'premium',
+    sub: 'SUB_SLEEP', set: 'HYBRIDSLEEP', v: 0, d: 1,
+    desc: 'Sleep no longer writes all of your RAM to disk first, so it is faster and saves disk writes.' },
+  { id: 'waketimers', cat: 'hardware', icon: 'clock', name: 'Block wake timers', impact: 'Low', kind: 'pcfg', rec: 1,
+    sub: 'SUB_SLEEP', set: 'RTCWAKE', v: 0, d: 1,
+    desc: 'Scheduled tasks and updates can no longer wake your PC from sleep in the middle of the night.' },
+  { id: 'hvci', cat: 'hardware', icon: 'shield', name: 'Turn off Memory Integrity', impact: 'High', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Disables virtualization-based code integrity, which can cost 5 to 10% of FPS. This lowers protection against malicious drivers, so keep your PC clean and leave it on if your anti-cheat asks for it.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity', 'Enabled', 'D', 0, 0]] },
+
+  // ---- batch 4: input & display ----
+  { id: 'langkey', cat: 'input', icon: 'keys', name: 'Stop Alt+Shift switching language', impact: 'Medium', rec: 1, after: 'signout',
+    desc: 'Alt+Shift and Ctrl+Shift no longer change your keyboard layout mid-game. Win+Space still switches it.',
+    reg: [['HKCU\\Keyboard Layout\\Toggle', 'Hotkey', 'S', '3', '1'], ['HKCU\\Keyboard Layout\\Toggle', 'Language Hotkey', 'S', '3', '1'], ['HKCU\\Keyboard Layout\\Toggle', 'Layout Hotkey', 'S', '3', '2']] },
+  { id: 'nexus', cat: 'input', icon: 'pad', name: 'Xbox button won\'t open Game Bar', impact: 'Low',
+    desc: 'Pressing the Xbox button on your controller no longer pops Game Bar over your game.',
+    reg: [[HK.gb, 'UseNexusForGameBarEnabled', 'D', 0, 1]] },
+  { id: 'hover', cat: 'input', icon: 'mouse', name: 'Instant hover tooltips', impact: 'Low', after: 'signout',
+    desc: 'Tooltips and hover previews appear right away instead of after 400 ms.',
+    reg: [[HK.mouse, 'MouseHoverTime', 'S', '10', '400']] },
+  { id: 'dpiblur', cat: 'input', icon: 'monitor', name: 'Fix blurry apps', impact: 'Low',
+    desc: 'Lets Windows sharpen older apps that look blurry on high-resolution or scaled displays.',
+    reg: [[HK.desk, 'EnablePerProcessSystemDPI', 'D', 1, null]] },
+  { id: 'iconshadow', cat: 'input', icon: 'layers', name: 'Plain desktop icon labels', impact: 'Low', after: 'signout',
+    desc: 'Removes drop shadows and translucent selection boxes from desktop icons, a small saving on older GPUs.',
+    reg: [[HK.adv, 'ListviewShadow', 'D', 0, 1], [HK.adv, 'ListviewAlphaSelect', 'D', 0, 1]] },
+  { id: 'iconsonly', cat: 'input', icon: 'disk', name: 'Icons instead of thumbnails', impact: 'Low',
+    desc: 'Folders full of videos and screenshots open instantly because Windows stops generating previews.',
+    reg: [[HK.adv, 'IconsOnly', 'D', 1, 0]] },
+
+  // ---- batch 4: network ----
+  { id: 'llmnr', cat: 'network', icon: 'net', name: 'Turn off LLMNR', impact: 'Low', admin: 1, tier: 'premium',
+    desc: 'Stops Windows broadcasting name lookups to everyone on your network. Cuts chatter and is safer on public Wi-Fi.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient', 'EnableMulticast', 'D', 0, null]] },
+  { id: 'smartdns', cat: 'network', icon: 'net', name: 'One DNS server at a time', impact: 'Low', admin: 1, tier: 'premium',
+    desc: 'Windows stops sending every lookup to all network adapters at once and uses your main connection\'s DNS.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient', 'DisableSmartNameResolution', 'D', 1, null]] },
+  { id: 'dobw', cat: 'network', icon: 'signal', name: 'Cap background update downloads', impact: 'Medium', rec: 1, admin: 1, tier: 'premium',
+    desc: 'Windows Update downloads in the background with at most 10% of your bandwidth, so it never spikes your ping.',
+    reg: [[HK.pol + '\\DeliveryOptimization', 'DOPercentageMaxBackgroundBandwidth', 'D', 10, null]] },
+  { id: 'storeupd', cat: 'network', icon: 'refresh', name: 'No automatic Store app updates', impact: 'Medium', admin: 1, tier: 'premium',
+    desc: 'Microsoft Store apps update only when you open the Store, not in the middle of a match. Xbox app games included.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsStore', 'AutoDownload', 'D', 2, null]] },
+  { id: 'hotspot', cat: 'network', icon: 'net', name: 'Don\'t auto-join suggested hotspots', impact: 'Low', admin: 1,
+    desc: 'Windows stops connecting to open Wi-Fi hotspots it suggests on its own.',
+    reg: [['HKLM\\SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config', 'AutoConnectAllowedOEM', 'D', 0, null]] },
+
+  // ---- batch 4: privacy ----
+  { id: 'diagtrack', cat: 'privacy', icon: 'eye', name: 'Turn off the telemetry service', impact: 'Medium', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Stops the Connected User Experiences and Telemetry service that collects and uploads usage data in the background.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack', 'Start', 'D', 4, 2, 'svc']] },
+  { id: 'edgebg', cat: 'privacy', icon: 'layers', name: 'Stop Edge running in the background', impact: 'Medium', admin: 1, tier: 'premium',
+    desc: 'Edge no longer preloads at startup or keeps running after you close it, freeing memory. Edge will say it is managed by your organisation.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'StartupBoostEnabled', 'D', 0, null], ['HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'BackgroundModeEnabled', 'D', 0, null]] },
+  { id: 'chromebg', cat: 'privacy', icon: 'layers', name: 'Stop Chrome running in the background', impact: 'Medium', admin: 1, tier: 'premium',
+    desc: 'Chrome fully closes when you close its last window instead of staying in memory. Chrome will say it is managed by your organisation.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Google\\Chrome', 'BackgroundModeEnabled', 'D', 0, null]] },
+  { id: 'appdiag', cat: 'privacy', icon: 'eye', name: 'Block app diagnostics access', impact: 'Low', admin: 1,
+    desc: 'Apps can no longer read diagnostic information about your other apps.',
+    reg: [['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics', 'Value', 'S', 'Deny', 'Allow']] },
+  { id: 'inking', cat: 'privacy', icon: 'keys', name: 'Stop learning from your typing and ink', impact: 'Low',
+    desc: 'Windows stops collecting your typing and handwriting to build a personal dictionary.',
+    reg: [['HKCU\\Software\\Microsoft\\InputPersonalization', 'RestrictImplicitInkCollection', 'D', 1, 0], ['HKCU\\Software\\Microsoft\\InputPersonalization', 'RestrictImplicitTextCollection', 'D', 1, 0]] },
+  { id: 'ceip', cat: 'privacy', icon: 'info', name: 'Leave the Customer Experience Program', impact: 'Low', admin: 1,
+    desc: 'Opts this PC out of Microsoft\'s Customer Experience Improvement Program.',
+    reg: [['HKLM\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows', 'CEIPEnable', 'D', 0, null]] },
+  { id: 'trackprogs', cat: 'privacy', icon: 'clock', name: 'Stop tracking app launches', impact: 'Low',
+    desc: 'Windows stops recording which apps you open to rank Start and search results.',
+    reg: [[HK.adv, 'Start_TrackProgs', 'D', 0, 1]] },
+  { id: 'langlist', cat: 'privacy', icon: 'net', name: 'Hide your language list from websites', impact: 'Low',
+    desc: 'Websites can no longer read your full list of installed languages to fingerprint you.',
+    reg: [['HKCU\\Control Panel\\International\\User Profile', 'HttpAcceptLanguageOptOut', 'D', 1, null]] },
+];
+// ---------- plans ----------
+// Public half of the license signing key (license/keygen.ps1 holds the private half). Safe to ship.
+const LICENSE_PUB = 'BJxqXLYKfn20NuYzrF_DiGhFYIQhwzA7liymYyqry32-pGUajibjjVsvzaqn220KDdLe0cc0X53u0uCvwp_eJmE';
+const TIERS = {
+  free: { name: 'Free', price: 0, rank: 0 },
+  premium: { name: 'Premium', price: 10, rank: 1 },
+  pro: { name: 'Premium Pro', price: 25, rank: 2 },
+};
+const TIER_OF = { hags: 'premium', throttle: 'premium', mmcss: 'premium', parking: 'premium', usb: 'premium', nagle: 'premium', netthrottle: 'premium', dosvc: 'premium', fgboost: 'pro', aspm: 'pro' };
+TWEAKS.forEach(t => { t.tier = t.tier || TIER_OF[t.id] || 'free' });
+
+// ---------- games Velox can detect (process name without .exe) ----------
+const GAMES = [
+  ['FortniteClient-Win64-Shipping', 'Fortnite', 'Epic Games'], ['VALORANT-Win64-Shipping', 'VALORANT', 'Riot Games'],
+  ['cs2', 'Counter-Strike 2', 'Valve'], ['League of Legends', 'League of Legends', 'Riot Games'],
+  ['r5apex', 'Apex Legends', 'Respawn'], ['r5apex_dx12', 'Apex Legends', 'Respawn'], ['RobloxPlayerBeta', 'Roblox', 'Roblox'],
+  ['Minecraft.Windows', 'Minecraft', 'Mojang'], ['javaw', 'Minecraft Java', 'Mojang'], ['GTA5', 'Grand Theft Auto V', 'Rockstar Games'],
+  ['GTA5_Enhanced', 'Grand Theft Auto V', 'Rockstar Games'], ['RocketLeague', 'Rocket League', 'Psyonix'], ['Overwatch', 'Overwatch 2', 'Blizzard'],
+  ['cod', 'Call of Duty', 'Activision'], ['RainbowSix', 'Rainbow Six Siege', 'Ubisoft'], ['TslGame', 'PUBG', 'Krafton'],
+  ['dota2', 'Dota 2', 'Valve'], ['Marvel-Win64-Shipping', 'Marvel Rivals', 'NetEase'], ['Discovery', 'The Finals', 'Embark'],
+  ['eldenring', 'Elden Ring', 'FromSoftware'], ['Cyberpunk2077', 'Cyberpunk 2077', 'CD Projekt Red'], ['RustClient', 'Rust', 'Facepunch'],
+  ['EscapeFromTarkov', 'Escape from Tarkov', 'Battlestate'], ['destiny2', 'Destiny 2', 'Bungie'], ['FC25', 'EA Sports FC', 'EA'],
+];
+const BG_APPS = ['chrome', 'msedge', 'firefox', 'opera', 'brave', 'Spotify', 'OneDrive', 'Teams', 'ms-teams', 'steamwebhelper', 'EpicWebHelper'];
+const PRESETS = {
+  balanced: { name: 'Balanced', tier: 'free', items: ['Game runs at Above normal priority', 'Everything else untouched'] },
+  performance: { name: 'Performance', tier: 'premium', items: ['Game runs at High priority', 'High performance power plan while you play'] },
+  extreme: { name: 'Extreme', tier: 'pro', items: ['Everything in Performance', 'Browsers, Spotify and launchers drop to Below normal'] },
+};
+const CLEAN = [
+  { id: 'temp', name: 'Temporary files', desc: 'Leftovers from apps and installers in your temp folder.', on: 1 },
+  { id: 'dx', name: 'DirectX shader cache', desc: 'Rebuilt automatically. Clearing fixes stutter after a driver update; the first match after may hitch.', on: 1 },
+  { id: 'nv', name: 'NVIDIA shader cache', desc: 'Same as above for NVIDIA drivers. Can grow to many gigabytes.', on: 1 },
+  { id: 'amd', name: 'AMD shader cache', desc: 'Same as above for AMD drivers.', on: 1 },
+  { id: 'crash', name: 'Crash dumps and error reports', desc: 'Memory dumps and reports saved after apps crashed.', on: 1 },
+  { id: 'wintemp', name: 'Windows temporary files', desc: 'System temp folder. Needs administrator permission.', on: 1, admin: 1 },
+  { id: 'wu', name: 'Windows Update downloads', desc: 'Installer files of updates that are already installed. Needs administrator permission.', admin: 1 },
+  { id: 'recycle', name: 'Recycle Bin', desc: 'Permanently deletes everything in the Recycle Bin.' },
+];
+const PING = [['1.1.1.1', 'Cloudflare'], ['8.8.8.8', 'Google'], ['9.9.9.9', 'Quad9']];
+
+// ---------- sample data for the browser preview ----------
+const SAMPLE = {
+  info: {
+    user: 'Player', admin: false,
+    cpu: { name: 'AMD Ryzen 7 7800X3D 8-Core Processor', cores: 8, threads: 16, mhz: 4200, virt: true },
+    gpus: [{ name: 'NVIDIA GeForce RTX 4070 SUPER', vram: 12884901888, w: 2560, h: 1440, hz: 165 }],
+    ram: { total: 34359738368, sticks: 2, rated: 6000, speed: 4800, maker: 'G Skill', type: 34 },
+    os: { name: 'Windows 11 Pro', build: '26100', ver: '24H2', boot: new Date(Date.now() - 3.4 * 3600e3).toISOString() },
+    disk: { drive: 'C:', size: 2e12, free: 1.12e12, media: 'SSD' },
+    board: { maker: 'ASUS', model: 'TUF GAMING B650-PLUS', bios: '2613', date: '2023-11-21' },
+    fw: 'UEFI', secureBoot: true, ifaces: ['{sample}'],
+    scheme: { guid: '381b4222-f694-41f0-9685-ff5bb260df2e', name: 'Balanced' },
+  },
+  on: ['gamemode', 'gamedvr', 'hags', 'adid', 'usb', 'telemetry', 'mouse', 'menus', 'parking', 'suggest'],
+  procs: [['chrome', 6.1, 2.1e9], ['Discord', 2.4, 6.4e8], ['steamwebhelper', 1.6, 4.2e8], ['Spotify', 1.1, 3.1e8], ['dwm', 0.9, 1.2e8], ['explorer', 0.4, 1.9e8]],
+  clean: { temp: 1.42e9, dx: 3.9e8, nv: 2.31e9, amd: 0, crash: 2.2e8, wintemp: 4.1e7, wu: 7.7e8, recycle: 5.6e8 },
+  startup: [
+    ['Discord', 'Discord Inc.', 1, 'user'], ['Steam', 'Valve Corporation', 1, 'user'], ['Spotify', 'Spotify Ltd', 1, 'user'],
+    ['EpicGamesLauncher', 'Epic Games, Inc.', 1, 'user'], ['OneDrive', 'Microsoft Corporation', 1, 'user'], ['NVIDIA app', 'NVIDIA Corporation', 1, 'machine'],
+    ['SecurityHealth', 'Microsoft Corporation', 1, 'machine'], ['RtkAudUService', 'Realtek Semiconductor', 1, 'machine'], ['Razer Synapse', 'Razer Inc.', 0, 'machine'],
+  ],
+  restore: [{ desc: 'Windows Update', t: new Date(Date.now() - 5 * 864e5).toISOString() }, { desc: 'Installed NVIDIA Graphics Driver', t: new Date(Date.now() - 12 * 864e5).toISOString() }],
+};
+
+// ---------- backends: Live (desktop app, real PC) and Sim (browser preview) ----------
+const TYPE = { D: 'DWord', S: 'String' };
+const IFKEY = 'HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\';
+const BALANCED = '381b4222-f694-41f0-9685-ff5bb260df2e';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function regOps(t, info) {
+  if (t.kind === 'nagle') return (info?.ifaces || []).flatMap(g => [[IFKEY + g, 'TcpAckFrequency', 'D', 1, null], [IFKEY + g, 'TCPNoDelay', 'D', 1, null]]);
+  return t.reg || [];
+}
+const needsAdmin = (t, info) => !!t.admin || regOps(t, info).some(o => /^HKLM|\\Policies\\/.test(o[0]));
+function isOn(op, r) {
+  const d = op[4], eff = r && r.e ? r.v : d;
+  if (eff === null || eff === undefined) return false;
+  if (op[5] === 'le') return Number(eff) <= Number(op[3]);
+  if (op[5] === 'ne2') return Number(eff) !== Number(d);
+  if (op[5] === 'has') return String(eff).includes(String(op[3]).replace(/;$/, ''));
+  return String(eff) === String(op[3]);
+}
+
+function makeLive(D) {
+  let dir = '', info = null;
+  const lanes = { a: Promise.resolve(), b: Promise.resolve() };
+  const queue = (lane, fn) => (lanes[lane] = lanes[lane].then(fn, fn));
+
+  function engine(steps) {
+    return new Promise((res, rej) => {
+      const p = D.childProcess.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', dir + '\\engine.ps1']);
+      let out = '', err = '', done = false, timer;
+      const finish = () => {
+        if (done) return; done = true; clearTimeout(timer);
+        const line = out.trim().split(/\r?\n/).pop();
+        try { res(JSON.parse(line).r) } catch (e) { rej(new Error(err.trim().split(/\r?\n/)[0] || 'The Velox engine returned nothing')) }
+      };
+      p.stdout.on('data', c => out += c);
+      p.stderr.on('data', c => err += c);
+      p.on('error', e => { if (!done) { done = true; rej(e) } });
+      p.on('close', finish);
+      p.on('exit', () => { timer = setTimeout(finish, 1500) });
+      p.stdin.write(JSON.stringify({ steps })).then(() => p.stdin.end()).catch(() => {});
+    });
+  }
+  // Runs user-level steps, then everything that needs (or asked for) admin in one elevated batch: one Windows prompt at most.
+  async function run(steps, lane = 'a') {
+    return queue(lane, async () => {
+      const out = new Array(steps.length);
+      const user = [], admin = [];
+      steps.forEach((s, i) => ((s.admin && !info?.admin) ? admin : user).push(i));
+      if (user.length) {
+        const r = await engine(user.map(i => steps[i].step));
+        user.forEach((i, k) => { if (r[k]?.denied && !info?.admin) admin.push(i); else out[i] = r[k] });
+      }
+      if (admin.length) {
+        const r = await engine([{ t: 'elevate', steps: admin.map(i => steps[i].step) }]);
+        const e = r[0];
+        admin.forEach((i, k) => { out[i] = e.ok ? (e.v[k] || { ok: false, err: 'No result' }) : { ok: false, cancelled: e.cancelled, err: e.err } });
+      }
+      return out;
+    });
+  }
+  const one = async (step, admin, lane) => (await run([{ step, admin }], lane))[0];
+  const ok = r => { if (!r || !r.ok) throw new Error(r?.err || 'Failed'); return r };
+
+  return {
+    live: true,
+    async init() {
+      const home = await D.os.homedir();
+      dir = home.replace(/[\\/]+$/, '') + '\\AppData\\Local\\Velox';
+      await D.fs.mkdir('~/AppData/Local/Velox', { recursive: true });
+      await D.fs.writeFile('~/AppData/Local/Velox/engine.ps1', document.getElementById('ps-engine').textContent.trim() + '\r\n', 'utf8');
+      await D.fs.writeFile('~/AppData/Local/Velox/agent.ps1', document.getElementById('ps-agent').textContent.trim() + '\r\n', 'utf8');
+    },
+    async load() {
+      try { return JSON.parse(await D.fs.readFile('~/AppData/Local/Velox/state.json', 'utf8')) } catch (e) { return null }
+    },
+    save(s) { return D.fs.writeFile('~/AppData/Local/Velox/state.json', JSON.stringify(s), 'utf8') },
+    async readJson(n) { try { return JSON.parse(await D.fs.readFile('~/AppData/Local/Velox/' + n, 'utf8')) } catch (e) { return null } },
+    writeJson(n, o) { return D.fs.writeFile('~/AppData/Local/Velox/' + n, JSON.stringify(o), 'utf8') },
+    async info() { info = ok(await one({ t: 'info' })).v; return info },
+    async status() {
+      const ops = [], pc = [{ s: 'SUB_PROCESSOR', g: 'PROCTHROTTLEMIN' }];
+      TWEAKS.forEach(t => { if (t.kind === 'pcfg') pc.push({ s: t.sub, g: t.set }); else regOps(t, info).forEach(o => ops.push({ k: o[0], n: o[1] })) });
+      const [rg, pg] = await run([{ step: { t: 'regget', ops } }, { step: { t: 'pcfgget', items: pc } }]);
+      ok(rg); ok(pg);
+      const on = {}; let i = 0, j = 1;
+      TWEAKS.forEach(t => {
+        if (t.kind === 'pcfg') { on[t.id] = pg.v[j++]?.ac === t.v; return }
+        if (t.kind === 'power') { on[t.id] = pg.v[0]?.ac === 100; return }
+        const list = regOps(t, info);
+        const got = list.map(() => rg.v[i++]);
+        on[t.id] = list.length > 0 && list.every((o, k) => isOn(o, got[k]));
+      });
+      return { on, scheme: pg.scheme };
+    },
+    async apply(list, opts = {}) {
+      const steps = list.map(t => {
+        if (t.kind === 'power') return { step: { t: 'powerset', guid: 'high' } };
+        if (t.kind === 'pcfg') return { step: { t: 'pcfgset', s: t.sub, g: t.set, v: t.v } };
+        return { step: { t: 'regset', ops: regOps(t, info).map(o => ({ k: o[0], n: o[1], t: TYPE[o[2]], v: o[3], mx: o[5] === 'svc' ? 1 : 0 })) }, admin: needsAdmin(t, info) };
+      });
+      if (opts.restore) steps.unshift({ step: { t: 'restore', create: true, enable: true, desc: 'Velox: before optimizing' }, admin: true });
+      const r = await run(steps);
+      if (opts.restore) r.shift();
+      return list.map((t, k) => ({ t, ok: !!r[k]?.ok, err: r[k]?.err, cancelled: r[k]?.cancelled, backup: r[k]?.ok ? { prev: r[k].prev, scheme: r[k].scheme } : null }));
+    },
+    async revert(list, backups) {
+      const steps = list.map(t => {
+        const b = backups[t.id];
+        if (t.kind === 'power') return { step: { t: 'powerset', guid: b?.prev || BALANCED } };
+        if (t.kind === 'pcfg') return { step: { t: 'pcfgset', s: t.sub, g: t.set, v: b?.prev ?? t.d } };
+        const ops = b?.prev ? b.prev.map(p => p.e ? { k: p.k, n: p.n, t: p.t, v: p.v } : { k: p.k, n: p.n, del: 1 })
+          : regOps(t, info).map(o => o[4] === null ? { k: o[0], n: o[1], del: 1 } : { k: o[0], n: o[1], t: TYPE[o[2]], v: o[4] });
+        return { step: { t: 'regset', ops }, admin: needsAdmin(t, info) };
+      });
+      const r = await run(steps);
+      return list.map((t, k) => ({ t, ok: !!r[k]?.ok, err: r[k]?.err, cancelled: r[k]?.cancelled }));
+    },
+    async scan() {
+      const r = ok(await one({ t: 'scan', ids: CLEAN.map(c => c.id) }, false, 'b'));
+      return Object.fromEntries(r.v.map(x => [x.id, x.found ? x.bytes : 0]));
+    },
+    async clean(ids) {
+      const steps = ids.map(id => ({ step: { t: 'clean', ids: [id] }, admin: !!CLEAN.find(c => c.id === id)?.admin }));
+      const r = await run(steps, 'b');
+      let freed = 0, failed = 0;
+      r.forEach(x => { if (x?.ok) freed += x.v[0].freed; else failed++ });
+      return { freed, failed, cancelled: r.some(x => x?.cancelled) };
+    },
+    async startup() { return ok(await one({ t: 'startup' })).v },
+    async setStartup(it, on) { return ok(await one({ t: 'startupset', ak: it.ak, an: it.an, on }, it.admin)) },
+    async restore(create) { return ok(await one({ t: 'restore', create, enable: true, desc: 'Velox restore point' }, true, 'b')).v },
+    async ping() { return ok(await one({ t: 'ping', hosts: PING.map(p => p[0]) }, false, 'b')).v },
+    async prio(pid, cls) { return one({ t: 'prio', pid, cls }) },
+    async prioNames(names, cls) { return one({ t: 'prio', names, cls }) },
+    async icon(path) { const r = await one({ t: 'icon', path }); return r?.ok ? r.v : null },
+    async flushdns() { return ok(await one({ t: 'flushdns' })) },
+    async power(guid) { return ok(await one({ t: 'powerset', guid })) },
+    async games(list) { await D.fs.writeFile('~/AppData/Local/Velox/games.txt', list.join('\r\n'), 'utf8') },
+    agent(onData, onState) {
+      let tries = 0;
+      const start = () => {
+        const p = D.childProcess.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', dir + '\\agent.ps1']);
+        let buf = '';
+        p.stdout.on('data', c => {
+          buf += c; let i;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (line.startsWith('{')) { try { onData(JSON.parse(line)); tries = 0 } catch (e) {} }
+          }
+        });
+        p.on('error', e => onState('error', e.message));
+        p.on('exit', () => { if (++tries < 5) setTimeout(start, 3000); else onState('error', 'Live stats stopped') });
+      };
+      start();
+    },
+  };
+}
+
+function makeSim() {
+  const KEY = 'velox-preview';
+  let t = 0, cpu = 14, gpu = 8, ram = 41;
+  const wob = (v, lo, hi, s) => Math.max(lo, Math.min(hi, v + (Math.random() - .5) * s));
+  const st = { on: Object.fromEntries(TWEAKS.map(x => [x.id, SAMPLE.on.includes(x.id)])) };
+  return {
+    live: false,
+    async init() {},
+    async load() { try { return JSON.parse(localStorage.getItem(KEY)) } catch (e) { return null } },
+    save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch (e) {} },
+    async readJson(n) { try { return JSON.parse(localStorage.getItem(KEY + '-' + n)) } catch (e) { return null } },
+    async writeJson(n, o) { try { localStorage.setItem(KEY + '-' + n, JSON.stringify(o)) } catch (e) { throw new Error('this browser blocks saving') } },
+    async info() { await sleep(250); return SAMPLE.info },
+    async status() { await sleep(200); return { on: { ...st.on }, scheme: SAMPLE.info.scheme } },
+    async apply(list) { await sleep(500 + list.length * 140); list.forEach(x => st.on[x.id] = true); return list.map(x => ({ t: x, ok: true, backup: { sim: 1 } })) },
+    async revert(list) { await sleep(450); list.forEach(x => st.on[x.id] = false); return list.map(x => ({ t: x, ok: true })) },
+    async scan() { await sleep(1100); return { ...SAMPLE.clean } },
+    async clean(ids) { await sleep(1600); const freed = ids.reduce((a, id) => a + (SAMPLE.clean[id] || 0), 0); ids.forEach(id => SAMPLE.clean[id] = id === 'temp' ? 3.1e7 : 0); return { freed, failed: 0 } },
+    async startup() { await sleep(300); return SAMPLE.startup.map(([name, pub, on, scope]) => ({ name, pub, on: !!on, scope, admin: scope === 'machine', desc: name, ak: '', an: name })) },
+    async setStartup(it, on) { await sleep(300); const s = SAMPLE.startup.find(x => x[0] === it.name); if (s) s[2] = on ? 1 : 0; return { ok: true } },
+    async restore(create) { await sleep(create ? 1800 : 300); if (create) SAMPLE.restore.unshift({ desc: 'Velox restore point', t: new Date().toISOString() }); return SAMPLE.restore },
+    async ping() { await sleep(1400); return PING.map(([h], i) => ({ host: h, avg: [9, 14, 21][i] + Math.round(Math.random() * 4), jitter: Math.random() * 3, loss: 0 })) },
+    async prio() { return { ok: true } }, async prioNames() { return { ok: true } },
+    async icon() { return null }, async flushdns() { await sleep(400); return { ok: true } }, async power() { return { ok: true } }, async games() {},
+    agent(onData) {
+      const gen = () => {
+        t++;
+        const playing = true;
+        cpu = wob(cpu, 6, playing ? 58 : 30, 9); gpu = wob(gpu, playing ? 62 : 2, playing ? 97 : 25, 10); ram = wob(ram, 38, 52, 1.2);
+        const total = SAMPLE.info.ram.total;
+        onData({
+          cpu: +cpu.toFixed(1), ghz: +(4.6 + Math.random() * .4).toFixed(1), ram: +ram.toFixed(1), ramUsed: total * ram / 100, ramTotal: total,
+          gpu: +gpu.toFixed(1), vram: 7.4e9 + Math.random() * 3e8, disk: Math.random() * 6, rx: 4e5 + Math.random() * 3e5, tx: 6e4 + Math.random() * 4e4,
+          up: Math.round((Date.now() - Date.parse(SAMPLE.info.os.boot)) / 1000),
+          game: playing ? { exe: 'FortniteClient-Win64-Shipping', pid: 4242, path: '' } : null,
+          procs: t % 2 ? undefined : [['FortniteClient-Win64-Shipping', +(cpu * .55).toFixed(1), 5.8e9], ...SAMPLE.procs].slice(0, 6).map(([n, c, m]) => ({ n, c: +wob(c, 0, 99, 1).toFixed(1), m })),
+        });
+      };
+      for (let k = 0; k < 59; k++) gen();
+      setInterval(gen, 1000);
+    },
+  };
+}
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GB = 1073741824;
+const fmtB = b => b >= GB ? (b / GB).toFixed(b >= 10 * GB ? 1 : 2) + ' GB' : b >= 1048576 ? Math.round(b / 1048576) + ' MB' : b > 0 ? Math.max(1, Math.round(b / 1024)) + ' KB' : '0 MB';
+const fmtRate = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB/s' : Math.round((b || 0) / 1024) + ' KB/s';
+const fmtUp = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m` };
+const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
+const tint = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `linear-gradient(150deg,hsl(${h} 70% 52%),hsl(${(h + 30) % 360} 60% 30%))` };
+const cleanName = s => String(s || '').replace(/\(R\)|\(TM\)|™|®/g, '').replace(/\s+\d+-Core Processor/, '').replace(/\s+/g, ' ').trim();
+const gameOf = exe => { const g = GAMES.find(x => x[0].toLowerCase() === String(exe).toLowerCase()); return g ? { name: g[1], pub: g[2] } : { name: exe, pub: 'Custom game' } };
+
+// ---------- state ----------
+const S = {
+  B: null, mode: 'boot', info: null, on: {}, scheme: null, page: 'home', tab: 'cpu', q: '',
+  hist: { cpu: [], gpu: [], ram: [] }, now: null, procs: [], game: null, icons: {}, boosted: null,
+  junk: null, scanning: false, startup: null, ping: null, pinging: false, busy: new Set(), install: null, perm: null, err: null,
+  store: { v: 1, tw: {}, hist: [], freed: 0, games: [], gm: { on: true, preset: 'balanced' }, restore: null, restoreAt: 0, plan: 'free' },
+};
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => S.B && S.B.save(S.store), 300) };
+const log = (a, s) => { S.store.hist.unshift({ t: new Date().toISOString(), a, s }); S.store.hist.length = Math.min(S.store.hist.length, 80); save() };
+
+// ---------- toasts & modal ----------
+function toast(msg, bad) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (bad ? ' bad' : '');
+  el.innerHTML = ico(bad ? 'alert' : 'check') + `<div>${esc(msg)}</div>`;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 5200);
+}
+function modal(html) {
+  closeModal();
+  const s = document.createElement('div');
+  s.className = 'scrim'; s.id = 'scrim';
+  s.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  s.addEventListener('click', e => { if (e.target === s && !s.dataset.lock) closeModal() });
+  document.body.append(s);
+  s.querySelector('button')?.focus();
+  return s;
+}
+const closeModal = () => $('#scrim')?.remove();
+function ask(title, body, yes, danger) {
+  return new Promise(res => {
+    const s = modal(`<h2>${esc(title)}</h2><p class="sub">${esc(body)}</p><div class="acts"><button class="btn" data-a="no">Cancel</button><button class="btn pri" data-a="yes">${esc(yes)}</button></div>`);
+    s.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a) { closeModal(); res(a === 'yes') } });
+  });
+}
+
+// ---------- scoring ----------
+const rank = id => TIERS[id]?.rank ?? 0;
+const unlocked = tier => rank(S.store.plan) >= rank(tier || 'free');
+const locked = () => TWEAKS.filter(t => t.rec && !unlocked(t.tier) && !S.on[t.id]);
+const recs = () => TWEAKS.filter(t => t.rec && (unlocked(t.tier) || S.on[t.id]));
+const pending = () => recs().filter(t => !S.on[t.id]);
+function score() {
+  const r = recs(), done = r.filter(t => S.on[t.id]).length;
+  let s = 60 * done / r.length + 10;
+  if (S.junk) { const j = Object.values(S.junk).reduce((a, b) => a + b, 0); s += j < GB ? 10 : j < 5 * GB ? 5 : 0 } else s += 5;
+  if (S.startup) { const n = S.startup.filter(x => x.on).length; s += n <= 5 ? 10 : n <= 9 ? 5 : 0 } else s += 5;
+  const ram = S.info?.ram; s += !ram?.rated || ram.speed >= ram.rated * .97 ? 10 : 0;
+  return Math.round(Math.min(100, s));
+}
+const scoreWord = n => n >= 90 ? 'Excellent' : n >= 75 ? 'Good' : n >= 55 ? 'Fair' : 'Needs work';
+
+// ---------- shell ----------
+const NAV = [
+  ['General', [['home', 'Home', 'home'], ['backups', 'Backups', 'shieldck'], ['plans', 'Plans', 'spark']]],
+  ['Tools', [['game-mode', 'Game Mode', 'pad'], ['cleaner', 'Cleaner', 'trash'], ['startup', 'Startup apps', 'power']]],
+  ['Optimize', [['windows', 'Windows', 'win'], ['hardware', 'Hardware', 'cpu'], ['input', 'Input & display', 'mouse'], ['network', 'Network', 'net'], ['privacy', 'Privacy', 'lock'], ['firmware', 'BIOS & firmware', 'chip']]],
+];
+function renderNav() {
+  $('#nav').innerHTML = NAV.map(([g, items]) => `<div class="navg">${g}</div>` + items.map(([id, name, ic]) => {
+    let extra = '';
+    if (CATS[id]) { const l = TWEAKS.filter(t => t.cat === id), n = l.filter(t => S.on[t.id]).length; extra = `<em class="cnt num">${n}/${l.length}</em>` }
+    if (id === 'plans' && S.store.plan !== 'pro') extra = '<em class="cnt up">Upgrade</em>';
+    if (id === 'game-mode' && S.store.gm.on && S.game) extra = '<i class="dot" title="Boosting a game"></i>';
+    const hot = id === 'game-mode' && S.store.gm.on ? ' hot' : '';
+    return `<a class="nv${S.page === id ? ' on' : ''}${hot}" href="#${id}" title="${name}">${ico(ic)}<span>${name}</span>${extra}</a>`;
+  }).join('')).join('');
+  const u = S.user?.name || S.info?.user || 'Player';
+  $('#me').innerHTML = `<div class="av">${esc(u[0].toUpperCase())}</div><div style="flex:1"><b>${esc(u)}</b><small>${TIERS[S.store.plan].name} plan${S.mode === 'live' ? '' : ' · preview'}</small></div>${S.user && !window.VELOX_DEMO ? `<button class="ibtn so" data-act="signout" aria-label="Sign out" title="Sign out">${ico('power')}</button>` : ''}`;
+}
+
+// ---------- chart ----------
+const TABS = { cpu: ['CPU', '#ff3b5c'], gpu: ['GPU', '#4da3ff'], ram: ['RAM', '#2dd4bf'] };
+function drawChart() {
+  const svg = $('#chart'); if (!svg) return;
+  const w = svg.clientWidth || 600, h = svg.clientHeight || 230, L = 38, B = 22, T = 8, R = 6;
+  const data = S.hist[S.tab], col = TABS[S.tab][1];
+  const X = i => L + (w - L - R) * i / 59, Y = v => T + (h - T - B) * (1 - Math.max(0, Math.min(100, v)) / 100);
+  let grid = '';
+  for (let v = 0; v <= 100; v += 20) grid += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`;
+  const xl = [[0, '60 s'], [15, '45 s'], [30, '30 s'], [45, '15 s'], [59, 'now']].map(([i, t]) => `<text x="${X(i)}" y="${h - 4}" text-anchor="${i === 0 ? 'start' : i === 59 ? 'end' : 'middle'}">${t}</text>`).join('');
+  const pts = data.map((v, k) => [X(60 - data.length + k), Y(v)]);
+  let line = '', area = '';
+  if (pts.length > 1) {
+    line = `M${pts[0][0]},${pts[0][1]}`;
+    for (let k = 1; k < pts.length; k++) {
+      const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], mx = (x0 + x1) / 2;
+      line += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+    }
+    area = line + ` L${pts[pts.length - 1][0]},${Y(0)} L${pts[0][0]},${Y(0)} Z`;
+  }
+  const last = pts[pts.length - 1];
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".32"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <g class="grid">${grid}</g>${xl}<path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+    ${last ? `<circle cx="${last[0]}" cy="${last[1]}" r="9" fill="${col}" opacity=".18"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="${col}" stroke="#101116" stroke-width="2"/>` : ''}`;
+}
+function readout() {
+  const n = S.now, i = S.info;
+  if (!n || !i) return { v: '—', meta: 'Waiting for live data…' };
+  const g = i.gpus?.[0];
+  if (S.tab === 'cpu') return { v: Math.round(n.cpu) + '%', meta: `<b>${n.ghz ?? '—'} GHz</b> · ${i.cpu.cores} cores · ${i.cpu.threads} threads` };
+  if (S.tab === 'gpu') return { v: n.gpu == null ? 'n/a' : Math.round(n.gpu) + '%', meta: `<b>${fmtB(n.vram || 0)}</b> of ${fmtB(g?.vram || 0)} video memory` };
+  return { v: Math.round(n.ram) + '%', meta: `<b>${fmtB(n.ramUsed)}</b> of ${fmtB(n.ramTotal)} in use` };
+}
+const tabTitle = () => S.tab === 'cpu' ? cleanName(S.info?.cpu?.name) : S.tab === 'gpu' ? cleanName(S.info?.gpus?.[0]?.name) : `${fmtB(S.info?.ram?.total || 0)} memory`;
+
+// ---------- home ----------
+function gameCard() {
+  const gm = S.store.gm, g = S.game, meta = g ? gameOf(g.exe) : null, icon = g && S.icons[g.path];
+  const chip = !gm.on ? '<span class="chip">Off</span>' : g ? '<span class="chip acc">Boosting</span>' : '<span class="chip ok">Active</span>';
+  const detail = !gm.on ? 'Turn on to boost games automatically' : g ? (S.boosted?.pid === g.pid ? S.boosted.note : 'Applying boost…') : 'Start a game and Velox boosts it';
+  return `<div class="ch"><h2>${ico('pad')} Game Mode</h2><div class="r">${chip}</div></div>
+    <div class="sunk"><div class="lbl">Detected game</div><div class="gbox">
+      <div class="gicon${g ? '' : ' none'}" style="${g && !icon ? 'background:' + tint(meta.name) : ''}">${iconOk(icon) ? `<img src="${icon}" alt="">` : g ? esc(meta.name[0]) : ico('pad')}</div>
+      <div><b>${g ? esc(meta.name) : 'No game running'}</b><small>${g ? esc(meta.pub) : 'Watching ' + (GAMES.length + S.store.games.length) + ' games'}</small></div>
+      <button class="ibtn" data-act="gm-reboost" aria-label="Boost again" title="Boost again">${ico('refresh')}</button></div></div>
+    <div class="sunk"><div class="lbl">Current preset</div><div class="gbox"><div><b style="color:#ff7a8f">${PRESETS[unlocked(PRESETS[gm.preset].tier) ? gm.preset : 'balanced'].name}</b><small>${esc(detail)}</small></div>
+      <button class="ibtn" data-act="gm-config" aria-label="Choose a preset" title="Choose a preset">${ico('gear')}</button></div></div>
+    <div class="acts"><button class="btn ${gm.on ? 'pri' : ''}" data-act="gm-toggle">${gm.on ? 'Disable' : 'Enable'}</button><button class="btn" data-act="gm-config">${ico('arrow')} Configure</button></div>`;
+}
+function procList() {
+  if (!S.procs.length) return '<div class="empty">Measuring…</div>';
+  const max = Math.max(5, ...S.procs.map(p => p.c));
+  return S.procs.map(p => `<div class="proc"><span class="nm">${esc(gameOf(p.n).pub === 'Custom game' ? p.n : gameOf(p.n).name)}</span><div class="bar"><i style="width:${Math.min(100, p.c / max * 100)}%"></i></div><em class="num">${p.c.toFixed(1)}%</em></div>`).join('');
+}
+function specs() {
+  const i = S.info; if (!i) return '';
+  const g = i.gpus?.[0], up = S.now?.up ?? (Date.now() - Date.parse(i.os.boot)) / 1000;
+  const rows = [['cpu', 'Processor', cleanName(i.cpu.name)], ['monitor', 'Graphics', cleanName(g?.name) + (g?.vram ? ` · ${Math.round(g.vram / GB)} GB` : '')],
+    ['mem', 'Memory', `${Math.round(i.ram.total / GB)} GB · ${i.ram.speed || '?'} MT/s`], ['disk', 'Storage', `${i.disk.drive} ${fmtB(i.disk.free)} free of ${fmtB(i.disk.size)}${i.disk.media && i.disk.media !== 'Unspecified' ? ' · ' + i.disk.media : ''}`],
+    ['monitor', 'Display', g?.w ? `${g.w}×${g.h} at ${g.hz} Hz` : 'Unknown'], ['win', 'Windows', `${i.os.name.replace('Windows ', 'Windows ')} ${i.os.ver || ''}`.trim()], ['clock', 'Uptime', fmtUp(up)]];
+  return rows.map(([ic, k, v]) => `<div>${ico(ic)}<span>${k}</span><b title="${esc(v)}">${esc(v)}</b></div>`).join('');
+}
+function quickWins() {
+  const p = pending().slice(0, 4);
+  if (!p.length) return `<div class="empty">${ico('check')} Every recommended tweak is on.</div>`;
+  return `<div class="kv">${p.map(t => `<div style="gap:12px"><div class="tx" style="flex:1;min-width:0"><b style="font-weight:500;white-space:normal">${esc(t.name)}</b></div>${swHtml(t)}</div>`).join('')}</div>`;
+}
+const swHtml = t => `<span class="swrap"><button class="sw${S.busy.has(t.id) ? ' busy' : ''}" role="switch" aria-checked="${!!S.on[t.id]}" aria-label="${esc(t.name)}" data-tw="${t.id}"></button></span>`;
+function pageHome() {
+  const sc = score(), left = pending().length, junk = S.junk ? Object.values(S.junk).reduce((a, b) => a + b, 0) : null;
+  const rp = S.store.restore, circ = 2 * Math.PI * 27;
+  const u = S.user?.name || S.info?.user || 'Player';
+  return `<div class="top"><div><h1>Welcome back, ${esc(u)}</h1><p>${left ? `Your PC scores ${sc}. ${left} recommended tweak${left > 1 ? 's are' : ' is'} waiting.` : `Your PC scores ${sc}. Every recommended tweak is on.`}</p></div>
+    <div class="acts"><button class="btn" data-act="restore">${ico('shieldck')} Create restore point</button><button class="btn pri" data-act="optimize">${ico('bolt')} Optimize now</button></div></div>
+  <div class="grid">
+    <div class="card tile"><div class="tt"><div class="ic">${ico('gauge')}</div><h3>Performance score</h3></div>
+      <div class="bt"><svg class="ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - sc / 100)}" transform="rotate(-90 32 32)"/><text x="32" y="33">${sc}</text></svg>
+      <div><b>${scoreWord(sc)}</b><div class="sub">${left ? left + ' quick wins left' : 'Fully optimized'}</div></div>${left ? `<button class="btn sm" style="margin-left:auto" data-act="optimize">Fix</button>` : ''}</div></div>
+    <div class="card tile glow dots"><div class="tt"><div class="ic">${ico('shieldck')}</div><h3>Backups</h3><button class="btn sm" data-act="restore">Create backup</button></div>
+      <div class="bt"><div><div class="big num">${rp ? rp.length : Object.keys(S.store.tw).length}</div><div class="sub">${rp ? 'restore points found' : 'Velox changes saved for undo'}</div></div></div></div>
+    <div class="card tile"><div class="tt"><div class="ic">${ico('trash')}</div><h3>Junk files</h3><button class="btn sm" data-go="cleaner">Clean</button></div>
+      <div class="bt"><div><div class="big num ${junk == null ? 'skel' : ''}">${junk == null ? '0.0 GB' : fmtB(junk)}</div><div class="sub">${S.scanning ? 'Scanning…' : 'can be cleaned safely'}</div></div></div></div>
+    <div class="card s2"><div class="ch"><h2>${ico(S.tab === 'ram' ? 'mem' : S.tab === 'gpu' ? 'monitor' : 'cpu')} <span id="ctitle">${esc(tabTitle())}</span></h2><div class="r"><div class="seg" role="tablist">${Object.entries(TABS).map(([k, [n]]) => `<button role="tab" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div></div></div>
+      <div class="readout"><span class="big num" id="rv">${readout().v}</span><span class="sub" id="rm">${readout().meta}</span></div><svg class="chart" id="chart" role="img" aria-label="Usage over the last 60 seconds"></svg></div>
+    <div class="card gm" id="gcard">${gameCard()}</div>
+    <div class="card"><div class="ch"><h2>${ico('info')} This PC</h2></div><div class="kv" id="specs">${specs()}</div></div>
+    <div class="card"><div class="ch"><h2>${ico('gauge')} Using your PC now</h2><div class="r"><span class="sub">CPU</span></div></div><div class="procs" id="procs">${procList()}</div></div>
+    <div class="card"><div class="ch"><h2>${ico('bolt')} Quick wins</h2><div class="r"><button class="btn sm" data-act="optimize">Apply all</button></div></div><div id="qw">${quickWins()}</div></div>
+  </div>`;
+}
+
+// ---------- tweak pages ----------
+const AFTER = { restart: ['restart', 'Restart needed'], signout: ['user', 'After sign-out'] };
+function tweakRow(t) {
+  const on = !!S.on[t.id], imp = t.impact === 'High' ? 'hi' : t.impact === 'Medium' ? 'md' : '', open = unlocked(t.tier) || S.store.tw[t.id];
+  return `<div class="tw${on ? ' on' : ''}${open ? '' : ' locked'}"><div class="ic">${ico(t.icon)}</div><div class="tx"><b>${esc(t.name)}</b> ${tierChip(t.tier)}<p>${esc(t.desc)}</p><div class="tags">
+    <span class="tag ${imp}">${t.impact} impact</span>${t.rec ? `<span class="tag">${ico('check')}Recommended</span>` : ''}
+    ${needsAdmin(t, S.info) ? `<span class="tag">${ico('shield')}Admin</span>` : ''}${t.after ? `<span class="tag">${ico(AFTER[t.after][0])}${AFTER[t.after][1]}</span>` : ''}
+    ${S.store.tw[t.id] ? `<span class="tag ok">${ico('undo')}Undo saved</span>` : ''}${!open && on ? '<span class="tag ok">Already on</span>' : ''}</div></div>
+    ${open ? swHtml(t) : `<button class="btn sm lockbtn" data-up="${t.tier}">${ico('lock')} Unlock</button>`}</div>`;
+}
+const tierChip = tier => tier === 'pro' ? '<span class="tier pro">Pro</span>' : tier === 'premium' ? '<span class="tier">Premium</span>' : '';
+function twList(cat) {
+  const q = S.q.trim().toLowerCase();
+  const l = TWEAKS.filter(t => t.cat === cat && (!q || (t.name + ' ' + t.desc).toLowerCase().includes(q)));
+  return l.length ? l.map(tweakRow).join('') : '<div class="empty">No tweaks match your search.</div>';
+}
+function pageCat(cat) {
+  const c = CATS[cat], l = TWEAKS.filter(t => t.cat === cat), n = l.filter(t => S.on[t.id]).length;
+  const todo = l.filter(t => t.rec && !S.on[t.id] && unlocked(t.tier)).length;
+  const lk = l.filter(t => !unlocked(t.tier) && !S.on[t.id]).length;
+  return `<div class="top"><div><h1>${c.name}</h1><p>${c.blurb}</p></div><div class="acts">
+      <button class="btn pri" data-act="apply-cat" data-cat="${cat}" ${todo ? '' : 'disabled'}>${ico('bolt')} ${todo ? `Apply ${todo} recommended` : 'All recommended on'}</button></div></div>
+    <div class="card" style="margin-bottom:16px"><div class="cathead"><div class="meter"><div class="ch" style="margin-bottom:8px"><b>${n} of ${l.length} tweaks on</b><span class="sub r">${Math.round(n / l.length * 100)}%</span></div><div class="bar"><i style="width:${n / l.length * 100}%"></i></div></div>
+      <span class="sub" style="max-width:340px">Every change is saved before it is applied, so you can switch it back off at any time.</span>
+      ${lk ? `<button class="btn sm" data-up="premium">${ico('lock')} Unlock ${lk} more</button>` : ''}</div></div>
+    ${cat === 'network' ? netTools() : ''}
+    <div class="tools"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Search ${c.name.toLowerCase()} tweaks" value="${esc(S.q)}" autocomplete="off"></label></div>
+    <div class="list" id="twl">${twList(cat)}</div>`;
+}
+function netTools() {
+  const p = S.ping, max = p ? Math.max(40, ...p.map(x => x.avg || 0)) : 40;
+  const rows = PING.map(([h, name], i) => {
+    const r = p?.[i];
+    return `<div><span>${name}</span><div class="bar"><i style="width:${r?.avg ? Math.max(3, r.avg / max * 100) : 0}%;background:${!r?.avg ? 'var(--dim)' : r.avg < 25 ? 'var(--ok)' : r.avg < 60 ? 'var(--warn)' : 'var(--acc)'}"></i></div><em class="num">${r ? (r.avg ? `${Math.round(r.avg)} ms · ±${r.jitter.toFixed(1)}` : 'no reply') : '—'}</em></div>`;
+  }).join('');
+  return `<div class="grid" style="margin-bottom:16px"><div class="card s2"><div class="ch"><h2>${ico('signal')} Latency check</h2><div class="r"><button class="btn sm" data-act="ping" ${S.pinging ? 'disabled' : ''}>${S.pinging ? 'Testing…' : p ? 'Test again' : 'Run test'}</button></div></div>
+      <div class="lat">${rows}</div><div class="note">Six pings to each public DNS server. Under 25 ms is great for online games; jitter is how much it varies.</div></div>
+    <div class="card tile"><div class="tt"><div class="ic">${ico('refresh')}</div><h3>Flush DNS cache</h3></div><p class="sub" style="margin:0">Clears saved website and server addresses. Fixes "can't connect" errors after a server or DNS change.</p>
+      <div class="bt"><button class="btn" data-act="flushdns">Flush now</button></div></div></div>`;
+}
+
+// ---------- game mode page ----------
+function pageGame() {
+  const gm = S.store.gm, all = [...new Map([...GAMES.map(g => [g[1], g[0]]), ...S.store.games.map(e => [e, e])]).entries()];
+  const running = S.game ? gameOf(S.game.exe).name : null;
+  const acts = S.store.hist.filter(h => h.a === 'game').slice(0, 8);
+  return `<div class="top"><div><h1>Game Mode</h1><p>Velox watches for games. When one starts it raises its priority and keeps your PC in its fastest power state, then puts everything back when you quit.</p></div>
+      <div class="acts"><button class="btn ${gm.on ? '' : 'pri'}" data-act="gm-toggle">${ico('power')} ${gm.on ? 'Turn off' : 'Turn on'}</button></div></div>
+    <div class="grid"><div class="card gm" id="gcard">${gameCard()}</div>
+      <div class="card s2" id="presets"><div class="ch"><h2>${ico('gear')} Preset</h2><div class="r"><span class="sub">Used for the next game you start</span></div></div>
+        <div class="pre">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset${gm.preset === k ? ' on' : ''}" ${unlocked(p.tier) ? `data-preset="${k}"` : `data-up="${p.tier}"`} aria-pressed="${gm.preset === k}"><b>${p.name} ${unlocked(p.tier) ? '' : ico('lock')} ${tierChip(p.tier)}</b><ul>${p.items.map(x => `<li>${x}</li>`).join('')}</ul></button>`).join('')}</div></div>
+      <div class="card s2"><div class="ch"><h2>${ico('pad')} Games Velox detects</h2><div class="r"><span class="sub num">${all.length} games</span></div></div>
+        <div class="games">${all.map(([name, exe]) => `<span class="chip${running === name ? ' run' : ''}">${esc(name)}${S.store.games.includes(exe) ? `<button data-rmg="${esc(exe)}" aria-label="Remove ${esc(name)}">${ico('x')}</button>` : ''}</span>`).join('')}</div>
+        <form class="addg" id="addg"><input id="newgame" placeholder="Add a game by its .exe name, e.g. MyGame.exe" autocomplete="off"><button class="btn" type="submit">${ico('plus')} Add</button></form></div>
+      <div class="card"><div class="ch"><h2>${ico('clock')} Activity</h2></div><div class="tl">${acts.length ? acts.map(h => `<div><i></i><time>${fmtTime(h.t)}</time><span>${esc(h.s)}</span></div>`).join('') : '<div class="empty">Boosts show up here when you play.</div>'}</div></div></div>`;
+}
+
+// ---------- cleaner ----------
+const selClean = () => S.store.clean || CLEAN.filter(c => c.on).map(c => c.id);
+function pageCleaner() {
+  const sel = selClean(), j = S.junk || {}, total = sel.reduce((a, id) => a + (j[id] || 0), 0), found = Object.values(j).reduce((a, b) => a + b, 0);
+  return `<div class="top"><div><h1>Cleaner</h1><p>Removes caches and leftovers that Windows and your drivers rebuild on their own. Your documents, games and saves are never touched.</p></div>
+      <div class="acts"><button class="btn" data-act="scan" ${S.scanning ? 'disabled' : ''}>${ico('refresh')} ${S.scanning ? 'Scanning…' : 'Scan again'}</button>
+      <button class="btn pri" data-act="clean" ${S.scanning || !total ? 'disabled' : ''}>${ico('trash')} Clean ${S.junk ? fmtB(total) : ''}</button></div></div>
+    <div class="card glow" style="margin-bottom:16px"><div class="hero"><div><div class="big num ${S.junk ? '' : 'skel'}">${S.junk ? fmtB(total) : '0.00 GB'}</div><div class="sub">selected of ${S.junk ? fmtB(found) : '…'} found</div></div>
+      <div style="margin-left:auto;text-align:right"><div style="font-size:22px;font-weight:650" class="num">${fmtB(S.store.freed || 0)}</div><div class="sub">freed with Velox so far</div></div></div></div>
+    <div class="list">${CLEAN.map(c => { const on = sel.includes(c.id); const sz = j[c.id];
+      return `<div class="tw"><button class="ck" role="checkbox" aria-checked="${on}" data-ck="${c.id}" aria-label="${esc(c.name)}">${ico('check')}</button><div class="tx"><b>${c.name}</b><p style="margin-bottom:0">${c.desc}</p></div>
+        ${c.admin ? `<span class="tag">${ico('shield')}Admin</span>` : ''}<span class="size num ${S.junk ? '' : 'skel'}">${S.junk ? (sz ? fmtB(sz) : 'Empty') : '000 MB'}</span></div>` }).join('')}</div>
+    <p class="note">Files that are in use are skipped. Windows asks for permission once if an administrator location is selected.</p>`;
+}
+
+// ---------- startup ----------
+const iconOk = s => typeof s === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s);
+const appIcon = it => iconOk(it.icon) ? `<div class="app-ic img"><img src="${it.icon}" alt="" width="28" height="28"></div>` : `<div class="app-ic" style="background:${tint(it.name)}">${esc(appName(it)[0].toUpperCase())}</div>`;
+const appName = it => { const d = (it.desc || '').replace(/\s*-\s*https?:\S*$/, ''); return d && d.length < 40 ? d : it.name };
+function pageStartup() {
+  const l = S.startup, n = l ? l.filter(x => x.on).length : 0;
+  return `<div class="top"><div><h1>Startup apps</h1><p>Apps that launch when you sign in. Fewer means a faster boot and more free memory for games. Turning one off doesn't uninstall it.</p></div>
+      <div class="acts"><button class="btn" data-act="startup-refresh">${ico('refresh')} Refresh</button></div></div>
+    <div class="grid" style="margin-bottom:16px"><div class="card tile"><div class="tt"><div class="ic">${ico('power')}</div><h3>Starting with Windows</h3></div><div class="bt"><div class="big num">${l ? n : '—'}</div><div class="sub">of ${l ? l.length : '…'} apps</div></div></div>
+      <div class="card s2 tile"><div class="tt"><div class="ic">${ico('info')}</div><h3>What to keep</h3></div><p class="sub" style="margin:0">Keep security, audio and peripheral drivers (mouse, keyboard, headset software). Launchers, chat and music apps can start when you open them.</p></div></div>
+    <div class="list">${!l ? '<div class="empty">Loading…</div>' : !l.length ? '<div class="empty">Nothing starts with Windows.</div>' : l.map((it, i) => `<div class="tw">${appIcon(it)}
+      <div class="tx"><b>${esc(appName(it))}</b><p style="margin-bottom:0">${esc(it.pub || 'Unknown publisher')} · ${it.scope === 'machine' ? 'All users' : 'Your account'}</p></div>
+      ${it.admin ? `<span class="tag">${ico('shield')}Admin</span>` : ''}<span class="swrap"><button class="sw${S.busy.has('su' + i) ? ' busy' : ''}" role="switch" aria-checked="${it.on}" aria-label="${esc(it.name)}" data-su="${i}"></button></span></div>`).join('')}</div>`;
+}
+
+// ---------- backups ----------
+function pageBackups() {
+  const rp = S.store.restore, tw = Object.entries(S.store.tw).map(([id, b]) => [TWEAKS.find(t => t.id === id), b]).filter(x => x[0]);
+  return `<div class="top"><div><h1>Backups</h1><p>Velox saves the original value of every setting before changing it. For bigger safety nets, create a Windows restore point.</p></div>
+      <div class="acts"><button class="btn pri" data-act="restore">${ico('shieldck')} Create restore point</button></div></div>
+    <div class="grid"><div class="card s2"><div class="ch"><h2>${ico('undo')} Changes Velox can undo</h2><div class="r"><button class="btn sm" data-act="undo-all" ${tw.length ? '' : 'disabled'}>Undo all</button></div></div>
+        <div class="tl">${tw.length ? tw.map(([t, b]) => `<div><i class="ok"></i><time>${fmtTime(new Date(b.at).toISOString())}</time><span style="flex:1">${esc(t.name)}</span><button class="btn sm" data-undo="${t.id}">Undo</button></div>`).join('') : '<div class="empty">No changes yet. Turn on a tweak and it appears here.</div>'}</div></div>
+      <div class="card"><div class="ch"><h2>${ico('shieldck')} Restore points</h2><div class="r"><button class="ibtn" data-act="restore-list" aria-label="Refresh restore points">${ico('refresh')}</button></div></div>
+        <div class="tl">${rp ? (rp.length ? rp.slice(0, 6).map(r => `<div><i class="mu"></i><time>${fmtTime(r.t)}</time><span>${esc(r.desc)}</span></div>`).join('') : '<div class="empty">No restore points yet.</div>') : '<div class="empty">Refresh to list them. Windows asks for permission.</div>'}</div></div>
+      <div class="card" style="grid-column:1/-1"><div class="ch"><h2>${ico('clock')} History</h2></div><div class="tl">${S.store.hist.length ? S.store.hist.slice(0, 12).map(h => `<div><i class="${h.a === 'revert' ? 'mu' : h.a === 'apply' ? 'ok' : ''}"></i><time>${fmtTime(h.t)}</time><span>${esc(h.s)}</span></div>`).join('') : '<div class="empty">Nothing yet.</div>'}</div></div></div>`;
+}
+
+// ---------- firmware ----------
+function pageFirmware() {
+  const i = S.info; if (!i) return '';
+  const r = i.ram, slow = r.rated && r.speed && r.speed < r.rated * .97, age = (Date.now() - Date.parse(i.board.date)) / 864e5 / 30.4;
+  const ddr = r.type === 34 ? 'DDR5' : r.type === 26 ? 'DDR4' : 'memory';
+  const checks = [
+    [slow ? 'warn' : 'ok', 'mem', `Memory at ${r.speed || '?'} MT/s`, slow ? `Your ${ddr} is rated for ${r.rated} MT/s. Turn on XMP, EXPO or DOCP in the BIOS memory settings to get the speed you paid for. This is often the biggest free FPS gain.` : `Running at its rated speed${r.rated ? ` of ${r.rated} MT/s` : ''}. ${r.sticks} module${r.sticks > 1 ? 's' : ''}${r.maker ? ' from ' + r.maker : ''}.`],
+    [age > 18 ? 'warn' : 'ok', 'chip', `BIOS ${i.board.bios} from ${new Date(i.board.date).toLocaleDateString([], { month: 'short', year: 'numeric' })}`, age > 18 ? `Over ${Math.floor(age / 12) || 1} year old. Check ${i.board.maker}'s support page for the ${i.board.model}: newer BIOS versions often improve memory stability and CPU boost.` : `Recent firmware for your ${i.board.maker} ${i.board.model}.`],
+    [i.fw === 'UEFI' ? 'ok' : 'warn', 'shield', i.fw === 'UEFI' ? 'Booting in UEFI mode' : 'Booting in legacy mode', i.fw === 'UEFI' ? 'Required for Resizable BAR and Secure Boot.' : 'Resizable BAR and Secure Boot need UEFI mode with CSM turned off.'],
+    [i.secureBoot ? 'ok' : 'warn', 'lock', `Secure Boot ${i.secureBoot ? 'on' : 'off'}`, i.secureBoot ? 'Some anti-cheat systems (for example in VALORANT and Battlefield) require it.' : 'Some anti-cheat systems require Secure Boot. Turn it on in the BIOS boot settings.'],
+    [i.cpu.virt ? 'ok' : 'mu', 'cpu', `Virtualization ${i.cpu.virt ? 'on' : 'off'}`, i.cpu.virt ? 'Needed for WSL, Android apps and some anti-cheat. Leave it on.' : 'Only needed for WSL, emulators and some anti-cheat. Turn on SVM or VT-x in the BIOS if you use them.'],
+    ['mu', 'monitor', 'Resizable BAR', 'Lets the CPU reach all of the video memory at once. Turn on "Above 4G decoding" and "Re-Size BAR" in the BIOS, then confirm in your GPU software.'],
+  ];
+  return `<div class="top"><div><h1>BIOS & firmware</h1><p>Settings that live in your motherboard's firmware. Velox can't change these from Windows, but it checks what it can and tells you what to look for.</p></div></div>
+    <div class="grid">${checks.map(([st, ic, t, p]) => `<div class="card"><div class="chk"><div class="st ${st}">${ico(st === 'ok' ? 'check' : st === 'warn' ? 'alert' : ic)}</div><div><b>${esc(t)}</b><p>${esc(p)}</p></div></div></div>`).join('')}</div>
+    <p class="note">${esc(i.board.maker)} ${esc(i.board.model)} · ${esc(cleanName(i.cpu.name))}</p>`;
+}
+
+// ---------- plans ----------
+const PLAN_FEATS = {
+  free: ['Live CPU, GPU and RAM monitor', 'Game Mode with the Balanced preset', 'Cleaner, startup apps and restore points', 'Latency test, DNS flush and BIOS checks'],
+  premium: ['Everything in Free', 'Performance Game Mode preset', 'Input buffers, USB and display latency tweaks', 'Ping tweaks: Nagle, DNS priority, throttling'],
+  pro: ['Everything in Premium', 'Extreme Game Mode preset', 'Timer resolution, MPO and aggressive CPU boost', 'Every future tweak included'],
+};
+const tierTweaks = tier => TWEAKS.filter(t => t.tier === tier);
+function pagePlans() {
+  const cur = S.store.plan;
+  return `<div class="top"><div><h1>Plans</h1><p>Start free and unlock deeper latency and ping tweaks when you want them. Every plan keeps the same safety: originals saved, one-click undo.</p></div></div>
+    <div class="plans">${Object.entries(TIERS).map(([id, p]) => {
+      const n = TWEAKS.filter(t => rank(t.tier) <= p.rank).length, mine = id === cur, below = p.rank < rank(cur);
+      return `<div class="card plan${id === 'premium' ? ' pop glow' : ''}${id === 'pro' ? ' pro' : ''}">
+        <div class="ch"><h2>${p.name}</h2><div class="r">${id === 'premium' ? '<span class="chip acc">Most popular</span>' : mine ? '<span class="chip ok">Your plan</span>' : ''}</div></div>
+        <div class="price"><span class="num">$${p.price}</span><small>${p.price ? 'one-time' : 'forever'}</small></div>
+        <div class="sub">${n} tweaks included</div>
+        <ul>${PLAN_FEATS[id].map(f => `<li>${ico('check')}${f}</li>`).join('')}</ul>
+        ${mine ? '<button class="btn" disabled>Current plan</button>' : below ? '<button class="btn" disabled>Included</button>' : `<button class="btn ${id === 'premium' ? 'pri' : ''}" data-up="${id}">Get ${p.name}</button>`}
+      </div>`;
+    }).join('')}</div>
+    ${licenseCard()}
+    <div class="grid" style="margin-top:16px">${['premium', 'pro'].map(id => `<div class="card${id === 'pro' ? ' s2' : ''}"><div class="ch"><h2>${tierChip(id)} What ${TIERS[id].name} adds</h2><div class="r"><span class="sub num">${tierTweaks(id).length} tweaks</span></div></div>
+      <div class="kv">${tierTweaks(id).map(t => `<div>${ico(t.icon)}<b style="white-space:normal;font-weight:500">${esc(t.name)}</b><span class="sub" style="margin-left:auto;width:auto">${CATS[t.cat].name}</span></div>`).join('')}</div></div>`).join('')}</div>`;
+}
+const keyForm = id => `<form class="keyf" data-keyform><label class="search">${ico('lock')}<input id="${id}" placeholder="VELOX-PREMIUM-…" autocomplete="off" spellcheck="false" aria-label="License key"></label><button class="btn" type="submit">Activate</button></form>`;
+function licenseCard() {
+  const k = S.store.license, p = TIERS[S.store.plan];
+  if (k && S.store.plan !== 'free') return `<div class="card lic"><div class="chk"><div class="st ok">${ico('check')}</div><div><b>${p.name} is active</b><p class="num">Key ${esc(k.slice(0, 22))}…</p></div><button class="btn sm" style="margin-left:auto" data-act="unlicense">Remove key</button></div></div>`;
+  return `<div class="card lic"><div class="ch"><h2>${ico('lock')} Already have a license key?</h2></div><p class="sub" style="margin:0 0 12px">Paste the key from your purchase email. It unlocks this PC straight away, no account needed.</p>${keyForm('key-plans')}</div>`;
+}
+function upgrade(tier) {
+  const p = TIERS[tier] || TIERS.premium, gain = TWEAKS.filter(t => rank(t.tier) <= p.rank && !unlocked(t.tier));
+  const s = modal(`<h2>Unlock ${p.name}</h2><p class="sub">$${p.price} one-time. Adds ${gain.length} tweaks${tier === 'pro' ? ' and the Extreme Game Mode preset' : ' and the Performance Game Mode preset'}.</p>
+    <div class="mlist">${gain.slice(0, 7).map(t => `<button tabindex="-1">${ico(t.icon)}<span>${esc(t.name)}</span><span class="tags">${tierChip(t.tier)}</span></button>`).join('')}${gain.length > 7 ? `<button tabindex="-1" class="sub">and ${gain.length - 7} more</button>` : ''}</div>
+    <p class="note">Have a key already?</p>${keyForm('key-modal')}
+    <div class="acts"><button class="btn" data-a="no">Not now</button><button class="btn pri" data-a="buy">${ico('spark')} Get ${p.name} · $${p.price}</button></div>`);
+  s.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'no') closeModal();
+    if (a === 'buy') s.querySelector('.modal').innerHTML = `<h2>Checkout isn't open yet</h2><p class="sub">Payments for Velox aren't set up in this version, so ${p.name} can't be bought here yet. Your free plan keeps working as it is. If you already have a license key, enter it here.</p>${keyForm('key-modal')}<div class="acts"><button class="btn pri" data-a="no">Got it</button></div>`;
+  });
+}
+
+// ---------- gate & banner ----------
+function pageGate() {
+  const p = S.perm;
+  return `<div class="gate"><div class="card glow"><div style="width:64px;height:64px;margin:0 auto">${LOGO}</div><h1>Connect Velox to your PC</h1>
+    <p>${p === 'unavailable' ? 'This copy of Velox can\'t get system access here.' : 'Velox needs permission to read performance data and change the Windows settings you pick.'}</p>
+    <ul><li>Reads CPU, GPU, memory, disk and network usage</li><li>Changes only the settings you turn on, and saves the originals first</li><li>Asks Windows for permission before system-level changes</li></ul>
+    ${p === 'denied' ? '<button class="btn pri" data-act="perm-manage">Open permissions</button>' : p === 'unavailable' ? '<button class="btn" data-act="preview">Explore with sample data</button>' : '<button class="btn pri" data-act="perm">Allow access</button>'}</div></div>`;
+}
+function banner() {
+  if (window.VELOX_DEMO) return '';
+  if (S.mode !== 'sim') return S.err ? `<div class="banner warn">${ico('alert')}<span>${esc(S.err)}</span></div>` : '';
+  const st = S.install;
+  const btn = st === 'available' ? '<button class="btn sm pri" data-act="install">Install as app</button>' : st === 'installed' && S.D?.install?.open ? '<button class="btn sm pri" data-act="open-app">Open app</button>' : '';
+  return `<div class="banner">${ico('info')}<span>Preview with sample data. ${st === 'available' || st === 'installed' ? 'Install Velox as a desktop app to read and tune this PC.' : 'Open this page in the Claude desktop app to install Velox and tune your PC.'}</span>${btn}</div>`;
+}
+const PAGES = { home: pageHome, 'game-mode': pageGame, cleaner: pageCleaner, startup: pageStartup, backups: pageBackups, firmware: pageFirmware, plans: pagePlans };
+function render() {
+  renderNav();
+  const v = $('#view');
+  if (S.mode === 'gate') { v.innerHTML = pageGate(); return }
+  if (!S.info) { v.innerHTML = `<div class="top"><div><h1 class="skel">Welcome back, Player</h1><p class="skel">Reading your system…</p></div></div><div class="grid">${'<div class="card tile skel"></div>'.repeat(6)}</div>`; return }
+  const f = CATS[S.page] ? () => pageCat(S.page) : PAGES[S.page] || pageHome;
+  v.innerHTML = banner() + f();
+  drawChart();
+}
+
+// ---------- accounts: stored on this PC only (accounts.json), passwords as salted PBKDF2-SHA256 hashes ----------
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function hashPw(pw, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 210000 }, key, 256));
+}
+const AUTH = { tab: 'login', err: '', busy: false, accounts: null, resolve: null, fails: 0, waitUntil: 0, show: false };
+const normEmail = e => String(e || '').trim().toLowerCase();
+const findUser = email => AUTH.accounts?.users.find(u => u.email === normEmail(email));
+async function loadAccounts() { AUTH.accounts = (await S.B.readJson('accounts.json').catch(() => null)) || { v: 1, users: [] } }
+
+// Resolves once someone is signed in: straight away if "keep me signed in" was ticked last time.
+async function requireLogin() {
+  if (window.VELOX_DEMO) { S.user = { name: 'Player', email: '' }; return }
+  await loadAccounts();
+  const u = S.store.session?.email && findUser(S.store.session.email);
+  if (u) { S.user = u; return }
+  return new Promise(res => { AUTH.resolve = res; openAuth(AUTH.accounts.users.length ? 'login' : 'register') });
+}
+function openAuth(tab) {
+  AUTH.tab = tab; AUTH.err = '';
+  const el = $('#auth'); el.hidden = false; document.body.classList.add('authing');
+  renderAuth();
+}
+function closeAuth() { $('#auth').hidden = true; $('#auth').innerHTML = ''; document.body.classList.remove('authing') }
+
+const field = (id, label, type, ac, extra = '') => `<label class="fld" for="${id}"><span>${label}</span><div class="inp">${type === 'password' ? ico('lock') : type === 'email' ? ico('mail') : ico('user')}
+  <input id="${id}" name="${id}" type="${type}" ${type === 'password' ? 'data-pw' : ''} autocomplete="${ac}" ${extra} required>${type === 'password' ? `<button type="button" class="eye" data-act="auth-eye" aria-label="Show password">${ico('eye')}</button>` : ''}</div></label>`;
+function renderAuth() {
+  const reg = AUTH.tab === 'register', n = AUTH.accounts?.users.length || 0;
+  $('#auth').innerHTML = `<div class="auth">
+    <section class="auth-art"><div class="brandrow">${LOGO}<b>VELOX</b></div>
+      <div class="art-mid"><h1>Your PC, tuned for games</h1><p>Live performance stats, ${TWEAKS.length} reversible tweaks and a Game Mode that boosts every match.</p>
+        <div class="art-card"><div class="ch"><b>Performance score</b><span class="chip ok r">Excellent</span></div>
+          <svg viewBox="0 0 320 90" class="art-line" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff3b5c" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 70 C30 66 40 40 70 46 S110 74 140 52 190 18 220 30 270 60 320 14 V90 H0Z" fill="url(#ag)"/><path d="M0 70 C30 66 40 40 70 46 S110 74 140 52 190 18 220 30 270 60 320 14" fill="none" stroke="#ff3b5c" stroke-width="2.5"/></svg>
+          <div class="art-stats"><div><b class="num">92</b><span>Score</span></div><div><b class="num">${TWEAKS.length}</b><span>Tweaks</span></div><div><b class="num">1-click</b><span>Undo</span></div></div></div></div>
+      <p class="sub">Accounts are stored on this PC only.</p></section>
+    <section class="auth-side"><form class="auth-card" id="authf" novalidate>
+      <div class="seg auth-tabs" role="tablist"><button type="button" role="tab" aria-selected="${!reg}" class="${reg ? '' : 'on'}" data-authtab="login">Sign in</button><button type="button" role="tab" aria-selected="${reg}" class="${reg ? 'on' : ''}" data-authtab="register">Create account</button></div>
+      <h2>${reg ? 'Create your account' : 'Welcome back'}</h2><p class="sub">${reg ? 'Pick a name, then sign in with your email and password from now on.' : n ? 'Sign in with the email and password you registered.' : 'No account on this PC yet. Create one first.'}</p>
+      ${reg ? field('au-name', 'Name', 'text', 'nickname', 'maxlength="24" placeholder="What should Velox call you?"') : ''}
+      ${field('au-email', 'Email address', 'email', 'email', 'placeholder="you@example.com"')}
+      ${field('au-pw', 'Password', 'password', reg ? 'new-password' : 'current-password', reg ? 'minlength="8" placeholder="At least 8 characters"' : 'placeholder="Your password"')}
+      ${reg ? field('au-pw2', 'Repeat password', 'password', 'new-password', 'placeholder="Type it again"') : ''}
+      <label class="keep"><input type="checkbox" id="au-keep"><span>Keep me signed in</span></label>
+      <p class="err" id="au-err" role="alert">${esc(AUTH.err)}</p>
+      <button class="btn pri big-btn" type="submit" ${AUTH.busy ? 'disabled' : ''}>${AUTH.busy ? 'One moment…' : reg ? 'Create account' : 'Sign in'}</button>
+      <p class="sub swap">${reg ? 'Already registered?' : 'New to Velox?'} <button type="button" class="link" data-authtab="${reg ? 'login' : 'register'}">${reg ? 'Sign in' : 'Create an account'}</button></p>
+    </form></section></div>`;
+  $(reg ? '#au-name' : '#au-email')?.focus();
+}
+function authErr(msg) { AUTH.err = msg; const e = $('#au-err'); if (e) e.textContent = msg }
+
+async function submitAuth(form) {
+  if (AUTH.busy) return;
+  const reg = AUTH.tab === 'register', v = id => (form.querySelector('#' + id)?.value || '');
+  const email = normEmail(v('au-email')), pw = v('au-pw'), keep = form.querySelector('#au-keep').checked;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return authErr('Enter a valid email address.');
+  if (reg) {
+    const name = v('au-name').trim();
+    if (name.length < 2) return authErr('Your name needs at least 2 characters.');
+    if (pw.length < 8) return authErr('Use at least 8 characters for your password.');
+    if (pw !== v('au-pw2')) return authErr('The two passwords don\'t match.');
+    if (findUser(email)) return authErr('An account with this email already exists on this PC. Sign in instead.');
+    AUTH.busy = true; renderBusy(form, true);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const user = { name, email, salt: b64(salt), hash: await hashPw(pw, salt), created: new Date().toISOString() };
+    AUTH.accounts.users.push(user);
+    try { await S.B.writeJson('accounts.json', AUTH.accounts) } catch (e) { AUTH.busy = false; renderBusy(form, false); return authErr('Could not save your account: ' + e.message) }
+    return signedIn(user, keep, `Welcome to Velox, ${name}.`);
+  }
+  if (Date.now() < AUTH.waitUntil) return authErr(`Too many tries. Wait ${Math.ceil((AUTH.waitUntil - Date.now()) / 1000)} seconds.`);
+  if (!pw) return authErr('Enter your password.');
+  AUTH.busy = true; renderBusy(form, true);
+  const u = findUser(email);
+  const ok = u && (await hashPw(pw, unb64(u.salt))) === u.hash;
+  if (!ok) {
+    AUTH.busy = false; renderBusy(form, false);
+    if (++AUTH.fails >= 5) { AUTH.fails = 0; AUTH.waitUntil = Date.now() + 30000 }
+    return authErr(u ? 'That password is wrong.' : 'No account with this email on this PC. Create one first.');
+  }
+  AUTH.fails = 0;
+  signedIn(u, keep, `Welcome back, ${u.name}.`);
+}
+function renderBusy(form, on) { const b = form.querySelector('[type=submit]'); b.disabled = on; b.textContent = on ? 'One moment…' : AUTH.tab === 'register' ? 'Create account' : 'Sign in' }
+function signedIn(user, keep, msg) {
+  AUTH.busy = false; S.user = user;
+  if (keep) S.store.session = { email: user.email, at: new Date().toISOString() }; else delete S.store.session;
+  save(); closeAuth(); render(); toast(msg);
+  const r = AUTH.resolve; AUTH.resolve = null; r?.();
+}
+async function signOut() {
+  if (!await ask('Sign out of Velox?', 'Game Mode and your tweaks keep working. You\'ll need your email and password to get back in.', 'Sign out')) return;
+  delete S.store.session; S.user = null; save();
+  openAuth('login');
+}
+
+// ---------- actions ----------
+const afterNote = list => {
+  const r = list.filter(t => t.after === 'restart').length, s = list.filter(t => t.after === 'signout').length;
+  return r ? ` ${r} take${r > 1 ? '' : 's'} effect after a restart.` : s ? ' Some take effect after you sign out.' : '';
+};
+const failMsg = res => res.find(x => x.cancelled) ? 'Windows permission was declined, so admin tweaks were skipped.' : res.find(x => !x.ok)?.err || 'Something went wrong.';
+async function applyList(list, opts) {
+  list.forEach(t => S.busy.add(t.id)); render();
+  let res;
+  try { res = await S.B.apply(list, opts) } catch (e) { res = list.map(t => ({ t, ok: false, err: e.message })) }
+  const good = res.filter(x => x.ok);
+  good.forEach(x => { S.on[x.t.id] = true; if (!S.store.tw[x.t.id]) S.store.tw[x.t.id] = { at: Date.now(), ...x.backup } });
+  list.forEach(t => S.busy.delete(t.id));
+  if (good.length) log('apply', good.length === 1 ? `Applied: ${good[0].t.name}` : `Applied ${good.length} tweaks`);
+  refreshStatus();
+  render();
+  return res;
+}
+async function toggleTweak(id) {
+  const t = TWEAKS.find(x => x.id === id);
+  if (!t || S.busy.has(id) || !S.B) return;
+  if (!S.on[id] && !unlocked(t.tier)) return upgrade(t.tier);
+  if (!S.on[id]) {
+    const res = await applyList([t]);
+    res[0].ok ? toast(`Applied: ${t.name}.${afterNote([t])}`) : toast(failMsg(res), 1);
+    return;
+  }
+  S.busy.add(id); render();
+  let res;
+  try { res = await S.B.revert([t], { [id]: S.store.tw[id] }) } catch (e) { res = [{ ok: false, err: e.message }] }
+  S.busy.delete(id);
+  if (res[0].ok) { S.on[id] = false; delete S.store.tw[id]; log('revert', `Reverted: ${t.name}`); toast(`Reverted: ${t.name}.`) }
+  else toast(failMsg(res), 1);
+  refreshStatus(); render();
+}
+async function refreshStatus() {
+  if (!S.B?.live) return;
+  try { const s = await S.B.status(); S.on = s.on; S.scheme = s.scheme; save(); render() } catch (e) {}
+}
+function optimize() {
+  const list = pending();
+  if (!list.length) { toast('Every recommended tweak is already on.'); return }
+  const adm = list.some(t => needsAdmin(t, S.info));
+  const s = modal(`<h2>Optimize this PC</h2><p class="sub">${list.length} recommended tweaks are off. Untick any you want to skip.</p>
+    <div class="mlist">${list.map(t => `<button data-pick="${t.id}"><span class="ck" role="checkbox" aria-checked="true">${ico('check')}</span><span>${esc(t.name)}</span><span class="tags">${needsAdmin(t, S.info) ? `<span class="tag">${ico('shield')}Admin</span>` : ''}${t.after === 'restart' ? `<span class="tag">${ico('restart')}Restart</span>` : ''}</span></button>`).join('')}</div>
+    <div class="mlist" style="margin-top:10px"><button data-pick="restore"><span class="ck" role="checkbox" aria-checked="true">${ico('check')}</span><span>Create a Windows restore point first</span></button></div>
+    ${locked().length ? `<button class="btn sm" style="margin-top:12px" data-up="premium">${ico('spark')} ${locked().length} more recommended tweaks with Premium</button>` : ''}
+    <p class="note">${adm ? 'Windows asks for permission once for the system-level changes. ' : ''}The original value of every setting is saved, so each tweak can be undone.</p>
+    <div class="acts"><button class="btn" data-a="no">Cancel</button><button class="btn pri" data-a="go">${ico('bolt')} Apply</button></div>`);
+  s.addEventListener('click', async e => {
+    const pick = e.target.closest('[data-pick]');
+    if (pick) { const c = pick.querySelector('.ck'); c.setAttribute('aria-checked', c.getAttribute('aria-checked') !== 'true'); return }
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'no') closeModal();
+    if (a !== 'go') return;
+    const chosen = list.filter(t => s.querySelector(`[data-pick="${t.id}"] .ck`).getAttribute('aria-checked') === 'true');
+    const restore = s.querySelector('[data-pick="restore"] .ck').getAttribute('aria-checked') === 'true';
+    if (!chosen.length) { closeModal(); return }
+    s.dataset.lock = 1;
+    s.querySelector('.modal').innerHTML = `<h2>Optimizing…</h2><p class="sub">Applying ${chosen.length} tweaks. ${adm ? 'Approve the Windows prompt if it appears.' : ''}</p><div id="steps">${(restore ? ['Creating a restore point'] : []).concat(chosen.map(t => t.name)).map(n => `<div class="step"><span class="sp"></span>${esc(n)}</div>`).join('')}</div>`;
+    const res = await applyList(chosen, { restore });
+    if (restore) log('restore', 'Restore point created before optimizing');
+    const box = $('#steps', s); if (!box) return;
+    const rows = [...box.children];
+    if (restore) { const r = rows.shift(); r.className = 'step done'; r.querySelector('.sp').outerHTML = ico('check') }
+    res.forEach((x, k) => { rows[k].className = 'step ' + (x.ok ? 'done' : 'bad'); rows[k].querySelector('.sp').outerHTML = ico(x.ok ? 'check' : 'x') });
+    const good = res.filter(x => x.ok);
+    s.querySelector('h2').textContent = good.length === res.length ? 'All done' : `${good.length} of ${res.length} applied`;
+    s.querySelector('.sub').textContent = (good.length < res.length ? failMsg(res) + ' ' : '') + afterNote(good.map(x => x.t)).trim();
+    s.querySelector('.modal').insertAdjacentHTML('beforeend', '<div class="acts"><button class="btn pri" data-a="no">Done</button></div>');
+    delete s.dataset.lock;
+  });
+}
+async function applyCat(cat) {
+  const list = TWEAKS.filter(t => t.cat === cat && t.rec && !S.on[t.id] && unlocked(t.tier));
+  if (!list.length) return;
+  const res = await applyList(list);
+  const good = res.filter(x => x.ok);
+  good.length === res.length ? toast(`Applied ${good.length} tweaks.${afterNote(list)}`) : toast(`${good.length} of ${res.length} applied. ${failMsg(res)}`, 1);
+}
+async function undoAll() {
+  const ids = Object.keys(S.store.tw), list = ids.map(id => TWEAKS.find(t => t.id === id)).filter(Boolean);
+  if (!list.length || !await ask('Undo every Velox change?', `${list.length} settings go back to the values they had before Velox changed them.`, 'Undo all')) return;
+  list.forEach(t => S.busy.add(t.id)); render();
+  let res; try { res = await S.B.revert(list, S.store.tw) } catch (e) { res = list.map(t => ({ t, ok: false, err: e.message })) }
+  res.forEach(x => { S.busy.delete(x.t.id); if (x.ok) { S.on[x.t.id] = false; delete S.store.tw[x.t.id] } });
+  log('revert', `Undid ${res.filter(x => x.ok).length} changes`);
+  res.every(x => x.ok) ? toast('All Velox changes were undone.') : toast(failMsg(res), 1);
+  refreshStatus(); render();
+}
+async function scan() {
+  if (S.scanning || !S.B) return;
+  S.scanning = true; render();
+  try { S.junk = await S.B.scan() } catch (e) { toast('Scan failed: ' + e.message, 1) }
+  S.scanning = false; render();
+}
+async function clean() {
+  const sel = selClean(), j = S.junk || {}, total = sel.reduce((a, id) => a + (j[id] || 0), 0);
+  const names = CLEAN.filter(c => sel.includes(c.id) && j[c.id]).map(c => c.name);
+  if (!names.length) return;
+  if (sel.includes('recycle') && j.recycle && !await ask('Empty the Recycle Bin?', 'Files in the Recycle Bin are deleted for good and cannot be restored.', 'Empty and clean')) return;
+  S.scanning = true; render();
+  let r; try { r = await S.B.clean(sel.filter(id => j[id])) } catch (e) { r = { freed: 0, failed: 1, err: e.message } }
+  S.store.freed = (S.store.freed || 0) + r.freed;
+  log('clean', `Cleaned ${fmtB(r.freed)} (${names.join(', ')})`);
+  S.scanning = false;
+  toast(r.failed ? `Freed ${fmtB(r.freed)}. ${r.cancelled ? 'Admin locations were skipped.' : 'Some locations could not be cleaned.'}` : `Freed ${fmtB(r.freed)} of ${fmtB(total)}. Files in use were skipped.`, r.failed && !r.freed);
+  scan();
+}
+async function loadStartup() { try { S.startup = await S.B.startup(); render() } catch (e) { S.startup = []; toast('Could not read startup apps: ' + e.message, 1) } }
+async function toggleStartup(i) {
+  const it = S.startup?.[i]; if (!it || S.busy.has('su' + i)) return;
+  S.busy.add('su' + i); render();
+  try { await S.B.setStartup(it, !it.on); it.on = !it.on; log('startup', `${it.on ? 'Enabled' : 'Disabled'} ${it.name} at startup`); toast(`${appName(it)} ${it.on ? 'starts' : 'no longer starts'} with Windows.`) }
+  catch (e) { toast(/declined/.test(e.message) ? 'Windows permission was declined.' : e.message, 1) }
+  S.busy.delete('su' + i); render();
+}
+async function restorePoint(create) {
+  if (S.busy.has('rp')) return;
+  S.busy.add('rp');
+  if (create) toast('Creating a restore point. Approve the Windows prompt if it appears.');
+  try {
+    S.store.restore = await S.B.restore(create); S.store.restoreAt = Date.now();
+    if (create) { log('restore', 'Created a restore point'); toast('Restore point created.') }
+  } catch (e) { toast(/declined/.test(e.message) ? 'Windows permission was declined.' : 'Restore point failed: ' + e.message, 1) }
+  S.busy.delete('rp'); save(); render();
+}
+async function ping() {
+  S.pinging = true; render();
+  try { S.ping = await S.B.ping() } catch (e) { toast('Latency test failed: ' + e.message, 1) }
+  S.pinging = false; render();
+}
+
+// ---------- game boost ----------
+const notify = body => { if (S.notify === 'granted') S.D?.notification?.show({ body }).catch(() => {}) };
+async function boost(g) {
+  const gm = { ...S.store.gm }, name = gameOf(g.exe).name, notes = [];
+  if (!unlocked(PRESETS[gm.preset]?.tier)) gm.preset = 'balanced';
+  const pr = await S.B.prio(g.pid, gm.preset === 'balanced' ? 'AboveNormal' : 'High');
+  notes.push(pr?.ok ? (gm.preset === 'balanced' ? 'Above normal priority' : 'High priority') : 'Priority locked by the game');
+  const b = { pid: g.pid, name, prevScheme: null, bg: false };
+  if (gm.preset !== 'balanced' && !S.on.power) {
+    try { const r = await S.B.power('high'); b.prevScheme = r.prev; notes.push('High performance plan') } catch (e) {}
+  }
+  if (gm.preset === 'extreme') { await S.B.prioNames(BG_APPS, 'BelowNormal'); b.bg = true; notes.push('background apps lowered') }
+  b.note = notes.join(' · ');
+  S.boosted = b;
+  log('game', `${name} started: ${b.note}`);
+  notify(`${name} detected. Velox Game Mode: ${b.note}.`);
+  updGame();
+}
+async function unboost() {
+  const b = S.boosted; if (!b) return;
+  S.boosted = null;
+  if (b.prevScheme) await S.B.power(b.prevScheme).catch(() => {});
+  if (b.bg) await S.B.prioNames(BG_APPS, 'Normal');
+  log('game', `${b.name} closed: settings restored`);
+  updGame();
+}
+function onGame(g) {
+  const prev = S.game; S.game = g;
+  if (prev && S.boosted) unboost();
+  if (g && S.store.gm.on) boost(g);
+  if (g?.path && !(g.path in S.icons)) { S.icons[g.path] = null; S.B.icon(g.path).then(v => { S.icons[g.path] = v; updGame() }) }
+  updGame(); renderNav();
+}
+const updGame = () => { const c = $('#gcard'); if (c) c.innerHTML = gameCard() };
+
+// ---------- live data ----------
+function onData(d) {
+  S.now = d;
+  for (const k of ['cpu', 'gpu', 'ram']) { const a = S.hist[k]; a.push(d[k] ?? 0); if (a.length > 60) a.shift() }
+  if (d.procs) S.procs = d.procs;
+  if ((d.game?.pid || 0) !== (S.game?.pid || 0)) onGame(d.game);
+  if (S.page !== 'home') return;
+  const r = readout(); const rv = $('#rv'), rm = $('#rm');
+  if (rv) { rv.textContent = r.v; rm.innerHTML = r.meta }
+  drawChart();
+  if (d.procs && $('#procs')) $('#procs').innerHTML = procList();
+  if (d.up % 30 === 0 && $('#specs')) $('#specs').innerHTML = specs();
+}
+
+// ---------- boot ----------
+function drawIcon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const bg = x.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#1b1c24'); bg.addColorStop(1, '#0a0b0e');
+  x.fillStyle = bg; x.beginPath(); x.roundRect(8, 8, 240, 240, 60); x.fill();
+  const g = x.createLinearGradient(40, 60, 210, 210); g.addColorStop(0, '#ff6b5a'); g.addColorStop(1, '#ff2d55');
+  x.save(); x.translate(128, 128); x.scale(5.4, 5.4); x.translate(-20, -20.5);
+  x.shadowColor = 'rgba(255,45,85,.55)'; x.shadowBlur = 6;
+  x.fillStyle = g; x.fill(new Path2D('M8 11h7.2L20 23.5 24.8 11H32l-9.2 19h-5.6z'));
+  x.shadowBlur = 0; x.fillStyle = 'rgba(255,255,255,.92)'; x.fill(new Path2D('M24.8 11H32l-2.2 4.6h-7z'));
+  x.restore();
+  return c.toDataURL('image/png');
+}
+async function start(B) {
+  S.B = B;
+  try {
+    await B.init();
+    const saved = await B.load();
+    if (saved?.v === 1) S.store = { ...S.store, ...saved, gm: { ...S.store.gm, ...saved.gm } };
+    S.store.plan = (S.store.license && await verifyKey(S.store.license)) || 'free';
+    if (!unlocked(PRESETS[S.store.gm.preset]?.tier)) S.store.gm.preset = 'balanced';
+    const infoP = B.info();
+    await requireLogin();
+    render();
+    S.info = await infoP;
+    render();
+    B.agent(onData, (k, m) => { S.err = m; render() });
+    B.games([...GAMES.map(g => g[0]), ...S.store.games]).catch(() => {});
+    const st = await B.status(); S.on = st.on; S.scheme = st.scheme;
+    render();
+    scan(); loadStartup();
+  } catch (e) { S.err = 'Velox could not start: ' + e.message; render() }
+}
+async function startLive() {
+  S.mode = 'live';
+  S.D.permissions.state('notifications').then(v => S.notify = v).catch(() => {});
+  render();
+  start(makeLive(S.D));
+}
+function startSim() { if (S.B) return; S.mode = 'sim'; start(makeSim()) }
+async function boot() {
+  render();
+  const use = window.claude?.use ? window.claude.use('desktop').catch(() => null) : Promise.resolve(null);
+  const D = await Promise.race([use, sleep(4000).then(() => 'late')]);
+  if (D === 'late') { startSim(); return }
+  S.D = D;
+  if (D?.fs) {
+    D.app.dock.setIcon(drawIcon()).catch(() => {});
+    D.window.setOptions({ width: 1280, height: 820, minWidth: 960, minHeight: 640, backgroundColor: '#08090c' }).catch(() => {});
+    S.perm = await D.permissions.state('full-access').catch(() => 'unavailable');
+    if (S.perm === 'granted') return startLive();
+    S.mode = 'gate'; render(); return;
+  }
+  S.install = D?.install ? await D.install.state().catch(() => 'unavailable') : 'unavailable';
+  startSim();
+}
+
+// ---------- license keys ----------
+// A key is "VELOX-<PREMIUM|PRO>-<id>-<signature>", signed offline with license/keygen.ps1 (ECDSA P-256, SHA-256).
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+async function verifyKey(key) {
+  const m = String(key || '').trim().toUpperCase().startsWith('VELOX-') && String(key).trim().match(/^VELOX-(PREMIUM|PRO)-([0-9A-Z]{8})-([A-Za-z0-9_-]{86})$/i);
+  if (!m || !crypto?.subtle) return null;
+  try {
+    const pub = await crypto.subtle.importKey('raw', fromB64u(LICENSE_PUB), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const msg = new TextEncoder().encode(`VELOX-${m[1].toUpperCase()}-${m[2].toUpperCase()}`);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, fromB64u(m[3]), msg);
+    return ok ? (m[1].toUpperCase() === 'PRO' ? 'pro' : 'premium') : null;
+  } catch (e) { return null }
+}
+async function activate(key) {
+  const plan = await verifyKey(key);
+  if (!plan) { toast('That license key isn\'t valid. Check that you pasted all of it.', 1); return }
+  S.store.license = key.trim(); S.store.plan = plan; save();
+  log('apply', `Activated ${TIERS[plan].name}`);
+  closeModal(); render();
+  toast(`${TIERS[plan].name} unlocked. Enjoy the extra tweaks.`);
+}
+async function unlicense() {
+  if (!await ask('Remove the license key?', 'Paid tweaks you already turned on stay on and can still be undone, but you can\'t turn on new ones until you enter a key again.', 'Remove key')) return;
+  delete S.store.license; S.store.plan = 'free';
+  if (!unlocked(PRESETS[S.store.gm.preset]?.tier)) S.store.gm.preset = 'balanced';
+  save(); render(); toast('License key removed.');
+}
+
+// ---------- routing & events ----------
+const ROUTES = ['home', 'game-mode', 'cleaner', 'startup', 'backups', 'firmware', 'plans', ...Object.keys(CATS)];
+function route() {
+  const h = location.hash.slice(1);
+  S.page = ROUTES.includes(h) ? h : 'home'; S.q = '';
+  $('.side').classList.remove('open');
+  render(); $('#main').scrollTop = 0;
+  const v = $('#view'); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
+  clearTimeout(route.t); route.t = setTimeout(() => v.classList.remove('enter'), 900);
+}
+const ACT = {
+  optimize, scan, clean, ping, unlicense, 'undo-all': undoAll, signout: () => signOut(),
+  'auth-eye': () => { AUTH.show = !AUTH.show; document.querySelectorAll('#auth [data-pw]').forEach(i => i.type = AUTH.show ? 'text' : 'password') },
+  restore: () => restorePoint(true), 'restore-list': () => restorePoint(false),
+  'startup-refresh': () => { S.startup = null; render(); loadStartup() },
+  'apply-cat': el => applyCat(el.dataset.cat),
+  'gm-toggle': () => { const gm = S.store.gm; gm.on = !gm.on; save(); if (!gm.on) unboost(); else if (S.game) boost(S.game); render(); toast(`Game Mode is ${gm.on ? 'on' : 'off'}.`) },
+  'gm-config': () => {
+    const go = () => { const p = $('#presets'); if (!p) return; p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash') };
+    if (S.page !== 'game-mode') { location.hash = 'game-mode'; setTimeout(go, 150) } else go();
+  },
+  'gm-reboost': async () => {
+    const g = S.game;
+    if (!g) return toast('No game is running right now.');
+    if (!S.store.gm.on) return toast('Turn Game Mode on first.');
+    const preset = unlocked(PRESETS[S.store.gm.preset]?.tier) ? S.store.gm.preset : 'balanced';
+    const r = await S.B.prio(g.pid, preset === 'balanced' ? 'AboveNormal' : 'High');
+    r?.ok ? toast(`Boosted ${gameOf(g.exe).name} again.`) : toast(`${gameOf(g.exe).name} blocks priority changes. Its anti-cheat protects the process, so Velox can't raise it.`, 1);
+  },
+  flushdns: async () => { try { await S.B.flushdns(); toast('DNS cache flushed.') } catch (e) { toast(e.message, 1) } },
+  perm: async () => {
+    try { const r = await S.D.permissions.request(['full-access', 'notifications']); S.perm = r['full-access']; S.notify = r.notifications } catch (e) { S.perm = 'unavailable' }
+    S.perm === 'granted' ? startLive() : render();
+  },
+  'perm-manage': async () => { await S.D.permissions.manage().catch(() => {}); S.perm = await S.D.permissions.state('full-access').catch(() => 'unavailable'); S.perm === 'granted' ? startLive() : render() },
+  preview: () => { S.mode = 'sim'; startSim() },
+  install: async () => { const r = await S.D.install.request().catch(() => 'failed'); if (r === 'installed') { S.install = 'installed'; render() } },
+  'open-app': () => S.D.install.open?.().catch(() => {}),
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-act],[data-tw],[data-tab],[data-ck],[data-su],[data-preset],[data-rmg],[data-undo],[data-up],[data-authtab],#menu');
+  if (!el) { if (!e.target.closest('.side')) $('.side').classList.remove('open'); return }
+  const d = el.dataset;
+  if (el.id === 'menu') return $('.side').classList.toggle('open');
+  if (d.authtab) { const em = $('#au-email')?.value || ''; openAuth(d.authtab); $('#au-email').value = em; return }
+  if (d.up) upgrade(d.up);
+  else if (d.go) location.hash = d.go;
+  else if (d.act) ACT[d.act]?.(el);
+  else if (d.tw) toggleTweak(d.tw);
+  else if (d.tab) { S.tab = d.tab; render() }
+  else if (d.ck) { const s = new Set(selClean()); s.has(d.ck) ? s.delete(d.ck) : s.add(d.ck); S.store.clean = [...s]; save(); render() }
+  else if (d.su) toggleStartup(+d.su);
+  else if (d.preset) { S.store.gm.preset = d.preset; save(); render() }
+  else if (d.rmg) { S.store.games = S.store.games.filter(x => x !== d.rmg); save(); S.B.games([...GAMES.map(g => g[0]), ...S.store.games]); render() }
+  else if (d.undo) toggleTweak(d.undo);
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; $('#twl').innerHTML = twList(S.page) } });
+document.addEventListener('submit', e => {
+  if (e.target.id === 'authf') { e.preventDefault(); submitAuth(e.target); return }
+  if (e.target.matches('[data-keyform]')) { e.preventDefault(); const v = e.target.querySelector('input').value; if (v.trim()) activate(v); return }
+  if (e.target.id !== 'addg') return;
+  e.preventDefault();
+  const v = $('#newgame').value.trim().replace(/\.exe$/i, '');
+  if (!v || !/^[\w .+-]{2,60}$/.test(v)) { toast('Type the game\'s program name, like MyGame.exe.', 1); return }
+  if (!S.store.games.includes(v)) S.store.games.push(v);
+  save(); S.B.games([...GAMES.map(g => g[0]), ...S.store.games]); render(); toast(`Velox now watches for ${v}.exe.`);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#scrim')?.dataset.lock) closeModal() });
+addEventListener('hashchange', route);
+const ro = new ResizeObserver(() => drawChart()); ro.observe($('#main'));
+$('#logo').innerHTML = LOGO; $('#mlogo').innerHTML = LOGO;
+S.page = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+boot();
+
+}
+</script>
+</body>
+</html>
