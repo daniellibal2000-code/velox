@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Velox PC optimizer</title>
-<meta name="claude:search" content="Velox is a Windows PC optimization app for gamers. A dark dashboard shows live CPU, GPU and RAM graphs, a Game Mode that detects and boosts games, over 100 one-click reversible Windows, hardware, input latency, ping and privacy tweaks split into Free, Premium and Premium Pro plans, a junk file cleaner, a startup app manager, restore points and BIOS checks. Installed as a desktop app it reads and tunes the real PC; in a browser it shows sample data. Similar to FPS boosters and tweaking utilities.">
+<meta name="claude:search" content="Velox is a Windows PC optimization app for gamers. A dark dashboard shows live CPU, GPU and RAM graphs, a Game Mode that detects and boosts games, over 350 one-click reversible Windows, hardware, input latency, ping and privacy tweaks split into Free, Premium and Premium Pro plans, a junk file cleaner, a startup app manager, restore points and BIOS checks. Installed as a desktop app it reads and tunes the real PC; in a browser it shows sample data. Similar to FPS boosters and tweaking utilities.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Unbounded:wght@800&display=swap">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -315,6 +315,53 @@ body.authing .app{visibility:hidden}
 .updbtn:hover{background:#ff5270;transform:translateY(-1px)}
 @media (max-width:900px) and (min-width:641px){.updbtn{width:48px;justify-content:center;padding:0}.updbtn span,.updbtn em{display:none}}
 @keyframes verpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,92,.5)}50%{box-shadow:0 0 0 6px rgba(255,59,92,0)}}
+.brand .ver{cursor:pointer;transition:border-color .2s,color .2s}.brand .ver:hover{border-color:var(--acc);color:var(--ink)}
+.wn{max-height:min(52vh,420px);overflow:auto;margin:12px 0 4px;display:flex;flex-direction:column;gap:14px}
+.wnv b{font-size:13px;color:var(--acc);letter-spacing:.02em}.wnv ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.55}
+.card.s3{grid-column:1/-1}
+.checks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:12px}
+.chk2{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0f1015;display:flex;flex-direction:column;gap:2px}
+.chk2 small{color:var(--mute);font-size:12px}.chk2 b{font-size:20px}.chk2 b span{font-size:12px;color:var(--dim);margin-left:2px}
+.chk2 .d{font-style:normal;font-size:12px;font-weight:600}.chk2 .d.up{color:var(--ok)}.chk2 .d.down{color:var(--acc)}.chk2 .d.same{color:var(--dim)}
+@media (max-width:1100px){.checks{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (max-width:700px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.profs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.prof{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:#0f1015;color:var(--ink);transition:border-color .2s,transform .28s var(--ease),background-color .2s}
+.prof:hover{border-color:var(--acc);transform:translateY(-2px);background:#14151b}
+.prof .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,59,92,.12);color:var(--acc)}
+.prof b{font-size:14px}.prof small{color:var(--mute);font-size:12.5px;line-height:1.45;flex:1}.prof em{font-style:normal;font-size:12px;color:var(--dim)}
+@media (max-width:1100px){.profs{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:700px){.profs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dots{display:flex;gap:6px;justify-content:center;margin:16px 0 2px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line2);transition:background-color .2s,width .25s}.dots i.on{background:var(--acc);width:20px;border-radius:6px}
+.adm-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,59,92,.14);color:var(--acc);margin-bottom:14px}.adm-ic .i{width:24px;height:24px}
+.admchk{display:flex;align-items:center;gap:9px;margin:16px 0 4px;font-size:13.5px;color:var(--mute);cursor:pointer}.admchk input{width:16px;height:16px;accent-color:var(--acc)}
+.gsearch{display:flex;align-items:center;gap:9px;width:100%;height:38px;padding:0 10px 0 12px;margin:0 0 10px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:13.5px;transition:border-color .2s,color .2s,background-color .2s}
+.gsearch:hover{border-color:var(--line2);color:var(--ink);background:#15161c}
+.gsearch .i{width:16px;height:16px;flex:none}
+.gsearch span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+kbd{font:600 11px/1 inherit;font-family:inherit;color:var(--dim);border:1px solid var(--line2);border-radius:6px;padding:3px 6px;background:#0c0d11}
+.msearch{margin-left:auto}
+@media (max-width:900px) and (min-width:641px){.gsearch{width:48px;justify-content:center;padding:0}.gsearch span,.gsearch kbd{display:none}}
+.modal.pal{width:min(640px,100%);padding:12px;align-self:start;margin-top:8vh}
+.search.gs{height:50px;background:#0c0d11}
+.search.gs input{font-size:16px}
+.sres{max-height:min(60vh,520px);overflow:auto;margin-top:10px;padding-right:2px}
+.sgh{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:10px 10px 6px}
+.sgh em{font-style:normal;color:var(--mute);margin-left:4px}
+.sr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:11px;text-align:left;color:var(--ink);transition:background-color .12s}
+.sr.sel{background:#1a1b22}
+.sr .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#16171d;color:var(--mute);flex:none}
+.sr.sel .ic{color:var(--acc);background:rgba(255,59,92,.12)}
+.sr .tx{flex:1;min-width:0}
+.sr b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr small{display:block;font-size:12.5px;color:var(--dim);margin-top:1px}
+.sr .rt{display:flex;align-items:center;gap:6px;color:var(--dim);flex:none}
+.sr .rt .i{width:15px;height:15px}
+.resl{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.resr{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1015;transition:border-color .2s}
+.resr.on{border-color:rgba(46,213,115,.45)}
+.resr b{font-size:14px}.resr .num{color:var(--mute);font-size:13.5px}.resr em{font-style:normal;color:var(--dim);margin-left:4px}.resr .sp{flex:1}
+.resf{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.resf select{flex:1;min-width:150px;height:40px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:0 12px;font:inherit;font-size:14px}
+.resf select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .banner.ny{background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,59,92,.12));border-color:rgba(255,209,102,.38)}
 .banner.ny svg.i{color:#ffd166}
 .banner.ny b{color:#fff}
@@ -413,12 +460,12 @@ body.authing .app{visibility:hidden}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><span id="logo"></span><b>VELOX</b><span class="ver" id="ver">v1.2</span></div>
+    <div class="brand"><span id="logo"></span><b>VELOX</b><span class="ver" id="ver" data-act="whatsnew" title="What's new" role="button" tabindex="0">v1.9</span></div>
     <nav id="nav" aria-label="Sections"></nav>
     <div class="me" id="me"></div>
   </aside>
   <main class="main" id="main">
-    <div class="mbar"><button class="ibtn" id="menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="mlogo"></span><b>VELOX</b></div>
+    <div class="mbar"><button class="ibtn" id="menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="mlogo"></span><b>VELOX</b><button class="ibtn msearch" data-act="search" aria-label="Search tweaks and settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
     <div class="wrap view" id="view"><p class="sub">Loading Velox…</p></div>
   </main>
 </div>
@@ -487,7 +534,8 @@ function Write-Val($op) {
     if ($key) { try { $key.DeleteValue($op.n, $false) } finally { $key.Close() } }
     return
   }
-  if ($op.mx) { $chk = $root.OpenSubKey($sub); if (-not $chk) { throw 'This Windows service is not on this PC' }; $chk.Close() }
+  # services: check the real registry (also in sandbox mode, whose copy has no services)
+  if ($op.mx -and -not (Test-Path -LiteralPath ("Registry::" + $op.k))) { throw 'This Windows service is not on this PC' }
   $key = $root.CreateSubKey($sub)
   try {
     $t = if ($op.t) { $op.t } else { 'DWord' }
@@ -531,6 +579,84 @@ function Scheme-List {
   }
   , $l.ToArray()
 }
+
+# ---------- display modes (per-game stretched resolution) ----------
+function Use-Disp {
+  if ('VxDisp' -as [type]) { return }
+  Add-Type -TypeDefinition @"
+using System; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class VxDisp {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public struct DEVMODE {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+    public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+    public int dmFields, dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+    public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+    public short dmLogPixels;
+    public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+    public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+  }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsEx(string dev, int mode, ref DEVMODE dm, int flags);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsEx(string dev, ref DEVMODE dm, IntPtr hwnd, int flags, IntPtr param);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsEx(string dev, IntPtr dm, IntPtr hwnd, int flags, IntPtr param);
+  static DEVMODE New() { var d = new DEVMODE(); d.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE)); return d; }
+  public static int[] Current() { var d = New(); EnumDisplaySettingsEx(null, -1, ref d, 0); return new[] { d.dmPelsWidth, d.dmPelsHeight, d.dmDisplayFrequency, d.dmDisplayFixedOutput }; }
+  public static List<int[]> Modes() {
+    var l = new List<int[]>(); var d = New();
+    for (int i = 0; EnumDisplaySettingsEx(null, i, ref d, 0); i++) if (d.dmBitsPerPel == 32) l.Add(new[] { d.dmPelsWidth, d.dmPelsHeight, d.dmDisplayFrequency });
+    return l; }
+  // flags 0 = switch now without saving (a restart or Restore() brings back the normal resolution); 2 = CDS_TEST, only checks
+  public static int Set(int w, int h, int hz, bool stretch, bool test) {
+    var d = New(); EnumDisplaySettingsEx(null, -1, ref d, 0);
+    d.dmPelsWidth = w; d.dmPelsHeight = h; d.dmDisplayFrequency = hz; d.dmFields = 0x80000 | 0x100000 | 0x400000;
+    if (stretch) { d.dmDisplayFixedOutput = 2; d.dmFields |= 0x20000000; }
+    return ChangeDisplaySettingsEx(null, ref d, IntPtr.Zero, test ? 2 : 0, IntPtr.Zero); }
+  public static int Restore() { return ChangeDisplaySettingsEx(null, IntPtr.Zero, IntPtr.Zero, 0, IntPtr.Zero); }
+}
+// Windows display configuration API: sets the desktop size and forces GPU stretching for this session only.
+public static class VxCcd {
+  [StructLayout(LayoutKind.Sequential)] public struct LUID { public uint Low; public int High; }
+  [StructLayout(LayoutKind.Sequential)] public struct SOURCE { public LUID adapterId; public uint id; public uint modeInfoIdx; public uint statusFlags; }
+  [StructLayout(LayoutKind.Sequential)] public struct TARGET { public LUID adapterId; public uint id; public uint modeInfoIdx; public int outputTechnology; public int rotation; public int scaling; public uint refreshNum; public uint refreshDen; public int scanLineOrdering; public int targetAvailable; public uint statusFlags; }
+  [StructLayout(LayoutKind.Sequential)] public struct PATH { public SOURCE source; public TARGET target; public uint flags; }
+  [StructLayout(LayoutKind.Explicit, Size = 64)] public struct MODE {
+    [FieldOffset(0)] public int infoType; [FieldOffset(4)] public uint id; [FieldOffset(8)] public LUID adapterId;
+    [FieldOffset(16)] public uint width; [FieldOffset(20)] public uint height; [FieldOffset(24)] public int pixelFormat; [FieldOffset(28)] public int posX; [FieldOffset(32)] public int posY;
+    // target mode view of the same union: activeSize at 16+8+8+8 = 40
+    [FieldOffset(40)] public uint tActiveW; [FieldOffset(44)] public uint tActiveH;
+  }
+  [DllImport("user32.dll")] static extern int GetDisplayConfigBufferSizes(uint flags, out uint np, out uint nm);
+  [DllImport("user32.dll")] static extern int QueryDisplayConfig(uint flags, ref uint np, [Out] PATH[] p, ref uint nm, [Out] MODE[] m, IntPtr topo);
+  [DllImport("user32.dll")] static extern int SetDisplayConfig(uint np, [In] PATH[] p, uint nm, [In] MODE[] m, uint flags);
+  const uint QDC_ONLY_ACTIVE_PATHS = 2, SDC_APPLY = 0x80, SDC_VALIDATE = 0x40, SDC_USE_SUPPLIED = 0x20, SDC_ALLOW_CHANGES = 0x400, SDC_USE_DATABASE_CURRENT = 0x0F;
+  static int Query(out PATH[] p, out MODE[] m) {
+    uint np, nm; p = null; m = null;
+    int r = GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, out np, out nm); if (r != 0) return r;
+    p = new PATH[np]; m = new MODE[nm];
+    r = QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, ref np, p, ref nm, m, IntPtr.Zero);
+    Array.Resize(ref p, (int)np); Array.Resize(ref m, (int)nm); return r; }
+  public static List<string> Describe() {
+    var o = new List<string>(); PATH[] p; MODE[] m; int r = Query(out p, out m); if (r != 0) { o.Add("query failed " + r); return o; }
+    foreach (var x in p) { var s = m[x.source.modeInfoIdx]; var t = m[x.target.modeInfoIdx];
+      o.Add(string.Format("source {0}x{1} at ({2},{3}) -> target {4}x{5} @ {6:0.##} Hz, scaling {7}", s.width, s.height, s.posX, s.posY, t.tActiveW, t.tActiveH, x.target.refreshDen == 0 ? 0 : (double)x.target.refreshNum / x.target.refreshDen, x.target.scaling)); }
+    return o; }
+  // Primary display = the source at (0,0). Sets its desktop size and GPU stretch; shifts monitors to its right/below so nothing overlaps.
+  public static int SetStretched(int w, int h, bool test) {
+    PATH[] p; MODE[] m; int r = Query(out p, out m); if (r != 0) return r;
+    int pi = -1; for (int i = 0; i < p.Length; i++) { var s = m[p[i].source.modeInfoIdx]; if (s.posX == 0 && s.posY == 0) { pi = i; break; } }
+    if (pi < 0) return -100;
+    uint si = p[pi].source.modeInfoIdx; int ow = (int)m[si].width, oh = (int)m[si].height;
+    for (int i = 0; i < p.Length; i++) { if (i == pi) continue; uint k = p[i].source.modeInfoIdx;
+      if (m[k].posX >= ow) m[k].posX -= ow - w; if (m[k].posY >= oh) m[k].posY -= oh - h; }
+    m[si].width = (uint)w; m[si].height = (uint)h;
+    p[pi].target.scaling = 3; // DISPLAYCONFIG_SCALING_STRETCHED
+    return SetDisplayConfig((uint)p.Length, p, (uint)m.Length, m, (test ? SDC_VALIDATE : SDC_APPLY) | SDC_USE_SUPPLIED | SDC_ALLOW_CHANGES); }
+  public static int Restore() { return SetDisplayConfig(0, null, 0, null, SDC_APPLY | SDC_USE_DATABASE_CURRENT); }
+}
+"@
+}
+$DispErr = @{ '-1' = 'The display driver refused this resolution'; '-2' = 'Your screen does not support this resolution'; '-3' = 'Windows could not save the setting'; '-4' = 'Bad display settings'; '-5' = 'Bad display settings'; '-6' = 'Bad display settings'; '1' = 'This resolution needs a restart' }
 
 # ---------- icons ----------
 function Get-IconData([string]$path, [int]$size = 48) {
@@ -819,6 +945,40 @@ function Run-Step($s) {
         $v = Get-IconData $s.path 48
         return @{ ok = [bool]$v; v = $v }
       }
+      'syscheck' {
+        if (-not ('VxTimer' -as [type])) { Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class VxTimer { [DllImport("ntdll.dll")] public static extern int NtQueryTimerResolution(out uint min, out uint max, out uint cur); }' }
+        $mn = 0; $mx = 0; $cu = 0; [void][VxTimer]::NtQueryTimerResolution([ref]$mn, [ref]$mx, [ref]$cu)
+        $os = Get-CimInstance Win32_OperatingSystem
+        $ram = [math]::Round((1 - $os.FreePhysicalMemory / $os.TotalVisibleMemorySize) * 100, 1)
+        return @{ ok = $true; timer = [math]::Round($cu / 10000, 2); procs = @(Get-Process).Count; ram = $ram }
+      }
+      'display' {
+        Use-Disp
+        $cur = [VxDisp]::Current()
+        if ($s.op -eq 'modes') {
+          $best = @{}
+          foreach ($m in [VxDisp]::Modes()) { $k = "$($m[0])x$($m[1])"; if (-not $best[$k] -or $m[2] -gt $best[$k][2]) { $best[$k] = $m } }
+          $list = @($best.Values | Sort-Object { $_[0] * $_[1] } -Descending | ForEach-Object { @{ w = $_[0]; h = $_[1]; hz = $_[2] } })
+          return @{ ok = $true; cur = @{ w = $cur[0]; h = $cur[1]; hz = $cur[2]; fixed = $cur[3] }; v = $list }
+        }
+        if ($s.op -eq 'set') {
+          $hzs = @([VxDisp]::Modes() | Where-Object { $_[0] -eq [int]$s.w -and $_[1] -eq [int]$s.h } | ForEach-Object { $_[2] })
+          if (-not $hzs) { return @{ ok = $false; err = "Your screen does not offer $($s.w) x $($s.h)" } }
+          $hz = if ($hzs -contains $cur[2]) { $cur[2] } else { ($hzs | Measure-Object -Maximum).Maximum }
+          $r = [VxCcd]::SetStretched([int]$s.w, [int]$s.h, [bool]$Sandbox)
+          if ($r -eq 0) { return @{ ok = $true; hz = $cur[2]; stretched = $true; method = 'gpu'; test = [bool]$Sandbox; prev = @{ w = $cur[0]; h = $cur[1]; hz = $cur[2] } } }
+          $r = [VxDisp]::Set([int]$s.w, [int]$s.h, [int]$hz, $true, [bool]$Sandbox)
+          $stretched = $true
+          if ($r -ne 0) { $r = [VxDisp]::Set([int]$s.w, [int]$s.h, [int]$hz, $false, [bool]$Sandbox); $stretched = $false }
+          if ($r -ne 0) { return @{ ok = $false; err = $DispErr["$r"] } }
+          return @{ ok = $true; hz = $hz; stretched = $stretched; test = [bool]$Sandbox; prev = @{ w = $cur[0]; h = $cur[1]; hz = $cur[2] } }
+        }
+        if ($s.op -eq 'restore') {
+          if (-not $Sandbox) { $r = [VxCcd]::Restore(); if ($r -ne 0) { $r = [VxDisp]::Restore(); if ($r -ne 0) { return @{ ok = $false; err = $DispErr["$r"] } } } }
+          return @{ ok = $true; test = [bool]$Sandbox }
+        }
+        return @{ ok = $false; err = 'Unknown display action' }
+      }
       'flushdns' {
         if (-not $Sandbox) { $o = ipconfig /flushdns 2>&1; if ($LASTEXITCODE -ne 0) { return @{ ok = $false; denied = $true; err = "$o" } } }
         return @{ ok = $true }
@@ -1097,6 +1257,7 @@ const CATS = {
   network: { name: 'Network', icon: 'net', blurb: 'Lower-latency networking and tools to check your connection.' },
   input: { name: 'Input & display', icon: 'mouse', blurb: 'Lower latency from your mouse, keyboard and USB devices to the frame on screen.' },
   privacy: { name: 'Privacy', icon: 'lock', blurb: 'Turn off telemetry, ads and suggestions that run quietly in the background.' },
+  advanced: { name: 'Advanced', icon: 'gear', blurb: 'Deeper system changes for experienced users. Each one says what it trades away. Make a restore point first.' },
 };
 const TWEAKS = [
   { id: 'gamemode', cat: 'windows', icon: 'pad', name: 'Windows Game Mode', impact: 'Medium', rec: 1,
@@ -1418,11 +1579,69 @@ const TWEAKS = [
   { id: 'langlist', cat: 'privacy', icon: 'net', name: 'Hide your language list from websites', impact: 'Low',
     desc: 'Websites can no longer read your full list of installed languages to fingerprint you.',
     reg: [['HKCU\\Control Panel\\International\\User Profile', 'HttpAcceptLanguageOptOut', 'D', 1, null]] },
+
+  // ---- Advanced ----
+  { id: 'spectre', cat: 'advanced', icon: 'shield', name: 'Turn off Spectre and Meltdown protection', impact: 'Medium', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Removes CPU security mitigations that cost a few percent of performance, mostly on older CPUs. This makes some attacks from malicious programs easier, so only use it on a gaming PC you keep clean.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management', 'FeatureSettingsOverride', 'D', 3, null], ['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management', 'FeatureSettingsOverrideMask', 'D', 3, null]] },
+  { id: 'vbs', cat: 'advanced', icon: 'shield', name: 'Turn off virtualization-based security', impact: 'High', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Switches off VBS, the hypervisor layer behind Memory Integrity, which can cost several percent of FPS. Lowers protection against kernel-level malware; some anti-cheats may ask for it to be on.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard', 'EnableVirtualizationBasedSecurity', 'D', 0, null]] },
+  { id: 'tdr', cat: 'advanced', icon: 'monitor', name: 'Longer GPU timeout', impact: 'Low', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Gives the graphics driver 8 seconds instead of 2 to recover before Windows resets it, which can stop "display driver stopped responding" crashes in heavy games and benchmarks.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers', 'TdrDelay', 'D', 8, 2]] },
+  { id: 'boostpol', cat: 'advanced', icon: 'bolt', name: 'Maximum CPU boost policy', impact: 'Medium', kind: 'pcfg', tier: 'pro',
+    sub: 'SUB_PROCESSOR', set: 'PERFBOOSTPOL', v: 100, d: 60,
+    desc: 'Tells the CPU to use all of its boost headroom whenever it can, instead of 60% of it. Runs warmer under load.' },
+  { id: 'n83', cat: 'advanced', icon: 'disk', name: 'Stop creating 8.3 short file names', impact: 'Low', admin: 1, tier: 'pro',
+    desc: 'NTFS stops making old DOS-style short names for every new file, which speeds up folders with thousands of files such as game installs.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem', 'NtfsDisable8dot3NameCreation', 'D', 1, 2]] },
+  { id: 'ntfsmem', cat: 'advanced', icon: 'mem', name: 'More memory for the file system cache', impact: 'Low', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Lets NTFS keep more file information in memory, so big games load small files faster. Best with 16 GB of RAM or more.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem', 'NtfsMemoryUsage', 'D', 2, null]] },
+  { id: 'prefetch', cat: 'advanced', icon: 'disk', name: 'Turn off Prefetch', impact: 'Low', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Stops Windows pre-reading app files at boot. Cuts background disk work on hard drives; on SSDs apps can open slightly slower.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters', 'EnablePrefetcher', 'D', 0, 3]] },
+  { id: 'svcwait', cat: 'advanced', icon: 'clock', name: 'Faster service shutdown', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Windows waits 2 seconds instead of 5 for each background service to stop, so shutting down and restarting is quicker.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Control', 'WaitToKillServiceTimeout', 'S', '2000', '5000']] },
+  { id: 'wersvc', cat: 'advanced', icon: 'alert', name: 'Turn off the error reporting service', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Stops the Windows Error Reporting service from starting, so crashes are never processed or uploaded in the background.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\WerSvc', 'Start', 'D', 4, 3, 'svc']] },
+  { id: 'diaghub', cat: 'advanced', icon: 'gauge', name: 'Turn off the diagnostics hub', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Disables a service used only by developer tools to collect performance traces.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service', 'Start', 'D', 4, 3, 'svc']] },
+  { id: 'geosvc', cat: 'advanced', icon: 'net', name: 'Turn off the location service', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Disables the Geolocation service completely. Weather and map apps can no longer find you automatically.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\lfsvc', 'Start', 'D', 4, 3, 'svc']] },
+  { id: 'cdp', cat: 'advanced', icon: 'layers', name: 'Turn off Connected Devices', impact: 'Low', admin: 1, after: 'restart', tier: 'pro',
+    desc: 'Stops the service behind Phone Link, Nearby sharing and cross-device clipboard. Turn it back on if you use those.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\CDPSvc', 'Start', 'D', 4, 2, 'svc']] },
+  { id: 'retaildemo', cat: 'advanced', icon: 'monitor', name: 'Turn off the store demo service', impact: 'Low', admin: 1, after: 'restart',
+    desc: 'Disables the Retail Demo service that only shops use to run Windows in showroom mode.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\RetailDemo', 'Start', 'D', 4, 3, 'svc']] },
+  { id: 'nvtel', cat: 'advanced', icon: 'chip', name: 'Turn off NVIDIA telemetry', impact: 'Low', admin: 1, after: 'restart', tier: 'premium',
+    desc: 'Stops the NVIDIA telemetry container from starting with Windows. Only appears to work on PCs with that NVIDIA service installed.',
+    reg: [['HKLM\\SYSTEM\\CurrentControlSet\\Services\\NvTelemetryContainer', 'Start', 'D', 4, 2, 'svc']] },
+  { id: 'foldertype', cat: 'windows', icon: 'disk', name: 'Faster folder opening', impact: 'Low', rec: 1, after: 'signout',
+    desc: 'Stops File Explorer guessing the type of every folder you open (music, pictures...), which makes big folders like Downloads open faster.',
+    reg: [['HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell', 'FolderType', 'S', 'NotSpecified', null]] },
 ];
 // ---------- plans ----------
 // Bump APP_VERSION for each release: build-site.ps1 writes it to the site's version.json, and older installs then show an update banner.
-const APP_VERSION = '1.2';
-const APP_NOTES = 'One-click updates, New Year edition and English dates on the BIOS page.';
+const APP_VERSION = '1.9';
+const APP_NOTES = 'Tray icon, start with Windows, automatic cleaning, a welcome tour and Czech language.';
+// Shown in the "What's new" window after an update (newest first). Keep it short and in plain words.
+const CHANGELOG = [
+  { v: '1.9', items: ['Velox can keep running in the tray, so Game Mode works with the window closed', 'Start with Windows, quietly in the tray', 'Automatic cleaning every day or week', 'A short welcome tour for new users', 'Čeština: the whole app in Czech (Settings, Language)'] },
+  { v: '1.8', items: ['One-click profiles: Competitive FPS, Low-latency input, Streaming, Max privacy, Clean desktop', 'System check: before/after numbers for frame pacing, timer resolution, background load and ping', 'Export and import your whole setup from Backups', '30 more tweaks, 350 in total', 'Stronger protection for license keys'] },
+  { v: '1.7', items: ['205 new tweaks, 320 in total', 'New category: Apps & browsers (Edge, Chrome, Firefox, Office and more)', 'New category: Explorer & desktop (taskbar, Start, right-click menu, sign-in screen)', 'More privacy, power and service tweaks'] },
+  { v: '1.6', items: ['Per-game resolution: Velox switches your screen only while that game runs (Premium)'] },
+  { v: '1.5', items: ['Search every tweak and setting from the sidebar or with Ctrl+K'] },
+  { v: '1.4', items: ['Velox offers to restart as administrator so tweaks apply without extra prompts'] },
+  { v: '1.3', items: ['New Advanced category with 15 deeper tweaks'] },
+  { v: '1.2', items: ['One-click updates: Velox downloads, checks and installs new versions by itself'] },
+];
 const SHOP_URL = 'https://daniellibal2000-code.github.io/velox/';
 const kcPrice = n => n ? n.toLocaleString('cs-CZ') + ' Kč' : '0 Kč';
 // Public half of the license signing key (license/keygen.ps1 holds the private half). Safe to ship.
@@ -1489,6 +1708,289 @@ const SAMPLE = {
   restore: [{ desc: 'Windows Update', t: new Date(Date.now() - 5 * 864e5).toISOString() }, { desc: 'Installed NVIDIA Graphics Driver', t: new Date(Date.now() - 12 * 864e5).toISOString() }],
 };
 
+// ---------- tweak pack 2 (v1.7): more privacy, apps and browsers, Explorer, system, power and services ----------
+// Same reg op format as data.js: [key, value name, D/S, value when applied, Windows default when missing (null = not set), mode]
+CATS.apps = { name: "Apps & browsers", icon: "layers", blurb: "Quiet Edge, Chrome, Firefox, Office and developer tools: less tracking, fewer pop-ups and nothing running when you play." };
+CATS.explorer = { name: "Explorer & desktop", icon: "home", blurb: "A cleaner, faster File Explorer, Start menu, taskbar and sign-in screen." };
+
+const P2 = "HKLM\\SOFTWARE\\Policies\\", UP2 = "HKCU\\Software\\Policies\\", CU2 = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\";
+const SV2 = "HKLM\\SYSTEM\\CurrentControlSet\\Services\\", CS2 = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\";
+const EDGE = P2 + "Microsoft\\Edge", CHROME = P2 + "Google\\Chrome", FFX = P2 + "Mozilla\\Firefox", OFF = UP2 + "Microsoft\\Office\\16.0\\Common";
+const DC = P2 + "Microsoft\\Windows\\DataCollection", ACP = P2 + "Microsoft\\Windows\\AppCompat", CC = UP2 + "Microsoft\\Windows\\CloudContent";
+const ADV2 = CU2 + "Explorer\\Advanced", EXP2 = CU2 + "Explorer", CDM2 = CU2 + "ContentDeliveryManager", SYS2 = P2 + "Microsoft\\Windows\\System";
+const tw2 = (id, cat, icon, name, impact, desc, reg, x) => Object.assign({ id, cat, icon, name, impact, desc, reg }, x || {});
+const pc2 = (id, cat, icon, name, impact, desc, sub, set, v, d, x) => Object.assign({ id, cat, icon, name, impact, desc, kind: "pcfg", sub, set, v, d }, x || {});
+const sv2 = (id, name, desc, list, x) => tw2(id, "advanced", "gear", name, "Low", desc, list.map(([s, d]) => [SV2 + s, "Start", "D", 4, d, "svc"]), Object.assign({ after: "restart" }, x || {}));
+const deny2 = (id, icon, what, cap, x) => tw2(id, "privacy", icon, "Block apps from reading your " + what, "Low", "Apps can no longer ask for your " + what + ". Turn it back on if an app you use needs it.", [[CS2 + cap, "Value", "S", "Deny", "Allow"]], x);
+
+TWEAKS.push(
+  // ---- Privacy ----
+  tw2("p_cortana", "privacy", "search", "Turn off Cortana", "Low", "Removes Cortana from search and stops it running in the background.", [[P2 + "Microsoft\\Windows\\Windows Search", "AllowCortana", "D", 0, null]], { rec: 1 }),
+  tw2("p_cloudsearch", "privacy", "search", "No cloud content in Windows search", "Low", "Search only looks at your PC, not your Microsoft account, OneDrive or Outlook.", [[P2 + "Microsoft\\Windows\\Windows Search", "AllowCloudSearch", "D", 0, null]]),
+  tw2("p_searchloc", "privacy", "search", "Search can't use your location", "Low", "Windows search stops sending your location with each query.", [[P2 + "Microsoft\\Windows\\Windows Search", "AllowSearchToUseLocation", "D", 0, null]]),
+  tw2("p_bing", "privacy", "search", "Turn off Bing in Start search", "Low", "Typing in Start searches your PC only, so results show up faster.", [[CU2 + "Search", "BingSearchEnabled", "D", 0, 1]], { rec: 1 }),
+  tw2("p_searchhist", "privacy", "search", "Don't keep search history", "Low", "Windows stops saving what you search for on this device.", [[CU2 + "SearchSettings", "IsDeviceSearchHistoryEnabled", "D", 0, 1]]),
+  tw2("p_searchcloud", "privacy", "search", "No account results in search", "Low", "Search stops showing results from your Microsoft and work accounts.", [[CU2 + "SearchSettings", "IsMSACloudSearchEnabled", "D", 0, 1], [CU2 + "SearchSettings", "IsAADCloudSearchEnabled", "D", 0, 1]]),
+  tw2("p_searchhl", "privacy", "spark", "Turn off search highlights", "Low", "Removes the daily pictures and trending topics from the search box.", [[CU2 + "Feeds\\DSB", "ShowDynamicContent", "D", 0, 1], [CU2 + "SearchSettings", "IsDynamicSearchBoxEnabled", "D", 0, 1]]),
+  tw2("p_feedbacknotif", "privacy", "info", "No feedback pop-ups", "Low", "Windows stops asking you to rate it or send feedback.", [[DC, "DoNotShowFeedbackNotifications", "D", 1, null]], { tier: "premium" }),
+  tw2("p_tailoredpol", "privacy", "eye", "Block tailored experiences (policy)", "Low", "A stronger version of the tailored experiences switch that apps and updates can't turn back on.", [[CC, "DisableTailoredExperiencesWithDiagnosticData", "D", 1, null]], { tier: "premium" }),
+  tw2("p_spotlight", "privacy", "spark", "Turn off Windows Spotlight", "Low", "No rotating Bing pictures, facts and ads on the lock screen and desktop.", [[CC, "DisableWindowsSpotlightFeatures", "D", 1, null]]),
+  tw2("p_3rdsugg", "privacy", "spark", "No third-party suggestions", "Low", "Stops Windows suggesting apps and content from other companies.", [[CC, "DisableThirdPartySuggestions", "D", 1, null]]),
+  tw2("p_consumer", "privacy", "layers", "Stop sponsored apps installing themselves", "Medium", "Blocks Candy Crush-style apps that Windows adds to the Start menu after updates.", [[P2 + "Microsoft\\Windows\\CloudContent", "DisableWindowsConsumerFeatures", "D", 1, null]], { rec: 1 }),
+  tw2("p_softland", "privacy", "info", "No Windows tips", "Low", "Turns off the tips and \"get even more out of Windows\" hints.", [[P2 + "Microsoft\\Windows\\CloudContent", "DisableSoftLanding", "D", 1, null]]),
+  tw2("p_oemapps", "privacy", "layers", "No pre-installed app suggestions", "Low", "Stops Windows reinstalling or suggesting apps that came with the PC.", [[CDM2, "OemPreInstalledAppsEnabled", "D", 0, 1], [CDM2, "PreInstalledAppsEnabled", "D", 0, 1], [CDM2, "PreInstalledAppsEverEnabled", "D", 0, 1]]),
+  tw2("p_settingsads", "privacy", "gear", "No suggested content in Settings", "Low", "Removes the suggestions and promotions inside the Settings app.", [[CDM2, "SubscribedContent-338393Enabled", "D", 0, 1], [CDM2, "SubscribedContent-353696Enabled", "D", 0, 1]]),
+  tw2("p_welcome", "privacy", "info", "Skip the welcome screen after updates", "Low", "No full-screen \"What's new\" page after big Windows updates.", [[CDM2, "SubscribedContent-310093Enabled", "D", 0, 1]]),
+  tw2("p_timelinesugg", "privacy", "clock", "No suggestions in Task View", "Low", "Stops suggested apps and sites appearing in Task View.", [[CDM2, "SubscribedContent-353698Enabled", "D", 0, 1]]),
+  tw2("p_suggnotif", "privacy", "info", "No suggestion notifications", "Low", "Silences the \"suggested\" notifications Windows sends about its own features.", [[CU2 + "Notifications\\Settings\\Windows.SystemToast.Suggested", "Enabled", "D", 0, 1]]),
+  tw2("p_accnotif", "privacy", "user", "No account reminders in Start", "Low", "Hides the Microsoft account and backup reminders on your Start menu picture.", [[ADV2, "Start_AccountNotifications", "D", 0, 1]]),
+  tw2("p_cloudclip", "privacy", "layers", "No clipboard sync between devices", "Low", "Your copied text and pictures stay on this PC instead of syncing to the cloud.", [[SYS2, "AllowCrossDeviceClipboard", "D", 0, null]], { tier: "premium" }),
+  tw2("p_findmy", "privacy", "net", "Turn off Find My Device", "Low", "Stops Windows reporting this PC's location regularly. You can't locate it from your account any more.", [[P2 + "Microsoft\\FindMyDevice", "AllowFindMyDevice", "D", 0, null]], { tier: "premium" }),
+  tw2("p_handshare", "privacy", "keys", "Don't share handwriting data", "Low", "Pen and handwriting samples stay on your PC.", [[P2 + "Microsoft\\Windows\\TabletPC", "PreventHandwritingDataSharing", "D", 1, null], [P2 + "Microsoft\\Windows\\HandwritingErrorReports", "PreventHandwritingErrorReports", "D", 1, null]]),
+  tw2("p_aitel", "privacy", "eye", "Turn off app compatibility telemetry", "Low", "Stops the Application Telemetry engine watching which programs you run.", [[ACP, "AITEnable", "D", 0, null]], { tier: "premium" }),
+  tw2("p_inventory", "privacy", "eye", "Turn off the program inventory", "Low", "Windows stops collecting a list of every installed program and sending it to Microsoft.", [[ACP, "DisableInventory", "D", 1, null]], { tier: "premium" }),
+  tw2("p_steps", "privacy", "eye", "Turn off Steps Recorder", "Low", "Removes the old Steps Recorder that can capture your screen for problem reports.", [[ACP, "DisableUAR", "D", 1, null]]),
+  tw2("p_mrt", "privacy", "shield", "Don't send malware tool reports", "Low", "The monthly Malicious Software Removal Tool still runs, but stops sending its results to Microsoft.", [[P2 + "Microsoft\\MRT", "DontReportInfectionInformation", "D", 1, null]]),
+  tw2("p_kms", "privacy", "eye", "No activation telemetry", "Low", "Stops Windows sending licence validation data in the background.", [[P2 + "Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform", "NoGenTicket", "D", 1, null]], { tier: "pro" }),
+  tw2("p_lockcam", "privacy", "lock", "No camera on the lock screen", "Low", "Nobody can open the camera from your lock screen.", [[P2 + "Microsoft\\Windows\\Personalization", "NoLockScreenCamera", "D", 1, null]]),
+  tw2("p_speechupd", "privacy", "keys", "Stop speech model downloads", "Low", "Windows stops downloading speech recognition updates in the background.", [[P2 + "Microsoft\\Speech", "AllowSpeechModelUpdate", "D", 0, null]], { tier: "premium" }),
+  tw2("p_onlinetips", "privacy", "info", "No online tips in Settings", "Low", "Settings stops loading help tips and videos from the internet.", [["HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "AllowOnlineTips", "D", 0, null]]),
+  tw2("p_adidpol", "privacy", "eye", "Block the advertising ID (policy)", "Low", "A stronger version of the advertising ID switch that apps can't turn back on.", [[P2 + "Microsoft\\Windows\\AdvertisingInfo", "DisabledByGroupPolicy", "D", 1, null]], { tier: "premium" }),
+  tw2("p_locpol", "privacy", "net", "Turn off location for the whole PC", "Medium", "Switches off Windows location completely, for every app and user. Maps and weather apps can't find you.", [[P2 + "Microsoft\\Windows\\LocationAndSensors", "DisableLocation", "D", 1, null]], { tier: "pro" }),
+  deny2("p_contacts", "user", "contacts", "contacts"),
+  deny2("p_calendar", "clock", "calendar", "appointments"),
+  deny2("p_calls", "signal", "call history", "phoneCallHistory", { tier: "premium" }),
+  deny2("p_email", "mail", "email", "email", { tier: "premium" }),
+  deny2("p_tasks", "check", "tasks", "userDataTasks", { tier: "premium" }),
+  deny2("p_messages", "mail", "text messages", "chat", { tier: "premium" }),
+  deny2("p_accinfo", "user", "account info (name and picture)", "userAccountInformation", { tier: "pro" }),
+  deny2("p_radios", "signal", "radio controls (Bluetooth on/off)", "radios", { tier: "pro" }),
+  tw2("p_insider", "privacy", "spark", "Block Insider preview builds", "Low", "This PC can't be signed up for unfinished Windows test builds.", [[P2 + "Microsoft\\Windows\\PreviewBuilds", "AllowBuildPreview", "D", 0, null]]),
+  tw2("p_difflogs", "privacy", "eye", "Limit diagnostic logs and dumps", "Low", "Windows collects fewer logs and crash dumps for Microsoft.", [[DC, "LimitDiagnosticLogCollection", "D", 1, null], [DC, "LimitDumpCollection", "D", 1, null]], { tier: "premium" }),
+  tw2("p_onesettings", "privacy", "eye", "Block OneSettings downloads", "Low", "Stops Windows downloading remote configuration for its diagnostics.", [[DC, "DisableOneSettingsDownloads", "D", 1, null]], { tier: "pro" }),
+  tw2("p_devname", "privacy", "eye", "Keep your PC name out of diagnostics", "Low", "Your computer's name is no longer included in diagnostic data.", [[DC, "AllowDeviceNameInTelemetry", "D", 0, null]]),
+  tw2("p_settingsync", "privacy", "refresh", "Don't sync settings to the cloud", "Low", "Your wallpaper, passwords and preferences stay on this PC.", [[P2 + "Microsoft\\Windows\\SettingSync", "DisableSettingSync", "D", 2, null], [P2 + "Microsoft\\Windows\\SettingSync", "DisableSettingSyncUserOverride", "D", 1, null]], { tier: "premium" }),
+  tw2("p_msgsync", "privacy", "mail", "Don't back up text messages", "Low", "Text messages from a linked phone are not backed up to the cloud.", [[P2 + "Microsoft\\Windows\\Messaging", "AllowMessageSync", "D", 0, null]]),
+  tw2("p_phonelink", "privacy", "signal", "Turn off Phone Link", "Low", "Removes the phone-to-PC link and its background service checks.", [[SYS2, "EnableMmx", "D", 0, null]], { tier: "premium" }),
+  tw2("p_textpred", "privacy", "keys", "No text predictions", "Low", "The touch keyboard stops learning and suggesting words.", [[ "HKCU\\Software\\Microsoft\\TabletTip\\1.7", "EnableTextPrediction", "D", 0, 1]]),
+  tw2("p_hwkbsugg", "privacy", "keys", "No typing suggestions on a real keyboard", "Low", "Stops the word suggestions that pop up while you type with your keyboard.", [["HKCU\\Software\\Microsoft\\Input\\Settings", "EnableHwkbTextPrediction", "D", 0, 1]]),
+  tw2("p_remoteassist", "privacy", "shield", "Turn off Remote Assistance", "Low", "Nobody can be invited to take over this PC through Remote Assistance.", [["HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "fAllowToGetHelp", "D", 0, 1]], { tier: "premium" }),
+
+  // ---- Explorer & desktop ----
+  tw2("e_seconds", "explorer", "clock", "Show seconds on the clock", "Low", "The taskbar clock shows seconds, handy for timing in games.", [[ADV2, "ShowSecondsInSystemClock", "D", 1, 0]], { after: "signout" }),
+  tw2("e_compact", "explorer", "layers", "Compact File Explorer", "Low", "Less space between files, so you see more at once.", [[ADV2, "UseCompactMode", "D", 1, 0]], { rec: 1 }),
+  tw2("e_fullpath", "explorer", "disk", "Full folder path in the title bar", "Low", "Explorer shows the whole path of the folder you are in.", [[EXP2 + "\\CabinetState", "FullPath", "D", 1, 0]]),
+  tw2("e_classicmenu", "explorer", "menu", "Classic right-click menu", "Medium", "Right-click shows the full menu straight away instead of \"Show more options\".", [["HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "", "S", "", null]], { after: "signout", tier: "premium" }),
+  tw2("e_left", "explorer", "menu", "Taskbar icons on the left", "Low", "Moves the Start button and taskbar icons to the left, like older Windows.", [[ADV2, "TaskbarAl", "D", 0, 1]]),
+  tw2("e_widgetbtn", "explorer", "layers", "Hide the Widgets button", "Low", "Removes the weather and news button from the taskbar.", [[ADV2, "TaskbarDa", "D", 0, 1]], { rec: 1 }),
+  tw2("e_copilotbtn", "explorer", "spark", "Hide the Copilot button", "Low", "Removes the Copilot button from the taskbar.", [[ADV2, "ShowCopilotButton", "D", 0, 1]]),
+  tw2("e_nocombine", "explorer", "menu", "Never group taskbar buttons", "Low", "Every window gets its own taskbar button with its title.", [[ADV2, "TaskbarGlomLevel", "D", 2, 0]]),
+  tw2("e_snapsugg", "explorer", "layers", "No Snap suggestions", "Low", "Snapping a window no longer shows other windows to fill the gap.", [[ADV2, "SnapAssist", "D", 0, 1]]),
+  tw2("e_snapflyout", "explorer", "layers", "No Snap layouts on the maximize button", "Low", "Hovering the maximize button no longer pops up layouts.", [[ADV2, "EnableSnapAssistFlyout", "D", 0, 1]]),
+  tw2("e_quickrecent", "explorer", "clock", "Clean Quick Access", "Low", "Explorer stops listing recent files and frequent folders.", [[EXP2, "ShowRecent", "D", 0, 1], [EXP2, "ShowFrequent", "D", 0, 1]]),
+  tw2("e_quickcloud", "explorer", "net", "No Office cloud files in Explorer", "Low", "Quick Access stops loading files from Office.com.", [[EXP2, "ShowCloudFilesInQuickAccess", "D", 0, 1]]),
+  tw2("e_gallery", "explorer", "layers", "Hide Gallery in Explorer", "Low", "Removes Gallery from the File Explorer sidebar.", [["HKCU\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "System.IsPinnedToNameSpaceTree", "D", 0, null]], { after: "signout" }),
+  tw2("e_onedrivenav", "explorer", "net", "Hide OneDrive in Explorer", "Low", "Removes OneDrive from the File Explorer sidebar. OneDrive itself keeps working.", [["HKCU\\Software\\Classes\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}", "System.IsPinnedToNameSpaceTree", "D", 0, null]], { after: "signout" }),
+  tw2("e_letters", "explorer", "disk", "Drive letters before names", "Low", "Explorer shows (C:) Windows instead of Windows (C:).", [[EXP2, "ShowDriveLettersFirst", "D", 4, null]]),
+  tw2("e_sepproc", "explorer", "layers", "Open folders in a separate process", "Low", "If a folder crashes, the taskbar and desktop keep running.", [[ADV2, "SeparateProcess", "D", 1, 0]], { tier: "premium" }),
+  tw2("e_persist", "explorer", "restart", "Reopen folders after restart", "Low", "Explorer windows you had open come back when you sign in.", [[ADV2, "PersistBrowsers", "D", 1, 0]]),
+  tw2("e_netthumbs", "explorer", "disk", "No thumbnails on network folders", "Low", "Network folders open faster because Explorer skips making previews.", [[CU2 + "Policies\\Explorer", "DisableThumbnailsOnNetworkFolders", "D", 1, null]], { tier: "premium" }),
+  tw2("e_thumbsdb", "explorer", "disk", "No Thumbs.db files on network drives", "Low", "Explorer stops writing thumbnail cache files into shared folders.", [[UP2 + "Microsoft\\Windows\\Explorer", "DisableThumbsDBOnNetworkFolders", "D", 1, null]], { tier: "premium" }),
+  tw2("e_infotip", "explorer", "info", "No pop-up descriptions", "Low", "Hovering over files no longer shows info boxes.", [[ADV2, "ShowInfoTip", "D", 0, 1]]),
+  tw2("e_nolock", "explorer", "lock", "Skip the lock screen", "Low", "Your PC goes straight to the sign-in box, one click less every time.", [[P2 + "Microsoft\\Windows\\Personalization", "NoLockScreen", "D", 1, null]], { tier: "premium" }),
+  tw2("e_logonblur", "explorer", "monitor", "No blur on the sign-in screen", "Low", "The sign-in screen shows your wallpaper sharp, and appears a little faster.", [[SYS2, "DisableAcrylicBackgroundOnLogon", "D", 1, null]]),
+  tw2("e_startsound", "explorer", "power", "No startup sound", "Low", "Windows boots silently.", [["HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation", "DisableStartupSound", "D", 1, 0]]),
+  tw2("e_dark", "explorer", "monitor", "Dark mode everywhere", "Low", "Windows and apps that follow the system theme switch to dark mode.", [[CU2 + "Themes\\Personalize", "AppsUseLightTheme", "D", 0, 1], [CU2 + "Themes\\Personalize", "SystemUsesLightTheme", "D", 0, 1]]),
+  tw2("e_morepins", "explorer", "menu", "More pins in Start", "Low", "Start shows more pinned apps and fewer recommendations.", [[ADV2, "Start_Layout", "D", 1, 0]]),
+  tw2("e_alttab", "explorer", "layers", "Alt+Tab shows windows only", "Low", "Edge tabs no longer flood Alt+Tab, so you switch back to your game faster.", [[ADV2, "MultiTaskingAltTabFilter", "D", 3, null]], { rec: 1 }),
+  tw2("e_prtsc", "explorer", "monitor", "Print Screen takes a normal screenshot", "Low", "The Print Screen key copies the screen right away instead of opening the snipping tool.", [["HKCU\\Control Panel\\Keyboard", "PrintScreenKeyForSnippingEnabled", "D", 0, 1]]),
+  tw2("e_peek", "explorer", "monitor", "Turn off desktop peek", "Low", "Hovering the corner of the taskbar no longer hides all windows.", [[ADV2, "DisablePreviewDesktop", "D", 1, 0]]),
+  tw2("e_recyclebin", "explorer", "trash", "Ask before deleting files", "Low", "Windows asks for confirmation before sending files to the Recycle Bin.", [[CU2 + "Policies\\Explorer", "ConfirmFileDelete", "D", 1, null]]),
+  tw2("e_lowdisk", "explorer", "disk", "No low disk space warnings", "Low", "Windows stops nagging when a drive gets full.", [[CU2 + "Policies\\Explorer", "NoLowDiskSpaceChecks", "D", 1, null]]),
+  tw2("e_titlecolor", "explorer", "monitor", "Accent colour on title bars", "Low", "Window title bars use your accent colour, so the active window stands out.", [["HKCU\\Software\\Microsoft\\Windows\\DWM", "ColorPrevalence", "D", 1, 0]]),
+  tw2("e_explorerads", "explorer", "info", "No Explorer suggestions in Start", "Low", "Turns off recommended websites in Start.", [[ADV2, "Start_RecoPersonalizedSites", "D", 0, 1]]),
+
+  // ---- Apps & browsers ----
+  tw2("a_edgesidebar", "apps", "layers", "Remove the Edge sidebar", "Low", "Hides the Edge sidebar with Copilot, games and tools.", [[EDGE, "HubsSidebarEnabled", "D", 0, null]], { rec: 1 }),
+  tw2("a_edgeshop", "apps", "layers", "No shopping pop-ups in Edge", "Low", "Turns off coupons and price comparison pop-ups.", [[EDGE, "EdgeShoppingAssistantEnabled", "D", 0, null]], { rec: 1 }),
+  tw2("a_edgecoll", "apps", "layers", "Turn off Edge Collections", "Low", "Removes the Collections button and its background sync.", [[EDGE, "EdgeCollectionsEnabled", "D", 0, null]]),
+  tw2("a_edgepers", "apps", "eye", "Stop Edge personalising ads", "Low", "Edge stops using your browsing to personalise ads and news.", [[EDGE, "PersonalizationReportingEnabled", "D", 0, null]]),
+  tw2("a_edgediag", "apps", "eye", "Minimum Edge diagnostic data", "Low", "Edge sends only the required diagnostic data.", [[EDGE, "DiagnosticData", "D", 0, null]], { tier: "premium" }),
+  tw2("a_edgentp", "apps", "layers", "Clean Edge new tab page", "Low", "No news feed or sponsored tiles on Edge's new tab page.", [[EDGE, "NewTabPageContentEnabled", "D", 0, null], [EDGE, "NewTabPageHideDefaultTopSites", "D", 1, null]]),
+  tw2("a_edgefirst", "apps", "info", "Skip Edge's first-run setup", "Low", "Edge opens straight away without the welcome and sign-in pages.", [[EDGE, "HideFirstRunExperience", "D", 1, null]]),
+  tw2("a_edgerecs", "apps", "info", "No Edge recommendations", "Low", "Edge stops showing feature tips and recommendation pop-ups.", [[EDGE, "ShowRecommendationsEnabled", "D", 0, null]]),
+  tw2("a_edgerewards", "apps", "spark", "Hide Microsoft Rewards in Edge", "Low", "Removes the Rewards button and reminders.", [[EDGE, "ShowMicrosoftRewards", "D", 0, null]]),
+  tw2("a_edgebar", "apps", "layers", "Turn off the Edge search bar", "Low", "Stops the floating Edge search bar on the desktop.", [[EDGE, "WebWidgetAllowed", "D", 0, null]]),
+  tw2("a_edgespot", "apps", "spark", "No Edge spotlight experiences", "Low", "Turns off background images and promotions on the new tab page.", [[EDGE, "SpotlightExperiencesAndRecommendationsEnabled", "D", 0, null]]),
+  tw2("a_edgetrack", "apps", "shield", "Strict tracking prevention in Edge", "Low", "Blocks most trackers on websites. A few sites may need an exception.", [[EDGE, "TrackingPrevention", "D", 3, null]], { tier: "premium" }),
+  tw2("a_edgeimport", "apps", "info", "Edge won't import from other browsers", "Low", "Edge stops copying data from Chrome or Firefox on first run.", [[EDGE, "AutoImportAtFirstRun", "D", 4, null]]),
+  tw2("a_edgesurf", "apps", "pad", "Remove the Edge surf game", "Low", "Turns off the hidden surf game page.", [[EDGE, "AllowSurfGame", "D", 0, null]]),
+  tw2("a_edgetypo", "apps", "eye", "Edge doesn't send your typed addresses", "Low", "Turns off search suggestions that send each letter you type in the address bar.", [[EDGE, "SearchSuggestEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("a_crmetrics", "apps", "eye", "Turn off Chrome usage reports", "Low", "Chrome stops sending usage statistics and crash reports to Google.", [[CHROME, "MetricsReportingEnabled", "D", 0, null]], { rec: 1 }),
+  tw2("a_crpromo", "apps", "info", "No Chrome promo tabs", "Low", "Chrome stops opening promotional pages after updates.", [[CHROME, "PromotionalTabsEnabled", "D", 0, null]]),
+  tw2("a_crshop", "apps", "layers", "No Chrome shopping features", "Low", "Turns off price tracking and the shopping list.", [[CHROME, "ShoppingListEnabled", "D", 0, null]]),
+  tw2("a_crsbext", "apps", "eye", "No extended Safe Browsing reports", "Low", "Chrome keeps Safe Browsing on but stops sending extra page data to Google.", [[CHROME, "SafeBrowsingExtendedReportingEnabled", "D", 0, null]]),
+  tw2("a_crurl", "apps", "eye", "Chrome doesn't share the pages you visit", "Low", "Turns off URL-keyed anonymised data collection.", [[CHROME, "UrlKeyedAnonymizedDataCollectionEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("a_crfeedback", "apps", "info", "No Chrome feedback prompts", "Low", "Removes the feedback option and its surveys.", [[CHROME, "UserFeedbackAllowed", "D", 0, null]]),
+  tw2("a_crads", "apps", "shield", "Turn off Chrome ad tracking", "Low", "Switches off Chrome's Privacy Sandbox ad topics, site-suggested ads and ad measurement.", [[CHROME, "PrivacySandboxAdTopicsEnabled", "D", 0, null], [CHROME, "PrivacySandboxSiteEnabledAdsEnabled", "D", 0, null], [CHROME, "PrivacySandboxAdMeasurementEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("a_crcleanup", "apps", "gauge", "Stop Chrome's software reporter", "Medium", "Stops Chrome's background scanner, which can use a lot of CPU while you play.", [[CHROME, "ChromeCleanupEnabled", "D", 0, null], [CHROME, "ChromeCleanupReportingEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("a_crmedia", "apps", "layers", "No Chrome media recommendations", "Low", "Removes media suggestions on the new tab page.", [[CHROME, "MediaRecommendationsEnabled", "D", 0, null]]),
+  tw2("a_fftel", "apps", "eye", "Turn off Firefox telemetry", "Low", "Firefox stops sending usage data to Mozilla.", [[FFX, "DisableTelemetry", "D", 1, null]]),
+  tw2("a_ffstudies", "apps", "eye", "Turn off Firefox studies", "Low", "Mozilla can't run experiments in your browser.", [[FFX, "DisableFirefoxStudies", "D", 1, null]]),
+  tw2("a_ffpocket", "apps", "layers", "Turn off Pocket in Firefox", "Low", "Removes Pocket and its sponsored stories.", [[FFX, "DisablePocket", "D", 1, null]]),
+  tw2("a_ffdefault", "apps", "info", "Firefox stops asking to be default", "Low", "No more default browser prompts from Firefox.", [[FFX, "DontCheckDefaultBrowser", "D", 1, null]]),
+  tw2("a_offtel", "apps", "eye", "Turn off Office telemetry", "Low", "Word, Excel and other Office apps stop sending usage data.", [[UP2 + "Microsoft\\Office\\Common\\ClientTelemetry", "DisableTelemetry", "D", 1, null], [UP2 + "Microsoft\\Office\\Common\\ClientTelemetry", "SendTelemetry", "D", 3, null]], { tier: "premium" }),
+  tw2("a_offceip", "apps", "eye", "Leave the Office improvement program", "Low", "Office stops collecting usage information.", [[OFF, "QMEnable", "D", 0, null]]),
+  tw2("a_offfeedback", "apps", "info", "No Office feedback button", "Low", "Removes the send-a-smile feedback options in Office.", [[OFF + "\\Feedback", "Enabled", "D", 0, null], [OFF + "\\Feedback", "SurveyEnabled", "D", 0, null]]),
+  tw2("a_offlinkedin", "apps", "user", "No LinkedIn in Office", "Low", "Office apps stop showing LinkedIn profile information.", [[OFF, "LinkedIn", "D", 0, null]]),
+  tw2("a_onedrive", "apps", "net", "Turn off OneDrive", "Medium", "Stops OneDrive syncing and running in the background. Files already on your PC stay. Only use it if you don't use OneDrive.", [[P2 + "Microsoft\\Windows\\OneDrive", "DisableFileSyncNGSC", "D", 1, null]], { tier: "pro" }),
+  tw2("a_nvtelopt", "apps", "chip", "Opt out of NVIDIA telemetry", "Low", "Tells the NVIDIA driver not to send usage data.", [["HKLM\\SOFTWARE\\NVIDIA Corporation\\NvControlPanel2\\Client", "OptInOrOutPreference", "D", 0, null]], { tier: "premium" }),
+  tw2("a_pwsh", "apps", "keys", "Turn off PowerShell telemetry", "Low", "PowerShell 7 stops sending usage data.", [["HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment", "POWERSHELL_TELEMETRY_OPTOUT", "S", "1", null]], { after: "signout" }),
+  tw2("a_dotnet", "apps", "keys", "Turn off .NET tools telemetry", "Low", "The .NET command line tools stop sending usage data.", [["HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment", "DOTNET_CLI_TELEMETRY_OPTOUT", "S", "1", null]], { after: "signout" }),
+  tw2("a_vstel", "apps", "keys", "Turn off Visual Studio telemetry", "Low", "Visual Studio leaves the Customer Experience Program.", [[P2 + "Microsoft\\VisualStudio\\SQM", "OptIn", "D", 0, null]]),
+  tw2("a_wmp", "apps", "layers", "Windows Media Player stays offline", "Low", "Media Player stops downloading album info and sharing your library.", [[UP2 + "Microsoft\\WindowsMediaPlayer", "PreventCDDVDMetadataRetrieval", "D", 1, null], [UP2 + "Microsoft\\WindowsMediaPlayer", "PreventMusicFileMetadataRetrieval", "D", 1, null]]),
+  tw2("a_inkws", "apps", "keys", "Turn off Windows Ink Workspace", "Low", "Removes the pen workspace and its background helper.", [[P2 + "Microsoft\\WindowsInkWorkspace", "AllowWindowsInkWorkspace", "D", 0, null]]),
+  tw2("a_gamedvrpol", "apps", "pad", "Block Game DVR (policy)", "Low", "Background game recording can't be turned back on by apps or updates.", [[P2 + "Microsoft\\Windows\\GameDVR", "AllowGameDVR", "D", 0, null]], { tier: "premium" }),
+
+  // ---- Windows ----
+  tw2("w_storagesense", "windows", "trash", "Turn on Storage Sense", "Low", "Windows empties temp files and old Recycle Bin items automatically.", [[CU2 + "StorageSense\\Parameters\\StoragePolicy", "01", "D", 1, 0]]),
+  tw2("w_autoend", "windows", "power", "Close frozen apps at shutdown", "Low", "Shutdown no longer waits on apps that stopped responding.", [["HKCU\\Control Panel\\Desktop", "AutoEndTasks", "S", "1", "0"]]),
+  tw2("w_ducking", "windows", "signal", "Don't lower game sound during calls", "Medium", "Windows stops turning your game down when Discord or another call app plays sound.", [["HKCU\\Software\\Microsoft\\Multimedia\\Audio", "UserDuckingPreference", "D", 3, null]], { rec: 1 }),
+  tw2("w_autorun", "windows", "shield", "Turn off AutoRun on all drives", "Low", "USB sticks and discs can't start programs by themselves.", [["HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "NoDriveTypeAutoRun", "D", 255, 145]]),
+  tw2("w_bsod", "windows", "alert", "Show details on crash screens", "Low", "Blue screens show the technical error details.", [["HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl", "DisplayParameters", "D", 1, 0]]),
+  tw2("w_noautoreboot", "windows", "restart", "Stay on the crash screen", "Low", "After a crash Windows waits instead of restarting, so you can read the error.", [["HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl", "AutoReboot", "D", 0, 1]], { tier: "premium" }),
+  tw2("w_smalldump", "windows", "disk", "Small crash dumps", "Low", "Crash files are a few MB instead of several GB.", [["HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl", "CrashDumpEnabled", "D", 3, 7]], { tier: "premium" }),
+  tw2("w_longpaths", "windows", "disk", "Allow long file paths", "Low", "Programs can use paths longer than 260 characters, which helps with mods and deep game folders.", [["HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "LongPathsEnabled", "D", 1, 0]]),
+  tw2("w_maintwake", "windows", "power", "Maintenance can't wake the PC", "Low", "Automatic maintenance waits until you use the PC instead of waking it at night.", [["HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "WakeUp", "D", 0, 1]]),
+  tw2("w_wuwake", "windows", "power", "Windows Update can't wake the PC", "Low", "Updates install when the PC is on instead of waking it from sleep.", [[P2 + "Microsoft\\Windows\\WindowsUpdate\\AU", "AUPowerManagement", "D", 0, null]], { tier: "premium" }),
+  tw2("w_arso", "windows", "lock", "Don't sign in automatically after updates", "Low", "After an update restart Windows waits for you at the sign-in screen.", [["HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "DisableAutomaticRestartSignOn", "D", 1, null]], { tier: "premium" }),
+  tw2("w_restartapps", "windows", "restart", "Don't reopen apps after restart", "Low", "Apps you had open stay closed when you sign back in.", [["HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon", "RestartApps", "D", 0, 1]]),
+  tw2("w_werui", "windows", "alert", "No error report pop-ups", "Low", "Crashed apps close quietly without the reporting dialog.", [["HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting", "DontShowUI", "D", 1, 0]]),
+  tw2("w_pca", "windows", "info", "No compatibility assistant pop-ups", "Low", "Windows stops showing \"this program might not have installed correctly\" messages.", [[ACP, "DisablePCA", "D", 1, null]], { tier: "premium" }),
+  tw2("w_numlock", "input", "keys", "Num Lock on at startup", "Low", "The number pad works right away after you sign in.", [["HKCU\\Control Panel\\Keyboard", "InitialKeyboardIndicators", "S", "2", "0"]]),
+  tw2("w_narrator", "input", "keys", "Turn off the Narrator shortcut", "Low", "Ctrl+Win+Enter no longer starts Narrator by accident.", [["HKCU\\Software\\Microsoft\\Narrator\\NoRoam", "WinEnterLaunchEnabled", "D", 0, 1]]),
+  tw2("w_autocorrect", "input", "keys", "No autocorrect on the touch keyboard", "Low", "Words you type on the touch keyboard stay as you typed them.", [["HKCU\\Software\\Microsoft\\TabletTip\\1.7", "EnableAutocorrection", "D", 0, 1]]),
+
+  // ---- Network ----
+  tw2("n_doh", "network", "shield", "Use encrypted DNS when available", "Low", "Windows automatically uses DNS over HTTPS with servers that support it, like 1.1.1.1 and 8.8.8.8.", [["HKLM\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters", "EnableAutoDoh", "D", 2, null]], { tier: "premium" }),
+  tw2("n_smbthrottle", "network", "signal", "Faster network file copies", "Low", "Turns off bandwidth throttling for copying files to and from other PCs.", [["HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters", "DisableBandwidthThrottling", "D", 1, 0]], { tier: "premium" }),
+  tw2("n_mdns", "network", "net", "Turn off multicast DNS", "Low", "Stops your PC answering name lookups from other devices on the network.", [["HKLM\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters", "EnableMDNS", "D", 0, 1]], { tier: "pro" }),
+  tw2("n_lltd", "network", "net", "Turn off network map discovery", "Low", "Your PC stops mapping and answering network topology scans.", [[P2 + "Microsoft\\Windows\\LLTD", "EnableLLTDIO", "D", 0, null], [P2 + "Microsoft\\Windows\\LLTD", "EnableRspndr", "D", 0, null]], { tier: "premium" }),
+  tw2("n_peernet", "network", "net", "Turn off peer-to-peer networking", "Low", "Disables the old Microsoft peer networking services.", [[P2 + "Microsoft\\Peernet", "Disabled", "D", 1, null]], { tier: "pro" }),
+  tw2("n_wifisense", "network", "signal", "Don't share Wi-Fi networks", "Low", "Your Wi-Fi passwords are never shared with contacts.", [["HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting", "value", "D", 0, 1]], { tier: "premium" }),
+
+  // ---- Hardware & power ----
+  pc2("h_minproc", "hardware", "cpu", "Keep the CPU at full speed", "Medium", "The minimum processor state is 100%, so clocks never drop while you play. Uses more power at idle.", "SUB_PROCESSOR", "PROCTHROTTLEMIN", 100, 5, { tier: "premium" }),
+  pc2("h_incthresh", "hardware", "bolt", "CPU speeds up sooner", "Low", "The CPU raises its clock at 10% load instead of 60%, so spikes in games are handled faster.", "SUB_PROCESSOR", "PERFINCTHRESHOLD", 10, 60, { tier: "pro" }),
+  pc2("h_inctime", "hardware", "bolt", "CPU reacts faster to load", "Low", "Windows checks CPU load more often before raising the clock speed.", "SUB_PROCESSOR", "PERFINCTIME", 1, 3, { tier: "pro" }),
+  pc2("h_idle", "hardware", "cpu", "Turn off CPU idle states", "High", "The CPU never sleeps between tasks for the lowest possible latency. Runs much hotter and uses a lot more power. Desktop PCs with good cooling only.", "SUB_PROCESSOR", "IDLEDISABLE", 1, 0, { tier: "pro" }),
+  pc2("h_usb3lpm", "hardware", "plug", "Turn off USB 3 link power saving", "Low", "USB 3 devices like headsets and wheels never drop into low-power link states.", "2a737441-1930-4402-8d77-b2bebba308a3", "d4e98f31-5ffe-4ce1-be31-1b38b384c009", 0, 3, { tier: "premium" }),
+  pc2("h_ahci", "hardware", "disk", "Keep SATA drives fully awake", "Low", "Turns off SATA link power management (HIPM/DIPM) so drives answer instantly.", "0012ee47-9041-4b5d-9b77-535fba8b1442", "0b2d69d7-a2a1-449c-9680-f91c70521c60", 0, 3, { tier: "premium" }),
+  pc2("h_nvme", "hardware", "disk", "Keep NVMe SSDs out of power saving", "Low", "Your NVMe SSD stays in its fastest state instead of dropping into idle states.", "0012ee47-9041-4b5d-9b77-535fba8b1442", "d639518a-e56d-4345-8af2-b9f32fb26109", 0, 200, { tier: "pro" }),
+  pc2("h_screenoff", "hardware", "monitor", "Screen stays on (plugged in)", "Low", "Your screen never turns itself off while plugged in.", "SUB_VIDEO", "VIDEOIDLE", 0, 600),
+  pc2("h_adaptbright", "hardware", "monitor", "Turn off adaptive brightness", "Low", "Screen brightness stays where you set it.", "SUB_VIDEO", "ADAPTBRIGHT", 0, 1),
+  pc2("h_wifipower", "hardware", "signal", "Wi-Fi at maximum performance", "Low", "The Wi-Fi adapter never saves power, which helps with ping spikes on wireless.", "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1", "12bbebe6-58d6-4636-95bb-3217ef867c1a", 0, 0, { tier: "premium" }),
+  pc2("h_lidnothing", "hardware", "power", "Closing the lid does nothing (plugged in)", "Low", "Laptops keep running with the lid closed while plugged in, for an external screen.", "SUB_BUTTONS", "LIDACTION", 0, 1),
+  pc2("h_pwrbtn", "hardware", "power", "Power button shuts down", "Low", "Pressing the power button always shuts down instead of sleeping.", "SUB_BUTTONS", "PBUTTONACTION", 3, 1),
+
+  // ---- Advanced: services ----
+  sv2("s_ics", "Turn off Internet Connection Sharing", "Disables sharing your connection with other devices. Turn it back on if you use a mobile hotspot.", [["SharedAccess", 3]]),
+  sv2("s_hotspot", "Turn off the mobile hotspot service", "Disables the Windows mobile hotspot feature.", [["icssvc", 3]]),
+  sv2("s_wmpnet", "Turn off Media Player network sharing", "Stops Windows Media Player sharing your library on the network.", [["WMPNetworkSvc", 3]], { tier: "premium" }),
+  sv2("s_insider", "Turn off the Insider service", "Disables the Windows Insider program service.", [["wisvc", 3]], { tier: "premium" }),
+  sv2("s_smartcard", "Turn off smart card services", "Disables smart card readers. Only for PCs without a card reader.", [["SCardSvr", 3], ["ScDeviceEnum", 3], ["SCPolicySvc", 3]], { tier: "pro" }),
+  sv2("s_alg", "Turn off Application Layer Gateway", "Disables a helper for the old built-in Internet Connection Sharing firewall.", [["ALG", 3]], { tier: "premium" }),
+  sv2("s_ncdauto", "Turn off network device auto-setup", "Windows stops automatically installing network printers and TVs it finds.", [["NcdAutoSetup", 3]], { tier: "premium" }),
+  sv2("s_lltdsvc", "Turn off the network map service", "Disables the service that draws the network map.", [["lltdsvc", 3]], { tier: "premium" }),
+  sv2("s_sensors", "Turn off sensor services", "Disables sensor services that only laptops and tablets use, like auto-rotate and light sensors.", [["SensorService", 3], ["SensorDataService", 3], ["SensrSvc", 3]], { tier: "pro" }),
+  sv2("s_datausage", "Turn off data usage tracking", "Windows stops counting how much data each app uses.", [["DusmSvc", 2]], { tier: "pro" }),
+  sv2("s_dps", "Turn off diagnostic policy services", "Disables automatic problem detection and troubleshooters. You can still turn them back on to troubleshoot.", [["DPS", 2], ["WdiServiceHost", 3], ["WdiSystemHost", 3]], { tier: "pro" }),
+  sv2("s_iphlp", "Turn off IP Helper", "Disables IPv6 transition tunnels like Teredo. VPNs and Xbox party chat on some networks may need it.", [["iphlpsvc", 2]], { tier: "pro" }),
+  sv2("s_winrm", "Turn off Windows Remote Management", "Disables remote PowerShell access to this PC.", [["WinRM", 3]], { tier: "premium" }),
+  sv2("s_rasauto", "Turn off remote access auto-dial", "Disables the old dial-up auto connection manager.", [["RasAuto", 3]], { tier: "premium" }),
+  sv2("s_rdpredir", "Turn off Remote Desktop redirection", "Disables device redirection for Remote Desktop sessions.", [["UmRdpService", 3]], { tier: "premium" }),
+  sv2("s_wifidirect", "Turn off Wi-Fi Direct services", "Disables direct Wi-Fi connections to printers and TVs.", [["WFDSConMgrSvc", 3]], { tier: "pro" }),
+  sv2("s_wecsvc", "Turn off the event collector", "Disables collecting event logs from other PCs.", [["Wecsvc", 3]], { tier: "premium" }),
+  sv2("s_wcn", "Turn off Windows Connect Now", "Disables the old WPS setup for routers.", [["wcncsvc", 3]], { tier: "premium" }),
+  sv2("s_upnphost", "Turn off UPnP device host", "Your PC stops offering itself as a UPnP device on the network. Game port forwarding by your router is not affected.", [["upnphost", 3]], { tier: "pro" }),
+  sv2("s_hyperv", "Turn off Hyper-V guest services", "Disables services that only matter when Windows runs inside a virtual machine.", [["vmickvpexchange", 3], ["vmicguestinterface", 3], ["vmicshutdown", 3], ["vmicheartbeat", 3], ["vmicvmsession", 3], ["vmicrdv", 3], ["vmictimesync", 3], ["vmicvss", 3]], { tier: "pro" }),
+  sv2("s_dynlock", "Turn off Dynamic Lock", "Disables locking the PC when your phone walks away.", [["NaturalAuthentication", 3]], { tier: "premium" }),
+  sv2("s_pushinstall", "Turn off remote app installs", "Disables installing Store apps on this PC from the web.", [["PushToInstall", 3]], { tier: "premium" }),
+  sv2("s_workfolders", "Turn off Work Folders", "Disables work file sync used by some companies.", [["workfolderssvc", 3]], { tier: "pro" }),
+  sv2("s_fax", "Turn off the fax service", "Disables Windows Fax.", [["Fax", 3]], { tier: "premium" }),
+  // ---- pack 2 extras ----
+  tw2("p_lockntf", "privacy", "lock", "No notifications on the lock screen", "Low", "Messages and alerts stay hidden until you sign in.", [[CU2 + "Notifications\\Settings", "NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK", "D", 0, 1]]),
+  tw2("p_voice", "privacy", "keys", "Voice assistants can't listen for wake words", "Low", "Apps can no longer listen to your microphone for a keyword like \"Hey Cortana\".", [["HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps", "AgentActivationEnabled", "D", 0, 1]], { tier: "premium" }),
+  tw2("e_badges", "explorer", "info", "No badges on taskbar icons", "Low", "Removes the little counters and dots on taskbar app icons.", [[ADV2, "TaskbarBadges", "D", 0, 1]]),
+  tw2("e_flash", "explorer", "menu", "Taskbar buttons flash only once", "Low", "Apps wanting attention blink once instead of seven times while you play.", [["HKCU\\Control Panel\\Desktop", "ForegroundFlashCount", "D", 1, 7]], { rec: 1 }),
+  tw2("e_menubar", "explorer", "menu", "Always show menus in classic apps", "Low", "Old-style programs show their File/Edit menu bar all the time.", [[ADV2, "AlwaysShowMenus", "D", 1, 0]]),
+  tw2("e_checkbox", "explorer", "check", "Check boxes to select files", "Low", "Explorer shows a check box on each file for easy multi-select.", [[ADV2, "AutoCheckSelect", "D", 1, 0]]),
+  tw2("e_emptydrives", "explorer", "disk", "Show empty drives", "Low", "Card readers and empty drives stay visible in This PC.", [[ADV2, "HideDrivesWithNoMedia", "D", 0, 1]]),
+  tw2("e_merge", "explorer", "layers", "Show folder merge conflicts", "Low", "When you copy a folder over another, Windows asks about each conflicting file.", [[ADV2, "HideMergeConflicts", "D", 0, 1]]),
+  tw2("w_screensaver", "windows", "monitor", "Turn off the screen saver", "Low", "No screen saver kicks in during long loading screens or cutscenes.", [["HKCU\\Control Panel\\Desktop", "ScreenSaveActive", "S", "0", "1"]]),
+  tw2("a_crmem", "apps", "mem", "Chrome Memory Saver on", "Medium", "Chrome frees memory from tabs you are not using, leaving more RAM for your game.", [[CHROME, "HighEfficiencyModeEnabled", "D", 1, null]], { tier: "premium" }),
+  tw2("a_ffbg", "apps", "refresh", "Firefox doesn't update in the background", "Low", "Firefox updates only while it is open, not as a background task.", [[FFX, "BackgroundAppUpdate", "D", 0, null]]),
+  tw2("a_edgecopilot", "apps", "spark", "Hide the Copilot icon in Edge", "Low", "Removes the Copilot chat icon from the Edge toolbar.", [[EDGE, "Microsoft365CopilotChatIconEnabled", "D", 0, null]]),
+  sv2("s_esim", "Turn off the eSIM profile assistant", "Disables eSIM management. Only for PCs without mobile data.", [["wlpasvc", 3]], { tier: "pro" }),
+  sv2("s_embedded", "Turn off Embedded Mode", "Disables a service only used by IoT devices.", [["embeddedmode", 3]], { tier: "premium" }),
+  tw2("w_bgscroll", "input", "mouse", "Scroll only the window you are in", "Low", "The mouse wheel no longer scrolls windows behind your game.", [["HKCU\\Control Panel\\Desktop", "MouseWheelRouting", "D", 0, 2]], { tier: "premium" }),
+  tw2("e_navexpand", "explorer", "layers", "Sidebar follows the open folder", "Low", "The Explorer sidebar expands to show the folder you are in.", [[ADV2, "NavPaneExpandToCurrentFolder", "D", 1, 0]]),
+  tw2("e_allfolders", "explorer", "layers", "Show all folders in the sidebar", "Low", "The Explorer sidebar lists Desktop, Control Panel and the Recycle Bin too.", [[ADV2, "NavPaneShowAllFolders", "D", 1, 0]]),
+  tw2("e_compresscolor", "explorer", "disk", "Colour compressed files", "Low", "Compressed and encrypted files show in blue and green so you can spot them.", [[ADV2, "ShowEncryptCompressedColor", "D", 1, 0]]),
+  tw2("a_edgequick", "apps", "layers", "Hide quick links on Edge's new tab", "Low", "Removes the sponsored quick link tiles.", [[EDGE, "NewTabPageQuickLinksEnabled", "D", 0, null]]),
+  tw2("a_edgefeedback", "apps", "info", "No Edge feedback prompts", "Low", "Removes the feedback button and surveys in Edge.", [[EDGE, "UserFeedbackAllowed", "D", 0, null]]),
+  tw2("a_crspell", "apps", "keys", "Chrome spell check stays local", "Low", "Chrome stops sending what you type to Google's enhanced spell check.", [[CHROME, "SpellCheckServiceEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("a_crsugg", "apps", "search", "Chrome doesn't send what you type in the address bar", "Low", "Turns off live search suggestions while typing addresses.", [[CHROME, "SearchSuggestEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("a_fffeedback", "apps", "info", "No Firefox feedback commands", "Low", "Removes the feedback and report-a-site menu items.", [[FFX, "DisableFeedbackCommands", "D", 1, null]]),
+  tw2("p_bgpolicy", "privacy", "layers", "Block all background apps (policy)", "Medium", "Store apps can't run in the background at all, even if they ask. A stronger version of the background apps switch.", [[P2 + "Microsoft\\Windows\\AppPrivacy", "LetAppsRunInBackground", "D", 2, null]], { tier: "pro" }),
+  // ---- pack 3 (v1.8) ----
+  tw2("q_personal", "privacy", "keys", "Turn off typing personalisation", "Low", "Windows stops building a personal dictionary from your typing and inking.", [["HKCU\\Software\\Microsoft\\Personalization\\Settings", "AcceptedPrivacyPolicy", "D", 0, 1]]),
+  tw2("q_diagview", "privacy", "eye", "Turn off the diagnostic data viewer", "Low", "Removes the viewer that keeps a local copy of diagnostic events.", [[DC, "DisableDiagnosticDataViewer", "D", 1, null]], { tier: "premium" }),
+  tw2("q_websearch", "privacy", "search", "Block web results in search (whole PC)", "Low", "A machine-wide policy that keeps Windows search on your PC for every user.", [[P2 + "Microsoft\\Windows\\Windows Search", "ConnectedSearchUseWeb", "D", 0, null], [P2 + "Microsoft\\Windows\\Windows Search", "DisableWebSearch", "D", 1, null]], { tier: "premium" }),
+  tw2("q_activityfeed", "privacy", "clock", "Turn off the activity feed", "Low", "Windows stops building a timeline of what you do.", [[SYS2, "EnableActivityFeed", "D", 0, null]]),
+  tw2("q_maps", "privacy", "net", "No automatic map downloads", "Low", "Offline maps stop updating themselves in the background.", [["HKLM\\SYSTEM\\Maps", "AutoUpdateEnabled", "D", 0, 1]]),
+  tw2("q_cloudopt", "privacy", "spark", "No cloud-optimised content", "Low", "Windows stops downloading promotional content into Start and the lock screen.", [[P2 + "Microsoft\\Windows\\CloudContent", "DisableCloudOptimizedContent", "D", 1, null]], { tier: "premium" }),
+  tw2("q_spotdesk", "privacy", "monitor", "No Spotlight icon on the desktop", "Low", "Removes the \"Learn about this picture\" icon from the desktop.", [[CC, "DisableSpotlightCollectionOnDesktop", "D", 1, null]]),
+  tw2("q_locscript", "privacy", "net", "Block location scripting", "Low", "Scripts can no longer ask Windows for your location.", [[P2 + "Microsoft\\Windows\\LocationAndSensors", "DisableLocationScripting", "D", 1, null]], { tier: "premium" }),
+  tw2("q_sensors", "privacy", "gauge", "Turn off sensors for apps", "Low", "Apps can't read motion, light or orientation sensors. Desktop PCs only.", [[P2 + "Microsoft\\Windows\\LocationAndSensors", "DisableSensors", "D", 1, null]], { tier: "pro" }),
+  tw2("q_thispc", "explorer", "home", "This PC on the desktop", "Low", "Puts the This PC icon back on your desktop.", [[EXP2 + "\\HideDesktopIcons\\NewStartPanel", "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", "D", 0, null]]),
+  tw2("q_shortcut", "explorer", "layers", "No \"- Shortcut\" on new shortcuts", "Low", "New shortcuts keep the plain file name.", [[EXP2 + "\\NamingTemplates", "ShortcutNameTemplate", "S", "%s.lnk", null]]),
+  tw2("q_recentapps", "explorer", "menu", "Hide recently added apps in Start", "Low", "Start stops listing apps you just installed.", [[P2 + "Microsoft\\Windows\\Explorer", "HideRecentlyAddedApps", "D", 1, null]], { tier: "premium" }),
+  tw2("q_mostused", "explorer", "menu", "Hide most used apps in Start", "Low", "Start stops showing your most used apps.", [[P2 + "Microsoft\\Windows\\Explorer", "ShowOrHideMostUsedApps", "D", 2, null]], { tier: "premium" }),
+  tw2("q_alttab", "explorer", "layers", "Classic Alt+Tab", "Low", "Alt+Tab shows small icons like Windows 7, which is quicker to read mid-game.", [[EXP2, "AltTabSettings", "D", 1, null]]),
+  tw2("q_fth", "windows", "cpu", "Turn off Fault Tolerant Heap", "Medium", "Stops Windows slowing down programs that crashed before. Games that once crashed get their full speed back.", [["HKLM\\SOFTWARE\\Microsoft\\FTH", "Enabled", "D", 0, 1]], { tier: "premium", after: "restart" }),
+  tw2("q_restartwarn", "windows", "restart", "Warn before update restarts", "Low", "Windows shows a notice before it restarts for an update, so it never surprises you mid-game.", [["HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "RestartNotificationsAllowed2", "D", 1, 0]], { rec: 1 }),
+  tw2("q_mousekeys", "input", "mouse", "Turn off the Mouse Keys shortcut", "Low", "Left Alt + Left Shift + Num Lock no longer turns on Mouse Keys in the middle of a game.", [["HKCU\\Control Panel\\Accessibility\\MouseKeys", "Flags", "S", "58", "62"]], { rec: 1 }),
+  tw2("q_highcontrast", "input", "monitor", "Turn off the High Contrast shortcut", "Low", "Left Alt + Left Shift + Print Screen no longer switches your screen to high contrast.", [["HKCU\\Control Panel\\Accessibility\\HighContrast", "Flags", "S", "122", "126"]], { rec: 1 }),
+  tw2("q_netbios", "network", "net", "Turn off NetBIOS name lookups", "Low", "Windows stops broadcasting old NetBIOS name queries on your network.", [["HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient", "EnableNetbios", "D", 0, null]], { tier: "pro" }),
+  tw2("q_lmhosts", "network", "net", "Turn off LMHOSTS lookups", "Low", "Skips an old name lookup file nobody uses any more.", [["HKLM\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters", "EnableLMHOSTS", "D", 0, 1]], { tier: "premium" }),
+  tw2("q_teredo", "network", "net", "Turn off Teredo tunnelling", "Low", "Turns off the Teredo IPv6 tunnel. Xbox party chat on some networks may need it.", [[P2 + "Microsoft\\Windows\\TCPIP\\v6Transition", "Teredo_State", "S", "Disabled", null]], { tier: "pro" }),
+  tw2("q_isatap", "network", "net", "Turn off ISATAP tunnelling", "Low", "Turns off an old IPv6 transition tunnel.", [[P2 + "Microsoft\\Windows\\TCPIP\\v6Transition", "ISATAP_State", "S", "Disabled", null]], { tier: "pro" }),
+  tw2("q_6to4", "network", "net", "Turn off 6to4 tunnelling", "Low", "Turns off an old IPv6 transition tunnel.", [[P2 + "Microsoft\\Windows\\TCPIP\\v6Transition", "6to4_State", "S", "Disabled", null]], { tier: "pro" }),
+  tw2("q_edgewallet", "apps", "lock", "Turn off Edge Wallet checkout", "Low", "Edge stops offering to pay with saved cards on shopping sites.", [[EDGE, "EdgeWalletCheckoutEnabled", "D", 0, null]]),
+  tw2("q_edgefollow", "apps", "user", "Turn off Edge follow suggestions", "Low", "Edge stops suggesting creators and sites to follow.", [[EDGE, "EdgeFollowEnabled", "D", 0, null]]),
+  tw2("q_edgeshortcut", "apps", "layers", "Edge updates don't add desktop shortcuts", "Low", "Stops the Edge updater putting a new Edge icon on your desktop.", [[P2 + "Microsoft\\EdgeUpdate", "CreateDesktopShortcutDefault", "D", 0, null]]),
+  tw2("q_edgecards", "apps", "lock", "Edge doesn't save payment cards", "Low", "Edge stops offering to save and autofill credit cards.", [[EDGE, "AutofillCreditCardEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("q_chromeai", "apps", "disk", "Stop Chrome downloading its AI model", "Medium", "Chrome won't download its on-device AI model, which can take several GB of disk space.", [[CHROME, "GenAILocalFoundationalModelSettings", "D", 1, null]], { tier: "premium" }),
+  tw2("q_chromecards", "apps", "lock", "Chrome doesn't save payment cards", "Low", "Chrome stops offering to save and autofill credit cards.", [[CHROME, "AutofillCreditCardEnabled", "D", 0, null]], { tier: "premium" }),
+  tw2("q_chromesignin", "apps", "user", "No Chrome profile pop-ups", "Low", "Chrome stops interrupting you to switch or create profiles when you sign in to Google sites.", [[CHROME, "SigninInterceptionEnabled", "D", 0, null]]),
+);
+TWEAKS.forEach(t => { t.tier = t.tier || "free" });
+
+// ---------- one-click profiles: named sets of existing tweaks, applied through the normal Optimize checklist ----------
+const PROFILES = {
+  competitive: { name: "Competitive FPS", icon: "bolt", desc: "Highest, steadiest frame rate: power, CPU scheduling, GPU and background apps.",
+    ids: ["gamemode", "gamedvr", "hags", "throttle", "mmcss", "fgboost", "parking", "power", "usb", "aspm", "boost", "epp", "timer", "winopt", "mpo", "bgapps", "edgebg", "chromebg", "gbtips", "nexus", "h_minproc", "h_incthresh", "h_usb3lpm", "a_crcleanup", "a_crmem", "w_ducking", "e_flash", "e_alttab", "nagle", "netthrottle"] },
+  input: { name: "Low-latency input", icon: "mouse", desc: "Raw mouse and keyboard response with no accidental pop-ups mid-fight.",
+    ids: ["mouse", "mouseq", "kbq", "keyrep", "hiddelay", "usb", "h_usb3lpm", "sticky", "hover", "menus", "anim", "timer", "mpo", "w_bgscroll", "w_narrator", "e_flash"] },
+  streaming: { name: "Streaming & recording", icon: "monitor", desc: "Nothing interrupts a stream: no wake-ups, update restarts, call ducking or pop-ups.",
+    ids: ["w_ducking", "p_lockntf", "p_suggnotif", "e_flash", "e_badges", "edgebg", "chromebg", "a_crmem", "bgapps", "nosleep", "h_screenoff", "waketimers", "noreboot", "w_wuwake", "w_maintwake", "dobw", "storeupd", "w_screensaver"] },
+  privacy: { name: "Max privacy", icon: "lock", desc: "Every privacy tweak that doesn't switch off a feature you would miss.",
+    ids: () => TWEAKS.filter(t => t.cat === "privacy" && !["location", "p_locpol", "p_radios", "p_accinfo", "p_findmy", "p_contacts", "p_calendar"].includes(t.id)).map(t => t.id) },
+  clean: { name: "Clean desktop", icon: "home", desc: "No ads, suggestions, widgets or clutter in Windows, Start and File Explorer.",
+    ids: ["e_compact", "e_widgetbtn", "e_copilotbtn", "e_quickcloud", "e_classicmenu", "e_infotip", "e_badges", "e_alttab", "p_consumer", "p_spotlight", "p_3rdsugg", "p_softland", "p_settingsads", "p_welcome", "p_suggnotif", "p_accnotif", "startrec", "widgets", "chaticon", "lockads", "syncads", "gbtips", "e_logonblur", "fileext", "a_edgentp", "a_edgesidebar", "a_edgeshop"] },
+};
+const profileTweaks = k => { const p = PROFILES[k]; const ids = typeof p.ids === "function" ? p.ids() : p.ids; return ids.map(id => TWEAKS.find(t => t.id === id)).filter(Boolean) };
 // ---------- backends: Live (desktop app, real PC) and Sim (browser preview) ----------
 const TYPE = { D: 'DWord', S: 'String' };
 const IFKEY = 'HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\';
@@ -1625,6 +2127,10 @@ function makeLive(D) {
     async prioNames(names, cls) { return one({ t: 'prio', names, cls }) },
     async icon(path) { const r = await one({ t: 'icon', path }); return r?.ok ? r.v : null },
     async flushdns() { return ok(await one({ t: 'flushdns' })) },
+    async modes() { const r = ok(await one({ t: 'display', op: 'modes' })); return { cur: r.cur, list: r.v } },
+    async syscheck() { return ok(await one({ t: 'syscheck' }, false, 'b')) },
+    async setRes(w, h) { return ok(await one({ t: 'display', op: 'set', w, h })) },
+    async restoreRes() { return ok(await one({ t: 'display', op: 'restore' })) },
     async power(guid) { return ok(await one({ t: 'powerset', guid })) },
     async games(list) { await D.fs.writeFile('~/AppData/Local/Velox/games.txt', list.join('\r\n'), 'utf8') },
     agent(onData, onState) {
@@ -1670,7 +2176,10 @@ function makeSim() {
     async restore(create) { await sleep(create ? 1800 : 300); if (create) SAMPLE.restore.unshift({ desc: 'Velox restore point', t: new Date().toISOString() }); return SAMPLE.restore },
     async ping() { await sleep(1400); return PING.map(([h], i) => ({ host: h, avg: [9, 14, 21][i] + Math.round(Math.random() * 4), jitter: Math.random() * 3, loss: 0 })) },
     async prio() { return { ok: true } }, async prioNames() { return { ok: true } },
-    async icon() { return null }, async flushdns() { await sleep(400); return { ok: true } }, async power() { return { ok: true } }, async games() {},
+    async icon() { return null }, async flushdns() { await sleep(400); return { ok: true } },
+    async syscheck() { await sleep(600); return { ok: true, timer: 15.62 - Math.random() * 15, procs: 180 + Math.round(Math.random() * 60), ram: 38 + Math.random() * 14 } },
+    async modes() { await sleep(150); return { cur: { w: 1920, h: 1080, hz: 144 }, list: [[1920,1080],[1680,1050],[1600,900],[1440,1080],[1280,1024],[1280,960],[1280,720],[1024,768]].map(([w, h]) => ({ w, h, hz: 144 })) } },
+    async setRes() { await sleep(300); return { ok: true, stretched: true, hz: 144 } }, async restoreRes() { await sleep(200); return { ok: true } }, async power() { return { ok: true } }, async games() {},
     agent(onData) {
       const gen = () => {
         t++;
@@ -1698,7 +2207,7 @@ const GB = 1073741824;
 const fmtB = b => b >= GB ? (b / GB).toFixed(b >= 10 * GB ? 1 : 2) + ' GB' : b >= 1048576 ? Math.round(b / 1048576) + ' MB' : b > 0 ? Math.max(1, Math.round(b / 1024)) + ' KB' : '0 MB';
 const fmtRate = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB/s' : Math.round((b || 0) / 1024) + ' KB/s';
 const fmtUp = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m` };
-const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
+const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(S.store?.lang === 'cs' ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
 const tint = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `linear-gradient(150deg,hsl(${h} 70% 52%),hsl(${(h + 30) % 360} 60% 30%))` };
 const cleanName = s => String(s || '').replace(/\(R\)|\(TM\)|™|®/g, '').replace(/\s+\d+-Core Processor/, '').replace(/\s+/g, ' ').trim();
 const gameOf = exe => { const g = GAMES.find(x => x[0].toLowerCase() === String(exe).toLowerCase()); return g ? { name: g[1], pub: g[2] } : { name: exe, pub: 'Custom game' } };
@@ -1708,7 +2217,7 @@ const S = {
   B: null, mode: 'boot', info: null, on: {}, scheme: null, page: 'home', tab: 'cpu', q: '',
   hist: { cpu: [], gpu: [], ram: [] }, now: null, procs: [], game: null, icons: {}, boosted: null,
   junk: null, scanning: false, startup: null, ping: null, pinging: false, busy: new Set(), install: null, perm: null, err: null,
-  store: { v: 1, tw: {}, hist: [], freed: 0, games: [], gm: { on: true, preset: 'balanced' }, restore: null, restoreAt: 0, plan: 'free' },
+  store: { v: 1, tw: {}, hist: [], freed: 0, games: [], res: { rules: {}, active: null }, gm: { on: true, preset: 'balanced' }, restore: null, restoreAt: 0, plan: 'free' },
 };
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => S.B && S.B.save(S.store), 300) };
@@ -1758,12 +2267,12 @@ const scoreWord = n => n >= 90 ? 'Excellent' : n >= 75 ? 'Good' : n >= 55 ? 'Fai
 
 // ---------- shell ----------
 const NAV = [
-  ['General', [['home', 'Home', 'home'], ['backups', 'Backups', 'shieldck'], ['plans', 'Plans', 'spark']]],
+  ['General', [['home', 'Home', 'home'], ['backups', 'Backups', 'shieldck'], ['plans', 'Plans', 'spark'], ['settings', 'Settings', 'gear']]],
   ['Tools', [['game-mode', 'Game Mode', 'pad'], ['cleaner', 'Cleaner', 'trash'], ['startup', 'Startup apps', 'power']]],
-  ['Optimize', [['windows', 'Windows', 'win'], ['hardware', 'Hardware', 'cpu'], ['input', 'Input & display', 'mouse'], ['network', 'Network', 'net'], ['privacy', 'Privacy', 'lock'], ['firmware', 'BIOS & firmware', 'chip']]],
+  ['Optimize', [['windows', 'Windows', 'win'], ['hardware', 'Hardware', 'cpu'], ['input', 'Input & display', 'mouse'], ['network', 'Network', 'net'], ['privacy', 'Privacy', 'lock'], ['apps', 'Apps & browsers', 'layers'], ['explorer', 'Explorer & desktop', 'home'], ['advanced', 'Advanced', 'gear'], ['firmware', 'BIOS & firmware', 'chip']]],
 ];
 function renderNav() {
-  $('#nav').innerHTML = (S.update ? `<button class="updbtn" data-act="update" title="Velox ${esc(S.update.version)} is out">${ico('spark')}<span>New update available</span></button>` : '') + NAV.map(([g, items]) => `<div class="navg">${g}</div>` + items.map(([id, name, ic]) => {
+  $('#nav').innerHTML = `<button class="gsearch" data-act="search" aria-label="Search tweaks and settings">${ico('search')}<span>Search tweaks &amp; settings</span><kbd>Ctrl K</kbd></button>` + (S.update ? `<button class="updbtn" data-act="update" title="Velox ${esc(S.update.version)} is out">${ico('spark')}<span>New update available</span></button>` : '') + NAV.map(([g, items]) => `<div class="navg">${g}</div>` + items.map(([id, name, ic]) => {
     let extra = '';
     if (CATS[id]) { const l = TWEAKS.filter(t => t.cat === id), n = l.filter(t => S.on[t.id]).length; extra = `<em class="cnt num">${n}/${l.length}</em>` }
     if (id === 'plans' && S.store.plan !== 'pro') extra = '<em class="cnt up">Upgrade</em>';
@@ -1848,6 +2357,25 @@ function quickWins() {
 const swHtml = t => `<span class="swrap"><button class="sw${S.busy.has(t.id) ? ' busy' : ''}" role="switch" aria-checked="${!!S.on[t.id]}" aria-label="${esc(t.name)}" data-tw="${t.id}"></button></span>`;
 const nyCard = () => SEASON !== 'newyear' || S.store.nyHidden === NY_YEAR ? '' :
   `<div class="banner ny"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 4.6L18.5 8l-4.7 1.4L12 14l-1.8-4.6L5.5 8l4.7-1.4zM19 14l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM5 15l.7 1.6 1.6.7-1.6.7L5 19.6l-.7-1.6-1.6-.7 1.6-.7z"/></svg><span><b>Happy New Year ${NY_YEAR}!</b> Thanks for using Velox. Here's to higher FPS and lower ping in ${NY_YEAR}.</span><button class="ibtn" data-act="ny-hide" aria-label="Close">${ico('x')}</button></div>`;
+// ---------- system check: honest before/after numbers (not an FPS benchmark) ----------
+const CHECKS = [
+  ['pace', 'Frame pacing', 'ms', 'How evenly frames are delivered. Lower is smoother.', 2],
+  ['timer', 'Timer resolution', 'ms', 'How precisely Windows wakes up threads. Lower means lower input latency.', 2],
+  ['procs', 'Background processes', '', 'Programs running right now. Fewer leaves more for your game.', 0],
+  ['startup', 'Startup apps', '', 'Apps that start with Windows.', 0],
+  ['ram', 'RAM in use', '%', 'Memory used before you start a game.', 1],
+  ['cpu', 'CPU at idle', '%', 'Load while you are not doing anything.', 1],
+  ['ping', 'Ping', 'ms', 'Best ping to Cloudflare, Google or Quad9.', 0],
+];
+function checkCard() {
+  const C = S.store.checks || [], first = C[0], last = C[C.length - 1];
+  const fmt = (v, d) => v == null ? '–' : Number(v).toFixed(d);
+  const delta = (k, d) => { if (!first || !last || first === last || first.m[k] == null || last.m[k] == null) return ''; const a = first.m[k], b = last.m[k], diff = b - a; if (Math.abs(diff) < Math.pow(10, -d) / 2) return '<em class="d same">same</em>'; return `<em class="d ${diff < 0 ? 'up' : 'down'}">${diff < 0 ? '▼' : '▲'} ${fmt(Math.abs(diff), d)}</em>` };
+  return `<div class="ch"><h2>${ico('gauge')} System check</h2><div class="r">${C.length > 1 ? `<span class="sub">Before: ${fmtTime(first.at)} · Now: ${fmtTime(last.at)}</span>` : ''}<button class="btn sm pri" data-act="syscheck" ${S.checking ? 'disabled' : ''}>${S.checking ? '<span class="sp"></span> Checking…' : ico('refresh') + (C.length ? ' Run again' : ' Run check')}</button></div></div>
+    ${C.length ? `<div class="checks">${CHECKS.map(([k, n, u, tip, d]) => `<div class="chk2" title="${esc(tip)}"><small>${n}</small><b class="num">${fmt(last.m[k], d)}<span>${u}</span></b>${delta(k, d)}</div>`).join('')}</div>
+      <p class="note">${C.length > 1 ? 'Green arrows mean better than your first check. ' : 'This is your starting point. Apply tweaks, restart, then run it again to see the difference. '}These numbers show how busy and responsive Windows is; they are not an FPS benchmark.</p>`
+    : '<p class="sub" style="margin-top:8px">Measure how responsive Windows is right now, in about 10 seconds. Run it again after optimizing to see the difference.</p>'}`;
+}
 function pageHome() {
   const sc = score(), left = pending().length, junk = S.junk ? Object.values(S.junk).reduce((a, b) => a + b, 0) : null;
   const rp = S.store.restore, circ = 2 * Math.PI * 27;
@@ -1862,6 +2390,9 @@ function pageHome() {
       <div class="bt"><div><div class="big num">${rp ? rp.length : Object.keys(S.store.tw).length}</div><div class="sub">${rp ? 'restore points found' : 'Velox changes saved for undo'}</div></div></div></div>
     <div class="card tile"><div class="tt"><div class="ic">${ico('trash')}</div><h3>Junk files</h3><button class="btn sm" data-go="cleaner">Clean</button></div>
       <div class="bt"><div><div class="big num ${junk == null ? 'skel' : ''}">${junk == null ? '0.0 GB' : fmtB(junk)}</div><div class="sub">${S.scanning ? 'Scanning…' : 'can be cleaned safely'}</div></div></div></div>
+    <div class="card s3"><div class="ch"><h2>${ico('spark')} One-click profiles</h2><div class="r"><span class="sub">Pick what you play for. You can untick anything before it applies.</span></div></div>
+      <div class="profs">${Object.entries(PROFILES).map(([k, p]) => { const all = profileTweaks(k), on = all.filter(t => S.on[t.id]).length; return `<button class="prof" data-act="profile" data-p="${k}"><span class="ic">${ico(p.icon)}</span><b>${esc(p.name)}</b><small>${esc(p.desc)}</small><em class="num">${on}/${all.length} on</em></button>` }).join('')}</div></div>
+    <div class="card s3" id="syscheck">${checkCard()}</div>
     <div class="card s2"><div class="ch"><h2>${ico(S.tab === 'ram' ? 'mem' : S.tab === 'gpu' ? 'monitor' : 'cpu')} <span id="ctitle">${esc(tabTitle())}</span></h2><div class="r"><div class="seg" role="tablist">${Object.entries(TABS).map(([k, [n]]) => `<button role="tab" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div></div></div>
       <div class="readout"><span class="big num" id="rv">${readout().v}</span><span class="sub" id="rm">${readout().meta}</span></div><svg class="chart" id="chart" role="img" aria-label="Usage over the last 60 seconds"></svg></div>
     <div class="card gm" id="gcard">${gameCard()}</div>
@@ -1875,7 +2406,7 @@ function pageHome() {
 const AFTER = { restart: ['restart', 'Restart needed'], signout: ['user', 'After sign-out'] };
 function tweakRow(t) {
   const on = !!S.on[t.id], imp = t.impact === 'High' ? 'hi' : t.impact === 'Medium' ? 'md' : '', open = unlocked(t.tier) || S.store.tw[t.id];
-  return `<div class="tw${on ? ' on' : ''}${open ? '' : ' locked'}"><div class="ic">${ico(t.icon)}</div><div class="tx"><b>${esc(t.name)}</b> ${tierChip(t.tier)}<p>${esc(t.desc)}</p><div class="tags">
+  return `<div class="tw${on ? ' on' : ''}${open ? '' : ' locked'}" data-tid="${t.id}"><div class="ic">${ico(t.icon)}</div><div class="tx"><b>${esc(t.name)}</b> ${tierChip(t.tier)}<p>${esc(t.desc)}</p><div class="tags">
     <span class="tag ${imp}">${t.impact} impact</span>${t.rec ? `<span class="tag">${ico('check')}Recommended</span>` : ''}
     ${needsAdmin(t, S.info) ? `<span class="tag">${ico('shield')}Admin</span>` : ''}${t.after ? `<span class="tag">${ico(AFTER[t.after][0])}${AFTER[t.after][1]}</span>` : ''}
     ${S.store.tw[t.id] ? `<span class="tag ok">${ico('undo')}Undo saved</span>` : ''}${!open && on ? '<span class="tag ok">Already on</span>' : ''}</div></div>
@@ -1897,6 +2428,7 @@ function pageCat(cat) {
       <span class="sub" style="max-width:340px">Every change is saved before it is applied, so you can switch it back off at any time.</span>
       ${lk ? `<button class="btn sm" data-up="premium">${ico('lock')} Unlock ${lk} more</button>` : ''}</div></div>
     ${cat === 'network' ? netTools() : ''}
+    ${cat === 'advanced' ? `<div class="banner warn">${ico('alert')}<span><b>For experienced users.</b> These change deeper parts of Windows, and a few lower security for speed. Every change can still be undone, but make a Windows restore point first.</span><button class="btn sm" data-act="restore">${ico('shieldck')} Create restore point</button></div>` : ''}
     <div class="tools"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Search ${c.name.toLowerCase()} tweaks" value="${esc(S.q)}" autocomplete="off"></label></div>
     <div class="list" id="twl">${twList(cat)}</div>`;
 }
@@ -1913,6 +2445,24 @@ function netTools() {
 }
 
 // ---------- game mode page ----------
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const aspect = (w, h) => { const g = gcd(w, h), a = `${w / g}:${h / g}`; return { '8:5': '16:10', '683:384': '16:9', '85:48': '16:9', '147:83': '16:9', '64:27': '21:9', '43:18': '21:9' }[a] || a };
+function resCard() {
+  const lock = !unlocked('premium'), R = S.store.res, rules = Object.entries(R.rules);
+  if (!S.modes && !S.modesBusy) { S.modesBusy = 1; S.B.modes().then(m => { S.modes = m; updRes() }).catch(() => { S.modes = { cur: null, list: [] }; updRes() }) }
+  const cur = S.modes?.cur, list = (S.modes?.list || []).filter(m => m.w >= 800 && !(cur && m.w === cur.w && m.h === cur.h));
+  const games = [...new Map([...GAMES.map(g => [g[0], g[1]]), ...S.store.games.map(e => [e, e])]).entries()];
+  const pick = S.game?.exe || (games.find(([e]) => /fortnite/i.test(e)) || games[0])[0];
+  const def = list.find(m => m.w === 1440 && m.h === 1080) || list[0];
+  return `<div class="ch"><h2>${ico('monitor')} Stretched resolution ${tierChip('premium')}</h2><div class="r"><span class="sub">Only while the game runs</span></div></div>
+    <p class="sub rest">Pick a resolution for a game. When it starts, Velox switches your screen to that resolution stretched to fill it, and switches back the moment you quit. Your desktop stays normal${cur ? ` (${cur.w} x ${cur.h}, ${cur.hz} Hz)` : ''}.</p>
+    ${rules.length ? `<div class="resl">${rules.map(([exe, r]) => { const on = R.active?.exe === exe; return `<div class="resr${on ? ' on' : ''}"><b>${esc(gameOf(exe).name)}</b><span class="num">${r.w} x ${r.h} <em>${aspect(r.w, r.h)}</em></span>${on ? '<span class="tag ok">Active now</span>' : ''}<span class="sp"></span>
+      <button class="btn sm" data-act="res-try" data-exe="${esc(exe)}" ${lock ? 'disabled' : ''}>${ico('monitor')} Preview 10 s</button><button class="ibtn" data-act="res-rm" data-exe="${esc(exe)}" aria-label="Remove">${ico('x')}</button></div>` }).join('')}</div>` : ''}
+    <form class="resf" id="resf"><select id="res-game" aria-label="Game">${games.map(([e, n]) => `<option value="${esc(e)}" ${e === pick ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <select id="res-mode" aria-label="Resolution" ${list.length ? '' : 'disabled'}>${list.length ? list.map(m => `<option value="${m.w}x${m.h}" ${m === def ? 'selected' : ''}>${m.w} x ${m.h} (${aspect(m.w, m.h)})</option>`).join('') : `<option>${S.modes ? 'No other resolutions found' : 'Reading your screen…'}</option>`}</select>
+      ${lock ? `<button class="btn pri" type="button" data-up="premium">${ico('lock')} Unlock</button>` : `<button class="btn pri" type="submit">${ico('plus')} Set</button>`}</form>
+    <p class="note">In the game choose <b>Windowed fullscreen</b>, or Fullscreen at the same resolution. Black bars at the sides? Open NVIDIA Control Panel, Adjust desktop size and position, and pick Full-screen with scaling on the GPU.</p>`;
+}
 function pageGame() {
   const gm = S.store.gm, all = [...new Map([...GAMES.map(g => [g[1], g[0]]), ...S.store.games.map(e => [e, e])]).entries()];
   const running = S.game ? gameOf(S.game.exe).name : null;
@@ -1922,6 +2472,7 @@ function pageGame() {
     <div class="grid"><div class="card gm" id="gcard">${gameCard()}</div>
       <div class="card s2" id="presets"><div class="ch"><h2>${ico('gear')} Preset</h2><div class="r"><span class="sub">Used for the next game you start</span></div></div>
         <div class="pre">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset${gm.preset === k ? ' on' : ''}" ${unlocked(p.tier) ? `data-preset="${k}"` : `data-up="${p.tier}"`} aria-pressed="${gm.preset === k}"><b>${p.name} ${unlocked(p.tier) ? '' : ico('lock')} ${tierChip(p.tier)}</b><ul>${p.items.map(x => `<li>${x}</li>`).join('')}</ul></button>`).join('')}</div></div>
+      <div class="card s2" id="rescard">${resCard()}</div>
       <div class="card s2"><div class="ch"><h2>${ico('pad')} Games Velox detects</h2><div class="r"><span class="sub num">${all.length} games</span></div></div>
         <div class="games">${all.map(([name, exe]) => `<span class="chip${running === name ? ' run' : ''}">${esc(name)}${S.store.games.includes(exe) ? `<button data-rmg="${esc(exe)}" aria-label="Remove ${esc(name)}">${ico('x')}</button>` : ''}</span>`).join('')}</div>
         <form class="addg" id="addg"><input id="newgame" placeholder="Add a game by its .exe name, e.g. MyGame.exe" autocomplete="off"><button class="btn" type="submit">${ico('plus')} Add</button></form></div>
@@ -1962,7 +2513,7 @@ function pageStartup() {
 function pageBackups() {
   const rp = S.store.restore, tw = Object.entries(S.store.tw).map(([id, b]) => [TWEAKS.find(t => t.id === id), b]).filter(x => x[0]);
   return `<div class="top"><div><h1>Backups</h1><p>Velox saves the original value of every setting before changing it. For bigger safety nets, create a Windows restore point.</p></div>
-      <div class="acts"><button class="btn pri" data-act="restore">${ico('shieldck')} Create restore point</button></div></div>
+      <div class="acts"><button class="btn" data-act="export">${ico('arrow')} Export setup</button><button class="btn" data-act="import">${ico('plus')} Import setup</button><button class="btn pri" data-act="restore">${ico('shieldck')} Create restore point</button></div></div>
     <div class="grid"><div class="card s2"><div class="ch"><h2>${ico('undo')} Changes Velox can undo</h2><div class="r"><button class="btn sm" data-act="undo-all" ${tw.length ? '' : 'disabled'}>Undo all</button></div></div>
         <div class="tl">${tw.length ? tw.map(([t, b]) => `<div><i class="ok"></i><time>${fmtTime(new Date(b.at).toISOString())}</time><span style="flex:1">${esc(t.name)}</span><button class="btn sm" data-undo="${t.id}">Undo</button></div>`).join('') : '<div class="empty">No changes yet. Turn on a tweak and it appears here.</div>'}</div></div>
       <div class="card"><div class="ch"><h2>${ico('shieldck')} Restore points</h2><div class="r"><button class="ibtn" data-act="restore-list" aria-label="Refresh restore points">${ico('refresh')}</button></div></div>
@@ -2047,7 +2598,27 @@ function banner() {
   const btn = st === 'available' ? '<button class="btn sm pri" data-act="install">Install as app</button>' : st === 'installed' && S.D?.install?.open ? '<button class="btn sm pri" data-act="open-app">Open app</button>' : '';
   return `<div class="banner">${ico('info')}<span>Preview with sample data. ${st === 'available' || st === 'installed' ? 'Install Velox as a desktop app to read and tune this PC.' : 'Open this page in the Claude desktop app to install Velox and tune your PC.'}</span>${btn}</div>`;
 }
-const PAGES = { home: pageHome, 'game-mode': pageGame, cleaner: pageCleaner, startup: pageStartup, backups: pageBackups, firmware: pageFirmware, plans: pagePlans };
+// ---------- settings ----------
+const AUTO_CLEAN = ['temp', 'crash'];   // only categories that are always safe to clear without asking
+function pageSettings() {
+  const H = S.hostCfg, inApp = !!window.veloxHost, ac = S.store.autoclean || { every: 'off' };
+  if (inApp && !H && !S.hostBusy) { S.hostBusy = 1; window.veloxHost.config().then(c => { S.hostCfg = c; S.hostBusy = 0; if (S.page === 'settings') render() }).catch(() => { S.hostBusy = 0 }) }
+  const sw = (act, on, dis) => `<span class="swrap"><button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" ${dis ? 'disabled' : ''}></button></span>`;
+  const row = (icon, name, desc, ctl) => `<div class="tw"><div class="ic">${ico(icon)}</div><div class="tx"><b>${name}</b><p>${desc}</p></div>${ctl}</div>`;
+  return `<div class="top"><div><h1>Settings</h1><p>How Velox runs on this PC.</p></div></div>
+    <div class="card" style="margin-bottom:16px"><div class="ch"><h2>${ico('power')} App</h2></div><div class="list">
+      ${row('layers', 'Keep running in the tray', inApp ? 'Closing the window hides Velox next to the clock, so Game Mode and scheduled cleaning keep working. Right-click the tray icon to quit.' : 'Available in the Velox desktop app.', sw('set-tray', H?.tray, !inApp || !H))}
+      ${row('restart', 'Start with Windows', inApp ? 'Velox starts quietly in the tray when you sign in, ready for your first game.' : 'Available in the Velox desktop app.', sw('set-autostart', H?.autostart, !inApp || !H))}
+    </div></div>
+    <div class="card" style="margin-bottom:16px"><div class="ch"><h2>${ico('trash')} Automatic cleaning</h2>${ac.last ? `<div class="r"><span class="sub">Last run ${fmtTime(new Date(ac.last).toISOString())}${ac.freed ? ` · freed ${fmtB(ac.freed)}` : ''}</span></div>` : ''}</div>
+      <p class="sub" style="margin:4px 0 12px">Velox clears temporary files and crash dumps while it is running. Shader caches and the Recycle Bin are never cleared automatically.</p>
+      <div class="seg" role="radiogroup">${[['off', 'Off'], ['daily', 'Every day'], ['weekly', 'Every week']].map(([k, n]) => `<button role="radio" aria-checked="${ac.every === k}" class="${ac.every === k ? 'on' : ''}" data-act="set-clean" data-every="${k}">${n}</button>`).join('')}</div></div>
+    <div class="card" style="margin-bottom:16px"><div class="ch"><h2>${ico('net')} Language</h2></div>
+      <div class="seg" role="radiogroup">${[['en', 'English'], ['cs', 'Čeština']].map(([k, n]) => `<button role="radio" aria-checked="${(S.store.lang || 'en') === k}" class="${(S.store.lang || 'en') === k ? 'on' : ''}" data-act="set-lang" data-lang="${k}">${n}</button>`).join('')}</div></div>
+    <div class="card"><div class="ch"><h2>${ico('info')} Help</h2></div><div class="acts" style="justify-content:flex-start;margin-top:6px">
+      <button class="btn" data-act="tour">${ico('spark')} Show the welcome tour</button><button class="btn" data-act="whatsnew">${ico('info')} What's new in ${esc(APP_VERSION)}</button><a class="btn" href="${SHOP_URL}legal.html" target="_blank" rel="noopener">${ico('lock')} Terms and privacy</a></div></div>`;
+}
+const PAGES = { home: pageHome, 'game-mode': pageGame, cleaner: pageCleaner, startup: pageStartup, backups: pageBackups, firmware: pageFirmware, plans: pagePlans, settings: pageSettings };
 function render() {
   renderNav();
   const v = $('#view');
@@ -2157,6 +2728,151 @@ async function signOut() {
   openAuth('login');
 }
 
+// ---------- Czech (Čeština): data is translated once at start, every other text is swapped as it appears on screen ----------
+const CS_TW = {
+  gamemode: "Herní režim Windows", gamedvr: "Vypnout nahrávání na pozadí", mouse: "Vypnout akceleraci myši", sticky: "Vypnout zkratky usnadnění", menus: "Rychlejší nabídky", transp: "Vypnout průhlednost", anim: "Omezit animace oken", bgapps: "Aplikace ze Storu neběží na pozadí", power: "Plán napájení Vysoký výkon", hags: "Hardwarově akcelerované plánování GPU", throttle: "Vypnout omezování výkonu", mmcss: "Upřednostnit hry v plánovači", fgboost: "Zrychlit aplikaci v popředí", parking: "Vypnout parkování jader CPU", usb: "Vypnout selektivní uspávání USB", aspm: "Vypnout úsporu energie PCI Express", nagle: "Vypnout Naglův algoritmus", netthrottle: "Vypnout omezování sítě", dosvc: "Nesdílet aktualizace s jinými PC", telemetry: "Omezit diagnostická data", adid: "Vypnout reklamní ID", suggest: "Skrýt tipy, reklamy a návrhy aplikací", websearch: "Bez webových výsledků v hledání Start", widgets: "Vypnout widgety", activity: "Vypnout historii aktivit", tailored: "Vypnout přizpůsobené prostředí", feedback: "Zastavit žádosti o zpětnou vazbu",
+  mouseq: "Menší vyrovnávací paměť myši", kbq: "Menší vyrovnávací paměť klávesnice", keyrep: "Nejrychlejší opakování kláves", winopt: "Optimalizace pro hry v okně", fso: "Vypnout optimalizace celé obrazovky", mpo: "Vypnout víceúrovňové překrytí (MPO)", timer: "Stálé rozlišení časovače", hiddelay: "USB rozbočovače neusínají", dnsprio: "Rychlejší překlad názvů", negcache: "Nepamatovat si neúspěšná vyhledání", qos: "Uvolnit rezervované pásmo QoS", ports: "Rychlejší recyklace spojení", boost: "Agresivní boost CPU", diskidle: "Disky se nikdy nevypínají", ntfs: "Neukládat čas posledního přístupu", startdelay: "Bez zpoždění aplikací po startu", gbtips: "Skrýt úvodní tipy Herního panelu", autoplay: "Vypnout automatické přehrávání", fileext: "Zobrazit přípony souborů", thispc: "Průzkumník se otevírá v Tento počítač", wallq: "Tapeta v plné kvalitě", fastboot: "Vypnout rychlé spuštění", noreboot: "Žádné nečekané restarty kvůli aktualizacím", hiber: "Vypnout hibernaci", wudrv: "Ponechat vlastní ovladač GPU", epp: "Maximální energetická preference CPU", ipv4: "Upřednostnit IPv4 před IPv6",
+  location: "Vypnout přístup k poloze", typing: "Vypnout statistiky psaní", speech: "Vypnout online rozpoznávání řeči", lockads: "Odebrat reklamy z obrazovky uzamčení", copilot: "Vypnout Copilot", recall: "Vypnout snímky Recall", endtask: "Ukončit úlohu z hlavního panelu", taskview: "Skrýt tlačítko Zobrazení úloh", chaticon: "Skrýt tlačítko Chat", searchicon: "Kompaktní hledání na panelu", hidden: "Zobrazit skryté soubory", startrec: "Vyčistit doporučení ve Startu", syncads: "Bez reklam OneDrive v Průzkumníku", scoobe: "Bez obrazovek „Dokončete nastavení“", shake: "Vypnout protřepání okna", verbose: "Podrobné zprávy při startu a vypnutí", hung: "Rychleji zavírat zamrzlé aplikace", wer: "Vypnout hlášení chyb Windows", maps: "Vypnout službu offline map", maint: "Vypnout automatickou údržbu", sysmain: "Vypnout SysMain (Superfetch)", wsearch: "Vypnout indexování hledání", pagingexec: "Udržet jádro Windows v paměti", nosleep: "Nikdy neuspávat při napájení ze sítě", hybrid: "Vypnout hybridní spánek", waketimers: "Blokovat časovače probuzení", hvci: "Vypnout integritu paměti",
+  langkey: "Alt+Shift nepřepíná jazyk", nexus: "Tlačítko Xbox neotevře Herní panel", hover: "Okamžité popisky při najetí", dpiblur: "Opravit rozmazané aplikace", iconshadow: "Jednoduché popisky ikon na ploše", iconsonly: "Ikony místo náhledů", llmnr: "Vypnout LLMNR", smartdns: "Jeden DNS server najednou", dobw: "Omezit stahování aktualizací na pozadí", storeupd: "Bez automatických aktualizací ze Storu", hotspot: "Nepřipojovat se k navrženým hotspotům", diagtrack: "Vypnout službu telemetrie", edgebg: "Edge neběží na pozadí", chromebg: "Chrome neběží na pozadí", appdiag: "Blokovat přístup k diagnostice aplikací", inking: "Neučit se z psaní a rukopisu", ceip: "Opustit program zlepšování zkušeností", trackprogs: "Nesledovat spouštění aplikací", langlist: "Skrýt seznam jazyků před weby",
+  spectre: "Vypnout ochranu Spectre a Meltdown", vbs: "Vypnout zabezpečení založené na virtualizaci", tdr: "Delší časový limit GPU", boostpol: "Maximální zásada boostu CPU", n83: "Nevytvářet krátké názvy 8.3", ntfsmem: "Více paměti pro mezipaměť souborů", prefetch: "Vypnout Prefetch", svcwait: "Rychlejší vypínání služeb", wersvc: "Vypnout službu hlášení chyb", diaghub: "Vypnout diagnostické centrum", geosvc: "Vypnout službu polohy", cdp: "Vypnout připojená zařízení", retaildemo: "Vypnout službu prodejní ukázky", nvtel: "Vypnout telemetrii NVIDIA", foldertype: "Rychlejší otevírání složek",
+  p_cortana: "Vypnout Cortanu", p_cloudsearch: "Bez cloudového obsahu ve vyhledávání", p_searchloc: "Hledání nesmí používat polohu", p_bing: "Vypnout Bing ve vyhledávání Start", p_searchhist: "Neukládat historii hledání", p_searchcloud: "Bez výsledků z účtů ve vyhledávání", p_searchhl: "Vypnout zvýraznění hledání", p_feedbacknotif: "Žádné výzvy ke zpětné vazbě", p_tailoredpol: "Blokovat přizpůsobené prostředí (zásada)", p_spotlight: "Vypnout Windows Spotlight", p_3rdsugg: "Žádné návrhy třetích stran", p_consumer: "Zastavit samoinstalaci sponzorovaných aplikací", p_softland: "Žádné tipy Windows", p_oemapps: "Žádné návrhy předinstalovaných aplikací", p_settingsads: "Žádný navrhovaný obsah v Nastavení", p_welcome: "Přeskočit uvítací obrazovku po aktualizaci", p_timelinesugg: "Žádné návrhy v Zobrazení úloh", p_suggnotif: "Žádná oznámení s návrhy", p_accnotif: "Žádné připomínky účtu ve Startu", p_cloudclip: "Nesynchronizovat schránku mezi zařízeními", p_findmy: "Vypnout Najít moje zařízení", p_handshare: "Nesdílet data rukopisu", p_aitel: "Vypnout telemetrii kompatibility aplikací", p_inventory: "Vypnout soupis programů", p_steps: "Vypnout Záznam kroků", p_mrt: "Neposílat hlášení nástroje proti malwaru", p_kms: "Bez telemetrie aktivace", p_lockcam: "Bez kamery na obrazovce uzamčení", p_speechupd: "Zastavit stahování řečových modelů", p_onlinetips: "Bez online tipů v Nastavení", p_adidpol: "Blokovat reklamní ID (zásada)", p_locpol: "Vypnout polohu pro celé PC",
+  p_contacts: "Aplikace nesmí číst vaše kontakty", p_calendar: "Aplikace nesmí číst váš kalendář", p_calls: "Aplikace nesmí číst historii hovorů", p_email: "Aplikace nesmí číst váš e-mail", p_tasks: "Aplikace nesmí číst vaše úkoly", p_messages: "Aplikace nesmí číst vaše zprávy", p_accinfo: "Aplikace nesmí číst údaje účtu (jméno a obrázek)", p_radios: "Aplikace nesmí ovládat rádia (Bluetooth)", p_insider: "Blokovat testovací sestavení Insider", p_difflogs: "Omezit diagnostické protokoly a výpisy", p_onesettings: "Blokovat stahování OneSettings", p_devname: "Název PC mimo diagnostiku", p_settingsync: "Nesynchronizovat nastavení do cloudu", p_msgsync: "Nezálohovat textové zprávy", p_phonelink: "Vypnout Propojení s telefonem", p_textpred: "Bez předpovídání textu", p_hwkbsugg: "Bez návrhů při psaní na klávesnici", p_remoteassist: "Vypnout Vzdálenou pomoc", p_lockntf: "Žádná oznámení na obrazovce uzamčení", p_voice: "Hlasoví asistenti neposlouchají klíčová slova", p_bgpolicy: "Blokovat všechny aplikace na pozadí (zásada)",
+  e_seconds: "Sekundy na hodinách", e_compact: "Kompaktní Průzkumník", e_fullpath: "Celá cesta v záhlaví", e_classicmenu: "Klasická kontextová nabídka", e_left: "Ikony panelu vlevo", e_widgetbtn: "Skrýt tlačítko widgetů", e_copilotbtn: "Skrýt tlačítko Copilot", e_nocombine: "Nikdy neseskupovat tlačítka panelu", e_snapsugg: "Žádné návrhy přichycení", e_snapflyout: "Bez rozložení na tlačítku maximalizace", e_quickrecent: "Vyčistit Rychlý přístup", e_quickcloud: "Bez cloudových souborů Office v Průzkumníku", e_gallery: "Skrýt Galerii v Průzkumníku", e_onedrivenav: "Skrýt OneDrive v Průzkumníku", e_letters: "Písmena jednotek před názvy", e_sepproc: "Složky v samostatném procesu", e_persist: "Znovu otevřít složky po restartu", e_netthumbs: "Bez náhledů v síťových složkách", e_thumbsdb: "Bez souborů Thumbs.db na síťových discích", e_infotip: "Bez vyskakovacích popisů", e_nolock: "Přeskočit obrazovku uzamčení", e_logonblur: "Bez rozmazání na přihlašovací obrazovce", e_startsound: "Bez zvuku při spuštění", e_dark: "Tmavý režim všude", e_morepins: "Více připnutých ve Startu", e_alttab: "Alt+Tab ukazuje jen okna", e_prtsc: "Print Screen udělá normální snímek", e_peek: "Vypnout náhled plochy", e_recyclebin: "Ptát se před smazáním", e_lowdisk: "Bez varování o málo místa", e_titlecolor: "Barva zvýraznění v záhlaví", e_explorerads: "Bez návrhů webů ve Startu", e_badges: "Bez odznaků na ikonách panelu", e_flash: "Tlačítka panelu bliknou jen jednou", e_menubar: "Vždy zobrazit nabídky v klasických aplikacích", e_checkbox: "Zaškrtávací políčka pro výběr souborů", e_emptydrives: "Zobrazit prázdné jednotky", e_merge: "Zobrazit konflikty při slučování složek", e_navexpand: "Postranní panel sleduje otevřenou složku", e_allfolders: "Všechny složky v postranním panelu", e_compresscolor: "Barevně odlišit komprimované soubory",
+  a_edgesidebar: "Odebrat postranní panel Edge", a_edgeshop: "Bez nákupních oken v Edge", a_edgecoll: "Vypnout Kolekce v Edge", a_edgepers: "Edge nepřizpůsobuje reklamy", a_edgediag: "Minimum diagnostických dat Edge", a_edgentp: "Čistá nová karta v Edge", a_edgefirst: "Přeskočit první spuštění Edge", a_edgerecs: "Bez doporučení Edge", a_edgerewards: "Skrýt Microsoft Rewards v Edge", a_edgebar: "Vypnout vyhledávací panel Edge", a_edgespot: "Bez Spotlight v Edge", a_edgetrack: "Přísná prevence sledování v Edge", a_edgeimport: "Edge neimportuje z jiných prohlížečů", a_edgesurf: "Odebrat hru Surf z Edge", a_edgetypo: "Edge neposílá, co píšete do adresy", a_edgecopilot: "Skrýt ikonu Copilot v Edge", a_edgequick: "Skrýt rychlé odkazy na nové kartě Edge", a_edgefeedback: "Bez výzev ke zpětné vazbě v Edge",
+  a_crmetrics: "Vypnout hlášení o používání Chrome", a_crpromo: "Bez propagačních karet Chrome", a_crshop: "Bez nákupních funkcí Chrome", a_crsbext: "Bez rozšířených hlášení Safe Browsing", a_crurl: "Chrome nesdílí navštívené stránky", a_crfeedback: "Bez výzev ke zpětné vazbě v Chrome", a_crads: "Vypnout sledování reklam v Chrome", a_crcleanup: "Zastavit Software Reporter v Chrome", a_crmedia: "Bez doporučení médií v Chrome", a_crmem: "Spořič paměti Chrome zapnutý", a_crspell: "Kontrola pravopisu Chrome zůstává v PC", a_crsugg: "Chrome neposílá, co píšete do adresy",
+  a_fftel: "Vypnout telemetrii Firefoxu", a_ffstudies: "Vypnout studie Firefoxu", a_ffpocket: "Vypnout Pocket ve Firefoxu", a_ffdefault: "Firefox se neptá, zda být výchozí", a_ffbg: "Firefox se neaktualizuje na pozadí", a_fffeedback: "Bez příkazů zpětné vazby ve Firefoxu",
+  a_offtel: "Vypnout telemetrii Office", a_offceip: "Opustit program zlepšování Office", a_offfeedback: "Bez tlačítka zpětné vazby v Office", a_offlinkedin: "Bez LinkedIn v Office", a_onedrive: "Vypnout OneDrive", a_nvtelopt: "Odhlásit telemetrii NVIDIA", a_pwsh: "Vypnout telemetrii PowerShellu", a_dotnet: "Vypnout telemetrii nástrojů .NET", a_vstel: "Vypnout telemetrii Visual Studia", a_wmp: "Windows Media Player zůstane offline", a_inkws: "Vypnout pracovní prostor Windows Ink", a_gamedvrpol: "Blokovat Game DVR (zásada)",
+  w_storagesense: "Zapnout Inteligentní úložiště", w_autoend: "Zavřít zamrzlé aplikace při vypnutí", w_ducking: "Neztišovat hru během hovorů", w_autorun: "Vypnout AutoRun na všech jednotkách", w_bsod: "Podrobnosti na obrazovce chyby", w_noautoreboot: "Zůstat na obrazovce chyby", w_smalldump: "Malé výpisy paměti", w_longpaths: "Povolit dlouhé cesty souborů", w_maintwake: "Údržba nebudí PC", w_wuwake: "Windows Update nebudí PC", w_arso: "Nepřihlašovat se automaticky po aktualizaci", w_restartapps: "Neotevírat aplikace po restartu", w_werui: "Bez oken hlášení chyb", w_pca: "Bez oken Pomocníka s kompatibilitou", w_numlock: "Num Lock zapnutý po startu", w_narrator: "Vypnout zkratku Předčítání", w_autocorrect: "Bez automatických oprav na dotykové klávesnici", w_screensaver: "Vypnout spořič obrazovky", w_bgscroll: "Rolovat jen okno, ve kterém jste",
+  n_doh: "Šifrované DNS, když je dostupné", n_smbthrottle: "Rychlejší kopírování po síti", n_mdns: "Vypnout multicast DNS", n_lltd: "Vypnout mapování sítě", n_peernet: "Vypnout sítě peer-to-peer", n_wifisense: "Nesdílet sítě Wi-Fi",
+  h_minproc: "CPU stále na plný výkon", h_incthresh: "CPU zrychlí dřív", h_inctime: "CPU reaguje rychleji na zátěž", h_idle: "Vypnout úsporné stavy CPU", h_usb3lpm: "Vypnout úsporu napájení USB 3", h_ahci: "Disky SATA stále plně vzhůru", h_nvme: "SSD NVMe bez úsporného režimu", h_screenoff: "Obrazovka zůstává zapnutá (ze sítě)", h_adaptbright: "Vypnout adaptivní jas", h_wifipower: "Wi-Fi na maximální výkon", h_lidnothing: "Zavření víka nic nedělá (ze sítě)", h_pwrbtn: "Tlačítko napájení vypne PC",
+  s_ics: "Vypnout sdílení připojení k internetu", s_hotspot: "Vypnout službu mobilního hotspotu", s_wmpnet: "Vypnout síťové sdílení Media Playeru", s_insider: "Vypnout službu Insider", s_smartcard: "Vypnout služby čipových karet", s_alg: "Vypnout bránu aplikační vrstvy", s_ncdauto: "Vypnout automatické nastavení síťových zařízení", s_lltdsvc: "Vypnout službu mapy sítě", s_sensors: "Vypnout služby senzorů", s_datausage: "Vypnout sledování využití dat", s_dps: "Vypnout služby diagnostických zásad", s_iphlp: "Vypnout IP Helper", s_winrm: "Vypnout vzdálenou správu Windows", s_rasauto: "Vypnout automatické vytáčení", s_rdpredir: "Vypnout přesměrování Vzdálené plochy", s_wifidirect: "Vypnout služby Wi-Fi Direct", s_wecsvc: "Vypnout sběrač událostí", s_wcn: "Vypnout Windows Connect Now", s_upnphost: "Vypnout hostitele zařízení UPnP", s_hyperv: "Vypnout služby hosta Hyper-V", s_dynlock: "Vypnout dynamický zámek", s_pushinstall: "Vypnout vzdálenou instalaci aplikací", s_workfolders: "Vypnout pracovní složky", s_fax: "Vypnout faxovou službu", s_esim: "Vypnout asistenta profilů eSIM", s_embedded: "Vypnout vestavěný režim",
+  q_personal: "Vypnout přizpůsobení psaní", q_diagview: "Vypnout prohlížeč diagnostických dat", q_websearch: "Blokovat webové výsledky (celé PC)", q_activityfeed: "Vypnout kanál aktivit", q_maps: "Bez automatického stahování map", q_cloudopt: "Bez cloudově optimalizovaného obsahu", q_spotdesk: "Bez ikony Spotlight na ploše", q_locscript: "Blokovat skripty polohy", q_sensors: "Vypnout senzory pro aplikace", q_thispc: "Tento počítač na ploše", q_shortcut: "Bez „– zástupce“ u nových zástupců", q_recentapps: "Skrýt nedávno přidané aplikace ve Startu", q_mostused: "Skrýt nejpoužívanější aplikace ve Startu", q_alttab: "Klasický Alt+Tab", q_fth: "Vypnout Fault Tolerant Heap", q_restartwarn: "Upozornit před restartem kvůli aktualizaci", q_mousekeys: "Vypnout zkratku Myš z klávesnice", q_highcontrast: "Vypnout zkratku Vysoký kontrast", q_netbios: "Vypnout dotazy NetBIOS", q_lmhosts: "Vypnout vyhledávání LMHOSTS", q_teredo: "Vypnout tunelování Teredo", q_isatap: "Vypnout tunelování ISATAP", q_6to4: "Vypnout tunelování 6to4", q_edgewallet: "Vypnout platby Edge Wallet", q_edgefollow: "Vypnout návrhy sledování v Edge", q_edgeshortcut: "Aktualizace Edge nepřidávají zástupce", q_edgecards: "Edge neukládá platební karty", q_chromeai: "Chrome nestahuje svůj AI model", q_chromecards: "Chrome neukládá platební karty", q_chromesignin: "Bez oken profilů v Chrome",
+};
+const CS_CATS = {
+  windows: ["Windows", "Vstupy, vzhled a chování na pozadí, aby Windows působily rychleji a nepletly se do hry."],
+  hardware: ["Hardware", "Napájení, plánování CPU a nastavení GPU pro vysoké takty a stabilní snímky."],
+  network: ["Síť", "Síť s nižší latencí a nástroje pro kontrolu připojení."],
+  input: ["Vstup a displej", "Nižší zpoždění od myši, klávesnice a USB až po snímek na obrazovce."],
+  privacy: ["Soukromí", "Vypněte telemetrii, reklamy a návrhy, které tiše běží na pozadí."],
+  advanced: ["Pokročilé", "Hlubší systémové změny pro zkušené. Každá říká, co obětuje. Nejdřív vytvořte bod obnovení."],
+  apps: ["Aplikace a prohlížeče", "Tišší Edge, Chrome, Firefox, Office a vývojářské nástroje: méně sledování, méně oken a nic na pozadí, když hrajete."],
+  explorer: ["Průzkumník a plocha", "Čistší a rychlejší Průzkumník, nabídka Start, hlavní panel a přihlašovací obrazovka."],
+};
+const CS_PRESETS = { balanced: ["Vyvážený", ["Hra běží s nadprůměrnou prioritou", "Vše ostatní beze změny"]], performance: ["Výkon", ["Hra běží s vysokou prioritou", "Plán Vysoký výkon během hraní"]], extreme: ["Extrém", ["Vše z Výkonu", "Prohlížeče, Spotify a launchery dostanou nižší prioritu"]] };
+const CS_CLEAN = { temp: ["Dočasné soubory", "Zbytky po aplikacích a instalátorech ve složce temp."], dx: ["Mezipaměť shaderů DirectX", "Obnoví se sama. Vyčištění opraví sekání po aktualizaci ovladače; první zápas poté se může zadrhnout."], nv: ["Mezipaměť shaderů NVIDIA", "Totéž pro ovladače NVIDIA. Může narůst na mnoho gigabajtů."], amd: ["Mezipaměť shaderů AMD", "Totéž pro ovladače AMD."], crash: ["Výpisy pádů a hlášení chyb", "Výpisy paměti a hlášení uložená po pádech aplikací."], wintemp: ["Dočasné soubory Windows", "Systémová složka temp. Vyžaduje oprávnění správce."], wu: ["Stažené aktualizace Windows", "Instalační soubory již nainstalovaných aktualizací. Vyžaduje oprávnění správce."], recycle: ["Koš", "Trvale smaže vše v Koši."] };
+const CS_PROFILES = { competitive: ["Soutěžní FPS", "Nejvyšší a nejstabilnější snímky: napájení, plánování CPU, GPU a aplikace na pozadí."], input: ["Nízká latence vstupu", "Okamžitá odezva myši a klávesnice a žádná nechtěná okna uprostřed boje."], streaming: ["Streamování a nahrávání", "Stream nic nepřeruší: žádné probouzení, restarty, ztišování hovorů ani vyskakovací okna."], privacy: ["Maximální soukromí", "Všechny úpravy soukromí, které nevypnou nic, co byste postrádali."], clean: ["Čistá plocha", "Bez reklam, návrhů, widgetů a nepořádku ve Windows, Startu a Průzkumníku."] };
+const CS_NAV = { home: "Domů", backups: "Zálohy", plans: "Plány", settings: "Nastavení", "game-mode": "Herní režim", cleaner: "Čištění", startup: "Aplikace po spuštění", firmware: "BIOS a firmware" };
+const CS_CHECKS = { pace: ["Plynulost snímků", "Jak rovnoměrně přicházejí snímky. Nižší je plynulejší."], timer: ["Rozlišení časovače", "Jak přesně Windows budí vlákna. Nižší znamená menší zpoždění vstupu."], procs: ["Procesy na pozadí", "Programy, které právě běží. Méně nechá víc pro hru."], startup: ["Aplikace po spuštění", "Aplikace, které startují s Windows."], ram: ["Využitá RAM", "Paměť použitá před spuštěním hry."], cpu: ["CPU v klidu", "Zátěž, když nic neděláte."], ping: ["Ping", "Nejlepší ping na Cloudflare, Google nebo Quad9."] };
+const CS_TOUR = [["Vítejte ve Veloxu", "Připravíme vaše PC na hraní. Zabere to asi minutu a všechno jde později vrátit."], ["Optimalizace jedním klikem", "Optimalizovat zapne doporučené úpravy. Nejdřív uvidíte seznam a můžete cokoli odškrtnout. Každá změna se uloží do Záloh, takže ji jde vrátit."], ["Vyberte profil", "Profily na Domovské stránce nastaví Velox podle toho, co děláte: soutěžní FPS, nízká latence, streamování, soukromí nebo čistá plocha."], ["Herní režim funguje sám", "Velox pozná hru, když se spustí, dá jí prioritu a po ukončení vše vrátí. Během hraní nemusíte nic klikat."], ["Uvidíte rozdíl", "Spusťte teď Kontrolu systému a pak znovu po optimalizaci a restartu. Velox ukáže, co se zlepšilo."], ["Najdete cokoli", "Ctrl+K prohledá všech 350 úprav a nastavení. Lišta, spuštění s Windows a automatické čištění jsou v Nastavení."]];
+
+const CS = {
+  "General": "Obecné", "Tools": "Nástroje", "Optimize": "Optimalizace", "Sections": "Sekce", "Open menu": "Otevřít nabídku",
+  "Search tweaks & settings": "Hledat úpravy a nastavení", "Search tweaks and settings": "Hledat úpravy a nastavení", "Upgrade": "Upgrade", "New update available": "Je dostupná aktualizace",
+  "Create restore point": "Vytvořit bod obnovení", "Optimize now": "Optimalizovat", "Performance score": "Skóre výkonu", "Needs work": "Chce to zlepšit", "Good": "Dobré", "Great": "Skvělé", "Excellent": "Výborné", "Fully optimized": "Plně optimalizováno", "Fix": "Opravit",
+  "Backups": "Zálohy", "Create backup": "Vytvořit zálohu", "Velox changes saved for undo": "změn Veloxu uložených k vrácení", "restore points found": "nalezených bodů obnovení", "Junk files": "Nepotřebné soubory", "Clean": "Vyčistit", "can be cleaned safely": "lze bezpečně vyčistit", "Scanning…": "Prohledávám…",
+  "One-click profiles": "Profily na jeden klik", "Pick what you play for. You can untick anything before it applies.": "Vyberte, na co hrajete. Před použitím můžete cokoli odškrtnout.",
+  "System check": "Kontrola systému", "Run check": "Spustit kontrolu", "Run again": "Spustit znovu", "Checking…": "Kontroluji…", "same": "stejné",
+  "Measure how responsive Windows is right now, in about 10 seconds. Run it again after optimizing to see the difference.": "Změřte, jak pohotově Windows teď reagují, asi za 10 sekund. Po optimalizaci to spusťte znovu a uvidíte rozdíl.",
+  "Green arrows mean better than your first check. These numbers show how busy and responsive Windows is; they are not an FPS benchmark.": "Zelené šipky znamenají lepší výsledek než první kontrola. Čísla ukazují, jak vytížené a pohotové jsou Windows; nejde o měření FPS.",
+  "This is your starting point. Apply tweaks, restart, then run it again to see the difference. These numbers show how busy and responsive Windows is; they are not an FPS benchmark.": "Toto je výchozí stav. Použijte úpravy, restartujte a spusťte kontrolu znovu. Čísla ukazují, jak vytížené a pohotové jsou Windows; nejde o měření FPS.",
+  "Usage over the last 60 seconds": "Využití za posledních 60 sekund", "Memory": "Paměť", "Processor": "Procesor", "Graphics": "Grafika", "Storage": "Úložiště", "Display": "Displej", "Uptime": "Doba běhu", "This PC": "Tento počítač", "Using your PC now": "Co teď využívá vaše PC", "Quick wins": "Rychlá vylepšení", "Apply all": "Použít vše",
+  "Game Mode": "Herní režim", "Boosting": "Zrychluje", "Detected game": "Rozpoznaná hra", "Current preset": "Aktuální předvolba", "Disable": "Vypnout", "Enable": "Zapnout", "Configure": "Nastavit", "Turn off": "Vypnout", "Turn on": "Zapnout", "Preset": "Předvolba", "Used for the next game you start": "Použije se pro další spuštěnou hru", "Games Velox detects": "Hry, které Velox rozpozná", "Add": "Přidat", "Activity": "Aktivita", "Boosts show up here when you play.": "Zrychlení se tu ukážou, až budete hrát.", "Boost again": "Znovu zrychlit", "Boosting a game": "Zrychluje hru", "No game running": "Neběží žádná hra",
+  "Velox watches for games. When one starts it raises its priority and keeps your PC in its fastest power state, then puts everything back when you quit.": "Velox hlídá hry. Když se nějaká spustí, zvýší jí prioritu a drží PC v nejrychlejším režimu napájení. Po ukončení vše vrátí.",
+  "Add a game by its .exe name, e.g. MyGame.exe": "Přidejte hru podle názvu .exe, např. MojeHra.exe", "Stretched resolution": "Roztažené rozlišení", "Only while the game runs": "Jen když hra běží", "Preview 10 s": "Náhled 10 s", "Active now": "Aktivní", "Set": "Nastavit", "Windowed fullscreen": "Okno přes celou obrazovku", "In the game choose": "Ve hře zvolte",
+  "Cleaner": "Čištění", "Scan again": "Prohledat znovu", "Temporary files": "Dočasné soubory", "Empty": "Prázdné", "freed with Velox so far": "uvolněno s Veloxem", "Recycle Bin": "Koš",
+  "Removes caches and leftovers that Windows and your drivers rebuild on their own. Your documents, games and saves are never touched.": "Odstraní mezipaměti a zbytky, které si Windows a ovladače samy obnoví. Dokumentů, her a uložených pozic se nikdy nedotkne.",
+  "Files that are in use are skipped. Windows asks for permission once if an administrator location is selected.": "Soubory, které se používají, se přeskočí. Pokud vyberete místo správce, Windows se jednou zeptají na oprávnění.",
+  "Startup apps": "Aplikace po spuštění", "Refresh": "Obnovit", "What to keep": "Co ponechat", "Nothing starts with Windows.": "S Windows se nic nespouští.", "Starting with Windows": "Spouští se s Windows",
+  "Apps that launch when you sign in. Fewer means a faster boot and more free memory for games. Turning one off doesn't uninstall it.": "Aplikace, které se spustí po přihlášení. Méně jich znamená rychlejší start a víc paměti pro hry. Vypnutím se aplikace neodinstaluje.",
+  "Keep security, audio and peripheral drivers (mouse, keyboard, headset software). Launchers, chat and music apps can start when you open them.": "Ponechte zabezpečení, zvuk a software periferií (myš, klávesnice, sluchátka). Launchery, chat a hudba se můžou spustit, až je otevřete.",
+  "Changes Velox can undo": "Změny, které Velox umí vrátit", "Undo all": "Vrátit vše", "Undo": "Vrátit", "Restore points": "Body obnovení", "History": "Historie", "Nothing yet.": "Zatím nic.", "No changes yet. Turn on a tweak and it appears here.": "Zatím žádné změny. Zapněte úpravu a objeví se tady.", "No restore points yet.": "Zatím žádné body obnovení.", "Refresh to list them. Windows asks for permission.": "Obnovte pro výpis. Windows se zeptají na oprávnění.", "Refresh restore points": "Obnovit body obnovení", "Export setup": "Exportovat nastavení", "Import setup": "Importovat nastavení",
+  "Velox saves the original value of every setting before changing it. For bigger safety nets, create a Windows restore point.": "Velox před každou změnou uloží původní hodnotu. Pro větší jistotu vytvořte bod obnovení Windows.",
+  "BIOS & firmware": "BIOS a firmware", "Settings that live in your motherboard's firmware. Velox can't change these from Windows, but it checks what it can and tells you what to look for.": "Nastavení uložená ve firmwaru základní desky. Velox je z Windows změnit nemůže, ale zkontroluje, co jde, a poradí, co hledat.",
+  "Plans": "Plány", "Free": "Zdarma", "Current plan": "Aktuální plán", "Your plan": "Váš plán", "Most popular": "Nejoblíbenější", "one-time": "jednorázově", "forever": "navždy", "Included": "V ceně", "Get Premium": "Koupit Premium", "Get Premium Pro": "Koupit Premium Pro", "Everything in Free": "Vše ze Zdarma", "Everything in Premium": "Vše z Premium", "Every future tweak included": "Všechny budoucí úpravy v ceně", "License key": "Licenční klíč", "Activate": "Aktivovat", "Remove key": "Odebrat klíč", "Already have a license key?": "Už máte licenční klíč?", "Have a key already?": "Máte už klíč?", "What Premium adds": "Co přidá Premium", "What Premium Pro adds": "Co přidá Premium Pro", "Finish in your browser": "Dokončete v prohlížeči", "Unlock": "Odemknout",
+  "Start free and unlock deeper latency and ping tweaks when you want them. Every plan keeps the same safety: originals saved, one-click undo.": "Začněte zdarma a hlubší úpravy latence a pingu odemkněte, až budete chtít. Každý plán má stejnou jistotu: uložené originály a vrácení jedním klikem.",
+  "Paste the key from your purchase email. It unlocks this PC straight away, no account needed.": "Vložte klíč z e-mailu o nákupu. Odemkne toto PC hned, bez účtu.",
+  "Settings": "Nastavení", "How Velox runs on this PC.": "Jak Velox běží na tomto PC.", "App": "Aplikace", "Keep running in the tray": "Běžet dál v liště", "Start with Windows": "Spouštět s Windows", "Available in the Velox desktop app.": "Dostupné v desktopové aplikaci Velox.",
+  "Closing the window hides Velox next to the clock, so Game Mode and scheduled cleaning keep working. Right-click the tray icon to quit.": "Zavřením okna se Velox schová vedle hodin, takže Herní režim a plánované čištění dál fungují. Ukončíte ho pravým klikem na ikonu v liště.",
+  "Velox starts quietly in the tray when you sign in, ready for your first game.": "Velox se po přihlášení potichu spustí v liště, připravený na první hru.",
+  "Automatic cleaning": "Automatické čištění", "Off": "Vypnuto", "On": "Zapnuto", "Every day": "Každý den", "Every week": "Každý týden", "Language": "Jazyk", "Help": "Nápověda", "Show the welcome tour": "Ukázat úvodní prohlídku", "Terms and privacy": "Podmínky a soukromí",
+  "Velox clears temporary files and crash dumps while it is running. Shader caches and the Recycle Bin are never cleared automatically.": "Velox maže dočasné soubory a výpisy pádů, když běží. Mezipaměti shaderů a Koš se automaticky nikdy nečistí.",
+  "Every change is saved before it is applied, so you can switch it back off at any time.": "Každá změna se uloží před použitím, takže ji můžete kdykoli vypnout.", "All recommended on": "Vše doporučené zapnuto", "For experienced users.": "Pro zkušené uživatele.",
+  "These change deeper parts of Windows, and a few lower security for speed. Every change can still be undone, but make a Windows restore point first.": "Tyto úpravy mění hlubší části Windows a některé snižují zabezpečení kvůli rychlosti. Vše jde vrátit, ale nejdřív vytvořte bod obnovení.",
+  "No tweaks match your search.": "Vyhledávání neodpovídá žádná úprava.", "Recommended": "Doporučeno", "Admin": "Správce", "Restart needed": "Vyžaduje restart", "After sign-out": "Po odhlášení", "Undo saved": "Vrácení uloženo", "Already on": "Už zapnuto", "Low impact": "Malý vliv", "Medium impact": "Střední vliv", "High impact": "Velký vliv", "Restart": "Restart",
+  "Latency check": "Kontrola latence", "Run test": "Spustit test", "Measuring…": "Měřím…", "Flush DNS cache": "Vyprázdnit mezipaměť DNS", "Flush now": "Vyprázdnit",
+  "Six pings to each public DNS server. Under 25 ms is great for online games; jitter is how much it varies.": "Šest pingů na každý veřejný DNS server. Pod 25 ms je pro online hry skvělé; jitter ukazuje, jak moc kolísá.",
+  "Clears saved website and server addresses. Fixes \"can't connect\" errors after a server or DNS change.": "Smaže uložené adresy webů a serverů. Opraví chyby „nelze se připojit“ po změně serveru nebo DNS.",
+  "Cancel": "Zrušit", "Close": "Zavřít", "Done": "Hotovo", "OK": "OK", "Got it": "Rozumím", "Next": "Další", "Back": "Zpět", "Skip": "Přeskočit", "Not now": "Teď ne", "Remove": "Odebrat", "Apply": "Použít", "Optimizing…": "Optimalizuji…", "Create a Windows restore point first": "Nejdřív vytvořit bod obnovení Windows", "Optimize this PC": "Optimalizovat toto PC", "Go to": "Přejít na", "Pages & settings": "Stránky a nastavení", "Tweaks": "Úpravy",
+  "The original value of every setting is saved, so each tweak can be undone.": "Původní hodnota každého nastavení se uloží, takže každou úpravu jde vrátit.",
+  "Windows asks for permission once for the system-level changes. The original value of every setting is saved, so each tweak can be undone.": "Pro systémové změny se Windows jednou zeptají na oprávnění. Původní hodnota každého nastavení se uloží, takže každou úpravu jde vrátit.",
+  "What's new": "Co je nového", "Run Velox as administrator": "Spustit Velox jako správce", "Restart as admin": "Restartovat jako správce", "Continue without": "Pokračovat bez", "Don't show this again": "Už nezobrazovat", "Admin rights aren't available": "Práva správce nejsou dostupná", "Restarting as administrator…": "Restartuji jako správce…", "Velox opens again in a moment.": "Velox se za chvíli znovu otevře.",
+  "It's better to open Velox as administrator. Many tweaks change system settings, and with admin rights they apply straight away, without a Windows prompt for each change.": "Je lepší otevřít Velox jako správce. Mnoho úprav mění systémová nastavení a s právy správce se použijí hned, bez dotazu Windows u každé změny.",
+  "Update now": "Aktualizovat", "Download update": "Stáhnout aktualizaci", "Updating Velox…": "Aktualizuji Velox…", "Downloading and verifying": "Stahuji a ověřuji", "Velox closes now and opens again in a few seconds.": "Velox se teď zavře a za pár sekund se znovu otevře.", "Verified and ready": "Ověřeno a připraveno",
+  "Sign in": "Přihlásit se", "Sign out": "Odhlásit se", "Create account": "Vytvořit účet", "Create an account": "Vytvořit účet", "Create your account": "Vytvořte si účet", "Email address": "E-mailová adresa", "Password": "Heslo", "Repeat password": "Heslo znovu", "Name": "Jméno", "Keep me signed in": "Zůstat přihlášen", "Show password": "Zobrazit heslo", "Your password": "Vaše heslo", "Type it again": "Napište ho znovu", "At least 8 characters": "Alespoň 8 znaků", "What should Velox call you?": "Jak vám má Velox říkat?", "New to Velox?": "Jste ve Veloxu noví?", "Already registered?": "Už máte účet?", "One moment…": "Okamžik…", "Welcome back": "Vítejte zpět", "Your PC, tuned for games": "Vaše PC vyladěné pro hry", "Accounts are stored on this PC only.": "Účty se ukládají jen v tomto PC.",
+  "Sign in with the email and password you registered.": "Přihlaste se e-mailem a heslem, které jste zaregistrovali.", "Pick a name, then sign in with your email and password from now on.": "Zvolte jméno a odteď se přihlašujte e-mailem a heslem.",
+  "Enter a valid email address.": "Zadejte platnou e-mailovou adresu.", "Enter your password.": "Zadejte heslo.", "That password is wrong.": "Heslo není správné.", "Use at least 8 characters for your password.": "Heslo musí mít alespoň 8 znaků.", "Your name needs at least 2 characters.": "Jméno musí mít alespoň 2 znaky.",
+  "No account with this email on this PC. Create one first.": "V tomto PC není účet s tímto e-mailem. Nejdřív ho vytvořte.", "An account with this email already exists on this PC. Sign in instead.": "Účet s tímto e-mailem už v tomto PC existuje. Přihlaste se.", "No account on this PC yet. Create one first.": "V tomto PC zatím není žádný účet. Nejdřív ho vytvořte.", "Sign out of Velox?": "Odhlásit se z Veloxu?",
+  "Every recommended tweak is already on.": "Všechny doporučené úpravy jsou zapnuté.", "Everything in this profile is already on.": "Vše z tohoto profilu je už zapnuté.", "Everything in that setup is already on.": "Vše z toho nastavení je už zapnuté.", "That file is not a Velox setup.": "Tento soubor není nastavení Veloxu.", "No game is running right now.": "Právě neběží žádná hra.", "Turn Game Mode on first.": "Nejdřív zapněte Herní režim.", "DNS cache flushed.": "Mezipaměť DNS vyprázdněna.", "License key removed.": "Licenční klíč odebrán.", "Restore point created.": "Bod obnovení vytvořen.", "All Velox changes were undone.": "Všechny změny Veloxu byly vráceny.",
+  "This license key was blocked because it was shared publicly.": "Tento licenční klíč byl zablokován, protože byl veřejně sdílen.", "Windows permission was declined. Velox keeps running normally.": "Oprávnění Windows bylo odmítnuto. Velox běží normálně dál.", "Windows permission was declined, so admin tweaks were skipped.": "Oprávnění Windows bylo odmítnuto, úpravy vyžadující správce se přeskočily.",
+  "Velox keeps running in the tray when you close it.": "Velox po zavření poběží dál v liště.", "Closing the window now quits Velox.": "Zavření okna teď Velox ukončí.", "Velox starts with Windows, quietly in the tray.": "Velox se spustí s Windows, potichu v liště.", "Velox no longer starts with Windows.": "Velox se už nespouští s Windows.",
+  "Above normal priority": "Nadprůměrná priorita", "High priority": "Vysoká priorita", "High performance plan": "Plán Vysoký výkon", "background apps lowered": "aplikace na pozadí ztlumeny", "Priority locked by the game": "Prioritu hra zamyká",
+  "Live CPU, GPU and RAM monitor": "Živé sledování CPU, GPU a RAM", "Game Mode with the Balanced preset": "Herní režim s předvolbou Vyvážený", "Cleaner, startup apps and restore points": "Čištění, aplikace po spuštění a body obnovení", "Latency test, DNS flush and BIOS checks": "Test latence, vyprázdnění DNS a kontroly BIOSu", "Input buffers, USB and display latency tweaks": "Úpravy vstupu, USB a latence displeje", "Ping tweaks: Nagle, DNS priority, throttling": "Úpravy pingu: Nagle, priorita DNS, omezování", "Timer resolution, MPO and aggressive CPU boost": "Rozlišení časovače, MPO a agresivní boost CPU", "Performance Game Mode preset": "Předvolba Herního režimu Výkon", "Extreme Game Mode preset": "Předvolba Herního režimu Extrém",
+  "Asks Windows for permission before system-level changes": "Před systémovými změnami požádá Windows o oprávnění", "Changes only the settings you turn on, and saves the originals first": "Mění jen nastavení, která zapnete, a nejdřív uloží originály", "Reads CPU, GPU, memory, disk and network usage": "Čte využití CPU, GPU, paměti, disku a sítě",
+  ", or Fullscreen at the same resolution. Black bars at the sides? Open NVIDIA Control Panel, Adjust desktop size and position, and pick Full-screen with scaling on the GPU.": ", nebo Celou obrazovku ve stejném rozlišení. Černé pruhy po stranách? Otevřete Ovládací panel NVIDIA, Upravit velikost a polohu plochy, a zvolte Celá obrazovka se škálováním na GPU.",
+  "Booting in UEFI mode": "Spouští se v režimu UEFI", "Required for Resizable BAR and Secure Boot.": "Nutné pro Resizable BAR a Secure Boot.", "Secure Boot on": "Secure Boot zapnutý", "Secure Boot off": "Secure Boot vypnutý", "Some anti-cheat systems (for example in VALORANT and Battlefield) require it.": "Některé anti-cheaty (například ve VALORANT a Battlefieldu) ho vyžadují.", "Virtualization on": "Virtualizace zapnutá", "Virtualization off": "Virtualizace vypnutá", "Needed for WSL, Android apps and some anti-cheat. Leave it on.": "Potřebné pro WSL, aplikace pro Android a některé anti-cheaty. Nechte zapnuté.", "Resizable BAR": "Resizable BAR",
+  "Lets the CPU reach all of the video memory at once. Turn on \"Above 4G decoding\" and \"Re-Size BAR\" in the BIOS, then confirm in your GPU software.": "CPU může najednou přistupovat k celé paměti grafiky. V BIOSu zapněte „Above 4G decoding“ a „Re-Size BAR“ a ověřte to v softwaru GPU.",
+  "Loading Velox…": "Načítám Velox…", "Reading your system…": "Čtu váš systém…", "Loading…": "Načítám…",
+};
+const CS_RX = [
+  [/^(\d+) of (\d+) tweaks on$/, "Zapnuto $1 z $2 úprav"], [/^(\d+)\/(\d+) on$/, "$1/$2 zapnuto"], [/^(\d+) tweaks included$/, "$1 úprav v ceně"], [/^(\d+) tweaks$/, "$1 úprav"], [/^(\d+) games$/, "$1 her"],
+  [/^(\d+) quick wins left$/, "zbývá $1 rychlých vylepšení"], [/^Apply (\d+) recommended$/, "Použít $1 doporučených"], [/^Unlock (\d+) more$/, "Odemknout dalších $1"], [/^Clean ([\d.,]+ ?[KMGT]?B)$/, "Vyčistit $1"],
+  [/^Your PC scores (\d+)\. (\d+) recommended tweaks? (?:are|is) waiting\.$/, "Vaše PC má skóre $1. Čeká $2 doporučených úprav."], [/^Your PC scores (\d+)\. Every recommended tweak is on\.$/, "Vaše PC má skóre $1. Všechny doporučené úpravy jsou zapnuté."],
+  [/^Welcome back, (.+)$/, "Vítejte zpět, $1"], [/^What's new in Velox ([\d.]+)$/, "Co je nového ve Veloxu $1"], [/^What's new in ([\d.]+)$/, "Co je nového ve verzi $1"], [/^Version ([\d.]+)$/, "Verze $1"],
+  [/^Before: (.+) · Now: (.+)$/, "Předtím: $1 · Teď: $2"], [/^Search all (\d+) tweaks, pages and settings$/, "Hledat ve všech $1 úpravách, stránkách a nastaveních"], [/^Search (.+) tweaks$/, "Hledat: $1"],
+  [/^(\d+) tweaks? (?:are|is) off\. Untick any you want to skip\.$/, "Vypnuto úprav: $1. Odškrtněte ty, které chcete vynechat."], [/^(\d+) more tweaks? with Premium$/, "Dalších $1 úprav s Premium"],
+  [/^Applying (\d+) tweaks\.\s*(Approve the Windows prompt if it appears\.)?$/, "Používám $1 úprav."], [/^Applied: (.+?)\.(.*)$/, "Použito: $1.$2"], [/^Reverted: (.+)\.$/, "Vráceno: $1."], [/^Applied (\d+) tweaks/, "Použito $1 úprav"],
+  [/^Last run (.+?) · freed (.+)$/, "Naposledy $1 · uvolněno $2"], [/^Last run (.+)$/, "Naposledy $1"], [/^of (\d+) apps$/, "z $1 aplikací"], [/^selected of (.+) found$/, "vybráno z nalezených $1"],
+  [/^Velox ([\d.]+) is out\.(.*)$/, "Vyšel Velox $1.$2"], [/^Import setup \((\d+) tweaks\)$/, "Import nastavení ($1 úprav)"], [/^(.+) will run at (\d+) x (\d+) stretched\.$/, "$1 poběží v rozlišení $2 × $3 roztaženě."],
+  [/^Saved (\d+) tweaks to (.+)\.$/, "Uloženo $1 úprav do $2."], [/^Downloaded (.+) with (\d+) tweaks\.$/, "Staženo $1 s $2 úpravami."], [/^Previewing (\d+) x (\d+)$/, "Náhled $1 × $2"],
+  [/^This is how (.+) will look\. Your normal resolution comes back in$/, "Takto bude vypadat $1. Běžné rozlišení se vrátí za"], [/^seconds\.$/, "sekund."], [/^Back to normal now$/, "Hned zpět"],
+  [/^Memory at ([\d,.]+) MT\/s$/, "Paměť na $1 MT/s"], [/^Your (\S+) is rated for ([\d,.]+) MT\/s\. Turn on XMP, EXPO or DOCP in the BIOS memory settings to get the speed you paid for\. This is often the biggest free FPS gain\.$/, "Vaše $1 zvládá $2 MT/s. V nastavení paměti v BIOSu zapněte XMP, EXPO nebo DOCP a získáte rychlost, za kterou jste zaplatili. Často je to největší zisk FPS zdarma."],
+  [/^BIOS (\S+) from (.+)$/, "BIOS $1 z $2"], [/^Over (\d+) years? old\. Check (.+?)'s support page for the (.+?): newer BIOS versions often improve memory stability and CPU boost\.$/, "Starší než $1 roky. Podívejte se na stránku podpory $2 pro $3: novější BIOS často zlepší stabilitu pamětí a boost CPU."],
+  [/^(\d+×\d+) at (\d+) Hz$/, "$1 při $2 Hz"], [/^(\w:) ([\d.,]+ ?[KMGT]B) free of ([\d.,]+ ?[KMGT]B)(.*)$/, "$1 volno $2 z $3$4"],
+  [/^Pick a resolution for a game\. When it starts, Velox switches your screen to that resolution stretched to fill it, and switches back the moment you quit\. Your desktop stays normal(.*)\.$/, "Vyberte rozlišení pro hru. Když se spustí, Velox přepne obrazovku do tohoto rozlišení roztaženého přes celou plochu a po ukončení ho hned vrátí. Plocha zůstává normální$1."],
+  [/^Happy New Year (\d{4})!$/, "Šťastný nový rok $1!"], [/^Thanks for using Velox\. Here's to higher FPS and lower ping in (\d{4})\.$/, "Díky, že používáte Velox. Ať je v roce $1 víc FPS a nižší ping."],
+];
+function csText(s) {
+  const t = s.trim(); if (!t) return null;
+  if (CS[t]) return s.replace(t, CS[t]);
+  for (const [r, rep] of CS_RX) if (r.test(t)) return s.replace(t, t.replace(r, rep));
+  if (t.includes(' · ')) { let hit = false; const parts = t.split(' · ').map(p => { const x = CS[p]; if (x) hit = true; return x || p }); if (hit) return s.replace(t, parts.join(' · ')) }
+  return null;
+}
+function csNode(root) {
+  if (root.nodeType === 3) { const v = csText(root.nodeValue); if (v != null && v !== root.nodeValue) root.nodeValue = v; return }
+  if (root.nodeType !== 1 || root.closest?.('script,style')) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const v = csText(n.nodeValue); if (v != null && v !== n.nodeValue) n.nodeValue = v }
+  const els = root.querySelectorAll ? [root, ...root.querySelectorAll('[placeholder],[title],[aria-label]')] : [];
+  els.forEach(e => ['placeholder', 'title', 'aria-label'].forEach(a => { const v = e.getAttribute?.(a); if (v) { const x = csText(v); if (x != null && x !== v) e.setAttribute(a, x) } }));
+}
+let csOn = false;
+function applyCzech() {
+  if (csOn) return; csOn = true;
+  document.documentElement.lang = 'cs';
+  TWEAKS.forEach(t => { if (CS_TW[t.id]) t.name = CS_TW[t.id] });
+  Object.entries(CS_CATS).forEach(([k, [n, b]]) => { if (CATS[k]) { CATS[k].name = n; CATS[k].blurb = b } });
+  Object.entries(CS_PRESETS).forEach(([k, [n, items]]) => { if (PRESETS[k]) { PRESETS[k].name = n; PRESETS[k].items = items } });
+  CLEAN.forEach(c => { if (CS_CLEAN[c.id]) { c.name = CS_CLEAN[c.id][0]; c.desc = CS_CLEAN[c.id][1] } });
+  Object.entries(CS_PROFILES).forEach(([k, [n, d]]) => { if (PROFILES[k]) { PROFILES[k].name = n; PROFILES[k].desc = d } });
+  NAV.forEach(([g, items]) => items.forEach(it => { if (CS_NAV[it[0]]) it[1] = CS_NAV[it[0]]; else if (CATS[it[0]]) it[1] = CATS[it[0]].name }));
+  CHECKS.forEach(c => { if (CS_CHECKS[c[0]]) { c[1] = CS_CHECKS[c[0]][0]; c[3] = CS_CHECKS[c[0]][1] } });
+  CS_TOUR.forEach(([h, p], i) => { if (TOUR[i]) { TOUR[i][1] = h; TOUR[i][2] = p } });
+  csNode(document.body);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') csNode(m.target); else m.addedNodes.forEach(csNode) } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
 // ---------- actions ----------
 const afterNote = list => {
   const r = list.filter(t => t.after === 'restart').length, s = list.filter(t => t.after === 'signout').length;
@@ -2196,14 +2912,13 @@ async function refreshStatus() {
   if (!S.B?.live) return;
   try { const s = await S.B.status(); S.on = s.on; S.scheme = s.scheme; save(); render() } catch (e) {}
 }
-function optimize() {
-  const list = pending();
-  if (!list.length) { toast('Every recommended tweak is already on.'); return }
+function optimize(list = pending(), title = 'Optimize this PC', lockedN = locked().length) {
+  if (!list.length) { toast(title === 'Optimize this PC' ? 'Every recommended tweak is already on.' : 'Everything in this profile is already on.'); return }
   const adm = list.some(t => needsAdmin(t, S.info));
-  const s = modal(`<h2>Optimize this PC</h2><p class="sub">${list.length} recommended tweaks are off. Untick any you want to skip.</p>
+  const s = modal(`<h2>${esc(title)}</h2><p class="sub">${list.length} tweak${list.length > 1 ? 's are' : ' is'} off. Untick any you want to skip.</p>
     <div class="mlist">${list.map(t => `<button data-pick="${t.id}"><span class="ck" role="checkbox" aria-checked="true">${ico('check')}</span><span>${esc(t.name)}</span><span class="tags">${needsAdmin(t, S.info) ? `<span class="tag">${ico('shield')}Admin</span>` : ''}${t.after === 'restart' ? `<span class="tag">${ico('restart')}Restart</span>` : ''}</span></button>`).join('')}</div>
     <div class="mlist" style="margin-top:10px"><button data-pick="restore"><span class="ck" role="checkbox" aria-checked="true">${ico('check')}</span><span>Create a Windows restore point first</span></button></div>
-    ${locked().length ? `<button class="btn sm" style="margin-top:12px" data-up="premium">${ico('spark')} ${locked().length} more recommended tweaks with Premium</button>` : ''}
+    ${lockedN ? `<button class="btn sm" style="margin-top:12px" data-up="premium">${ico('spark')} ${lockedN} more tweak${lockedN > 1 ? 's' : ''} with Premium</button>` : ''}
     <p class="note">${adm ? 'Windows asks for permission once for the system-level changes. ' : ''}The original value of every setting is saved, so each tweak can be undone.</p>
     <div class="acts"><button class="btn" data-a="no">Cancel</button><button class="btn pri" data-a="go">${ico('bolt')} Apply</button></div>`);
   s.addEventListener('click', async e => {
@@ -2316,8 +3031,32 @@ async function unboost() {
   log('game', `${b.name} closed: settings restored`);
   updGame();
 }
+// ---------- per-game stretched resolution ----------
+const resRule = exe => { const R = S.store.res.rules, k = Object.keys(R).find(k => k.toLowerCase() === String(exe).toLowerCase()); return k ? R[k] : null };
+async function resApply(exe, r) {
+  try {
+    const o = await S.B.setRes(r.w, r.h);
+    S.store.res.active = { exe, w: r.w, h: r.h }; save();
+    log('game', `${gameOf(exe).name}: screen set to ${r.w} x ${r.h}${o.stretched ? ' stretched' : ''}`);
+  } catch (e) { toast(`Could not switch to ${r.w} x ${r.h}: ${e.message}`, 1) }
+  updRes();
+}
+async function resRestore() {
+  const a = S.store.res.active; if (!a) return;
+  try { await S.B.restoreRes() } catch (e) {}
+  S.store.res.active = null; save();
+  log('game', 'Screen back to your normal resolution');
+  updRes();
+}
+async function resOnGame(g) {
+  if (S.store.res.active) await resRestore();
+  const r = g && unlocked('premium') ? resRule(g.exe) : null;
+  if (r) await resApply(g.exe, r);
+}
+const updRes = () => { const c = $('#rescard'); if (c) c.innerHTML = resCard() };
 function onGame(g) {
   const prev = S.game; S.game = g;
+  if (!S.resTry) resOnGame(g);
   if (prev && S.boosted) unboost();
   if (g && S.store.gm.on) boost(g);
   if (g?.path && !(g.path in S.icons)) { S.icons[g.path] = null; S.B.icon(g.path).then(v => { S.icons[g.path] = v; updGame() }) }
@@ -2386,6 +3125,10 @@ async function start(B) {
     const saved = await B.load();
     if (saved?.v === 1) S.store = { ...S.store, ...saved, gm: { ...S.store.gm, ...saved.gm } };
     S.store.plan = (S.store.license && await verifyKey(S.store.license)) || 'free';
+    if (S.store.plan !== 'free' && await isRevoked(S.store.license)) S.store.plan = 'free';
+    if (!S.store.res?.rules) S.store.res = { rules: {}, active: null };
+    if (S.store.lang === 'cs') applyCzech();
+    if (S.store.res.active) { try { await B.restoreRes() } catch (e) {} S.store.res.active = null }
     if (!unlocked(PRESETS[S.store.gm.preset]?.tier)) S.store.gm.preset = 'balanced';
     const infoP = B.info();
     await requireLogin();
@@ -2393,13 +3136,89 @@ async function start(B) {
     S.info = await infoP;
     render();
     B.agent(onData, (k, m) => { S.err = m; render() });
-    if (B.live) checkUpdate();
+    if (B.live) { checkUpdate(); checkRevoked(); setTimeout(autoClean, 60e3); setInterval(autoClean, 30 * 60e3) }
+    if (!S.store.tourDone && !S.store.hist.length && !Object.keys(S.store.tw).length && !window.VELOX_DEMO) setTimeout(() => startTour(0), 600);
+    { const seen = S.store.seenVer, existing = seen || S.store.hist.length || Object.keys(S.store.tw).length;
+      if (existing && seen !== APP_VERSION && !window.VELOX_DEMO) setTimeout(() => whatsNew(seen || '1.6'), 1000);
+      if (seen !== APP_VERSION) { S.store.seenVer = APP_VERSION; save() } }
+    if (B.live && S.info && !S.info.admin && !S.store.adminHide && !window.VELOX_DEMO) setTimeout(adminPrompt, 700);
     if (S.page === 'home' && S.store.nyHidden !== NY_YEAR && !window.VELOX_DEMO) setTimeout(confettiBurst, 400);
     B.games([...GAMES.map(g => g[0]), ...S.store.games]).catch(() => {});
     const st = await B.status(); S.on = st.on; S.scheme = st.scheme;
     render();
     scan(); loadStartup();
   } catch (e) { S.err = 'Velox could not start: ' + e.message; render() }
+}
+// ---------- first-run tour ----------
+const TOUR = [
+  ['spark', 'Welcome to Velox', 'Let\'s get your PC game-ready. This takes about a minute, and you can undo everything later.'],
+  ['bolt', 'Optimize in one click', 'Optimize now turns on the recommended tweaks. You see the list first and can untick anything. Every change is saved in Backups so it can be undone.'],
+  ['layers', 'Pick a profile', 'Profiles on the Home page set Velox up for what you do: Competitive FPS, low-latency input, streaming, privacy or a clean desktop.'],
+  ['pad', 'Game Mode works by itself', 'Velox spots your game when it starts, gives it priority and puts everything back when you quit. Nothing to click while you play.'],
+  ['gauge', 'See the difference', 'Run the System check now, then again after optimizing and a restart. Velox shows what improved.'],
+  ['search', 'Find anything', 'Press Ctrl+K to search all 350 tweaks and settings. Tray, start with Windows and automatic cleaning are in Settings.'],
+];
+function startTour(i = 0) {
+  if ($('#scrim') && i === 0) return setTimeout(() => startTour(0), 1200);
+  S.store.tourDone = 1; save();
+  const [ic, h, p] = TOUR[i], last = i === TOUR.length - 1;
+  const s = modal(`<div class="adm-ic">${ico(ic)}</div><h2>${esc(h)}</h2><p class="sub">${esc(p)}</p>
+    <div class="dots">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="acts"><button class="btn" data-a="${i ? 'back' : 'skip'}">${i ? 'Back' : 'Skip'}</button><button class="btn pri" data-a="${last ? 'go' : 'next'}">${last ? ico('bolt') + ' Optimize now' : 'Next'}</button></div>`);
+  s.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'skip') return closeModal();
+    if (a === 'back') return startTour(i - 1);
+    if (a === 'next') return startTour(i + 1);
+    if (a === 'go') { closeModal(); location.hash = 'home'; setTimeout(optimize, 250) }
+  });
+}
+// ---------- automatic cleaning (only while Velox runs) ----------
+async function autoClean() {
+  const ac = S.store.autoclean; if (!ac || ac.every === 'off' || !S.B?.live || S.autoCleaning) return;
+  const gap = ac.every === 'daily' ? 864e5 : 6048e5; if (ac.last && Date.now() - ac.last < gap) return;
+  if (S.game) return;   // never while a game runs
+  S.autoCleaning = true;
+  try {
+    const r = await S.B.clean(AUTO_CLEAN);
+    S.store.autoclean = { ...ac, last: Date.now(), freed: r.freed || 0 }; save();
+    log('clean', `Automatic cleaning freed ${fmtB(r.freed || 0)}`);
+    if (r.freed > 50e6) notify(`Velox cleaned ${fmtB(r.freed)} of temporary files.`);
+    S.junk = null; if (S.page === 'settings' || S.page === 'home') render();
+  } catch (e) {}
+  S.autoCleaning = false;
+}
+// "What's new" after an update. Shows the versions the user has not seen yet; the version chip opens the full list.
+function whatsNew(since) {
+  if ($('#scrim')) return setTimeout(() => whatsNew(since), 1500);
+  const list = CHANGELOG.filter(c => !since || newer(c.v, since));
+  if (!list.length) return;
+  const s = modal(`<div class="adm-ic">${ico('spark')}</div><h2>What's new in Velox ${esc(list[0].v)}</h2>
+    <div class="wn">${list.map(c => `<div class="wnv"><b>Version ${esc(c.v)}</b><ul>${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="acts"><button class="btn pri" data-a="ok">Got it</button></div>`);
+  s.addEventListener('click', e => { if (e.target.closest('[data-a="ok"]')) closeModal() });
+}
+// Shown at start when Velox runs without administrator rights.
+function adminPrompt() {
+  if ($('#scrim')) return setTimeout(adminPrompt, 1500);
+  const can = !!window.veloxHost?.restartAdmin;
+  const s = modal(`<div class="adm-ic">${ico('shield')}</div><h2>Run Velox as administrator</h2>
+    <p class="sub">It's better to open Velox as administrator. Many tweaks change system settings, and with admin rights they apply straight away, without a Windows prompt for each change.</p>
+    <label class="admchk"><input type="checkbox" id="adm-never"> Don't show this again</label>
+    <div class="acts"><button class="btn" data-a="later">Continue without</button>${can ? `<button class="btn pri" data-a="admin">${ico('shield')} Restart as admin</button>` : ''}</div>
+    ${can ? '' : '<p class="note">Right-click Velox and choose "Run as administrator" next time.</p>'}`);
+  s.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if ($('#adm-never')?.checked) { S.store.adminHide = 1; save() }
+    if (a === 'later') return closeModal();
+    const b = e.target.closest('button'); b.disabled = true; b.classList.add('busy');
+    try {
+      const r = await window.veloxHost.restartAdmin();
+      if (r.ok) { s.dataset.lock = 1; s.querySelector('.modal').innerHTML = `<h2>Restarting as administrator…</h2><p class="sub">Velox opens again in a moment.</p>`; return }
+      if (r.cancelled) { closeModal(); toast('Windows permission was declined. Velox keeps running normally.'); return }
+      s.querySelector('.modal').innerHTML = `<h2>Admin rights aren't available</h2><p class="sub">${esc(r.error || 'Velox could not restart as administrator.')}</p><div class="acts"><button class="btn pri" data-a="later">OK</button></div>`;
+    } catch (err) { closeModal(); toast('Could not restart: ' + err.message, 1) }
+  });
 }
 async function startLive() {
   S.mode = 'live';
@@ -2438,9 +3257,28 @@ async function verifyKey(key) {
     return ok ? (m[1].toUpperCase() === 'PRO' ? 'pro' : 'premium') : null;
   } catch (e) { return null }
 }
+// Leaked keys can be blocked: the shop's revoked.json lists SHA-256 hashes of key IDs. The list is cached, so a blocked key stays blocked offline.
+async function keyHash(key) {
+  const m = String(key || '').trim().toUpperCase().match(/^VELOX-(PREMIUM|PRO)-([0-9A-Z]{8})-/); if (!m || !crypto?.subtle) return null;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[2]));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const isRevoked = async key => { const h = await keyHash(key); return !!h && (S.store.revoked || []).includes(h) };
+async function checkRevoked() {
+  try {
+    const r = await fetch(SHOP_URL + 'revoked.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const d = await r.json(); if (!Array.isArray(d.ids)) return;
+    S.store.revoked = d.ids.filter(x => /^[0-9a-f]{64}$/.test(x)).slice(0, 5000); save();
+    if (S.store.license && S.store.plan !== 'free' && await isRevoked(S.store.license)) {
+      S.store.plan = 'free'; save(); render();
+      toast('This license key was blocked because it was shared publicly. Contact the shop if you bought it yourself.', 1);
+    }
+  } catch (e) {}
+}
 async function activate(key) {
   const plan = await verifyKey(key);
   if (!plan) { toast('That license key isn\'t valid. Check that you pasted all of it.', 1); return }
+  if (await isRevoked(key)) { toast('This license key was blocked because it was shared publicly.', 1); return }
   S.store.license = key.trim(); S.store.plan = plan; save();
   log('apply', `Activated ${TIERS[plan].name}`);
   closeModal(); render();
@@ -2454,7 +3292,98 @@ async function unlicense() {
 }
 
 // ---------- routing & events ----------
-const ROUTES = ['home', 'game-mode', 'cleaner', 'startup', 'backups', 'firmware', 'plans', ...Object.keys(CATS)];
+const ROUTES = ['home', 'game-mode', 'cleaner', 'startup', 'backups', 'firmware', 'plans', 'settings', ...Object.keys(CATS)];
+// ---------- global search: every tweak, page and setting ----------
+const PAGE_KEYS = {
+  home: 'dashboard overview performance score optimize stats cpu gpu ram',
+  backups: 'undo history restore point backup revert',
+  plans: 'license key premium pro upgrade buy price activate',
+  'game-mode': 'fps boost game priority presets games detect',
+  cleaner: 'junk temp files clean disk space cache free storage',
+  startup: 'startup apps boot autostart programs launch',
+  firmware: 'bios uefi xmp expo resizable bar secure boot firmware',
+};
+const CAT_KEYS = {
+  windows: 'system speed fps explorer windows update',
+  hardware: 'fps cpu gpu power performance boost',
+  input: 'mouse keyboard latency input lag delay display monitor',
+  network: 'ping latency lag internet wifi ethernet dns online',
+  privacy: 'telemetry tracking ads spying data background',
+  advanced: 'expert deep services security system',
+  apps: 'edge chrome firefox office onedrive browser nvidia telemetry',
+  explorer: 'file explorer taskbar start menu context right click dark mode lock screen',
+};
+const EXTRA = [
+  { name: 'Create restore point', sub: 'Backups', icon: 'shieldck', act: 'restore', keys: 'backup system restore safety' },
+  { name: 'Sign out', sub: 'Account', icon: 'user', act: 'signout', keys: 'log out logout account switch' },
+  { name: 'Activate a license key', sub: 'Plans', icon: 'lock', go: 'plans', keys: 'key premium pro unlock code' },
+];
+function searchIndex() {
+  const pages = NAV.flatMap(([g, items]) => items.map(([id, name, icon]) => ({ kind: 'page', name, sub: CATS[id] ? 'Tweak category' : g, icon, go: id, keys: (PAGE_KEYS[id] || '') + ' ' + (CAT_KEYS[id] || '') + ' ' + (CATS[id]?.blurb || '') })));
+  const acts = EXTRA.map(x => ({ kind: 'page', ...x }));
+  const tw = TWEAKS.map(t => ({ kind: 'tweak', t, name: t.name, sub: CATS[t.cat].name, icon: t.icon, keys: t.desc + ' ' + CATS[t.cat].name + ' ' + (CAT_KEYS[t.cat] || '') + ' ' + (t.tier || 'free') }));
+  return [...pages, ...acts, ...tw];
+}
+function searchFind(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return searchIndex().map(it => {
+    const n = it.name.toLowerCase(), all = n + ' ' + it.sub.toLowerCase() + ' ' + it.keys.toLowerCase();
+    // words must match the start of a word, so "ping" doesn't find "typing"
+    const at = (s, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s);
+    if (!words.every(w => at(all, w))) return null;
+    let s = words.reduce((a, w) => a + (n.startsWith(w) ? 8 : at(n, w) ? 5 : at(it.keys.toLowerCase().slice(0, 200), w) ? 2 : 1), 0) + (it.kind === 'page' ? 1 : 0);
+    return { it, s };
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 40).map(x => x.it);
+}
+function searchRow(it, i) {
+  let right = '';
+  if (it.kind === 'tweak') {
+    const t = it.t, open = unlocked(t.tier) || S.store.tw[t.id];
+    right = !open ? `${tierChip(t.tier)}${ico('lock')}` : S.on[t.id] ? '<span class="tag ok">On</span>' : '<span class="tag">Off</span>';
+  } else right = ico('arrow');
+  return `<button class="sr${i === S.sel ? ' sel' : ''}" data-sr="${i}"><span class="ic">${ico(it.icon)}</span><span class="tx"><b>${esc(it.name)}</b><small>${esc(it.sub)}</small></span><span class="rt">${right}</span></button>`;
+}
+function searchResults() {
+  const box = $('#gr'); if (!box) return;
+  const q = $('#gq').value.trim(), found = q ? searchFind(q) : searchIndex().filter(x => x.kind === 'page' && x.go && !CATS[x.go]).slice(0, 8);
+  S.hits = [...found.filter(x => x.kind === 'page'), ...found.filter(x => x.kind === 'tweak')];
+  S.sel = Math.min(S.sel || 0, Math.max(0, S.hits.length - 1));
+  const pages = S.hits.map((it, i) => [it, i]).filter(([it]) => it.kind === 'page'), tws = S.hits.map((it, i) => [it, i]).filter(([it]) => it.kind === 'tweak');
+  box.innerHTML = !S.hits.length ? `<div class="empty">Nothing found for "${esc(q)}". Try another word, like "mouse", "ping" or "telemetry".</div>` :
+    (pages.length ? `<div class="sgh">${q ? 'Pages & settings' : 'Go to'}</div>` + pages.map(([it, i]) => searchRow(it, i)).join('') : '') +
+    (tws.length ? `<div class="sgh">Tweaks <em>${tws.length}${tws.length === 40 ? '+' : ''}</em></div>` + tws.map(([it, i]) => searchRow(it, i)).join('') : '');
+  $('#gr .sel')?.scrollIntoView({ block: 'nearest' });
+}
+function openSearch() {
+  if ($('#gq')) return $('#gq').focus();
+  S.sel = 0;
+  const s = modal(`<label class="search gs">${ico('search')}<input id="gq" type="search" placeholder="Search all ${TWEAKS.length} tweaks, pages and settings" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></label><div class="sres" id="gr"></div>`);
+  s.querySelector('.modal').classList.add('pal');
+  $('#gq').focus(); searchResults();
+  s.addEventListener('click', e => { const b = e.target.closest('[data-sr]'); if (b) pickSearch(+b.dataset.sr) });
+  s.addEventListener('mousemove', e => { const b = e.target.closest('[data-sr]'); if (b && +b.dataset.sr !== S.sel) { $('#gr .sel')?.classList.remove('sel'); b.classList.add('sel'); S.sel = +b.dataset.sr } });
+}
+function pickSearch(i) {
+  const it = S.hits?.[i]; if (!it) return;
+  closeModal();
+  if (it.act) return ACT[it.act]?.();
+  const page = it.go || it.t.cat;
+  if (location.hash.slice(1) === page) route(); else location.hash = page;
+  if (it.t) setTimeout(() => {
+    const row = document.querySelector(`[data-tid="${it.t.id}"]`); if (!row) return;
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+  }, 120);
+}
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !$('#auth:not([hidden])')) { e.preventDefault(); openSearch(); return }
+  if (e.target.id !== 'gq' || !S.hits) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); S.sel = (S.sel + (e.key === 'ArrowDown' ? 1 : -1) + S.hits.length) % S.hits.length; searchResults() }
+  else if (e.key === 'Enter') { e.preventDefault(); pickSearch(S.sel) }
+});
+document.addEventListener('input', e => { if (e.target.id === 'gq') { S.sel = 0; searchResults() } });
+
 function route() {
   const h = location.hash.slice(1);
   S.page = ROUTES.includes(h) ? h : 'home'; S.q = '';
@@ -2464,6 +3393,9 @@ function route() {
   clearTimeout(route.t); route.t = setTimeout(() => v.classList.remove('enter'), 900);
 }
 const ACT = {
+  search: () => openSearch(),
+  whatsnew: () => whatsNew(),
+  tour: () => startTour(0),
   update: async () => {
     const v = S.update; if (!v) return;
     if (!window.veloxHost) { window.open(v.url, '_blank'); return }
@@ -2476,12 +3408,64 @@ const ACT = {
       s.querySelector('.modal').innerHTML = `<h2>Installing Velox ${esc(v.version)}…</h2><p class="sub">Velox closes now and opens again in a few seconds.</p><div class="step done">${ico('check')}Verified and ready</div>`;
     } catch (e) { delete s.dataset.lock; closeModal(); toast('Update failed: ' + e.message, 1) }
   },
+  'res-rm': el => { const exe = el.dataset.exe; delete S.store.res.rules[exe]; save(); if (S.store.res.active?.exe === exe) resRestore(); updRes(); toast(`${gameOf(exe).name} now uses your normal resolution.`) },
+  'res-try': async el => {
+    const exe = el.dataset.exe, r = S.store.res.rules[exe]; if (!r || S.resTry) return;
+    S.resTry = true; await resApply(exe, r);
+    if (!S.store.res.active) { S.resTry = false; return }
+    let n = 10; const s = modal(`<h2>Previewing ${r.w} x ${r.h}</h2><p class="sub">This is how ${esc(gameOf(exe).name)} will look. Your normal resolution comes back in <b id="rescount">${n}</b> seconds.</p><div class="acts"><button class="btn pri" data-a="back">Back to normal now</button></div>`);
+    const done = async () => { clearInterval(tm); closeModal(); await resRestore(); S.resTry = false; if (S.game) resOnGame(S.game) };
+    const tm = setInterval(() => { n--; const c = $('#rescount'); if (c) c.textContent = n; if (n <= 0) done() }, 1000);
+    s.addEventListener('click', e => { if (e.target.closest('[data-a="back"]')) done() });
+  },
   'ny-hide': () => { S.store.nyHidden = NY_YEAR; save(); render() },
   optimize, scan, clean, ping, unlicense, 'undo-all': undoAll, signout: () => signOut(),
   'auth-eye': () => { AUTH.show = !AUTH.show; document.querySelectorAll('#auth [data-pw]').forEach(i => i.type = AUTH.show ? 'text' : 'password') },
   restore: () => restorePoint(true), 'restore-list': () => restorePoint(false),
   'startup-refresh': () => { S.startup = null; render(); loadStartup() },
   'apply-cat': el => applyCat(el.dataset.cat),
+  'set-tray': async () => { if (!S.hostCfg) return; try { S.hostCfg = await window.veloxHost.setConfig({ ...S.hostCfg, tray: !S.hostCfg.tray }); toast(S.hostCfg.tray ? 'Velox keeps running in the tray when you close it.' : 'Closing the window now quits Velox.') } catch (e) { toast(e.message, 1) } render() },
+  'set-autostart': async () => { if (!S.hostCfg) return; try { S.hostCfg = await window.veloxHost.setConfig({ ...S.hostCfg, autostart: !S.hostCfg.autostart }); toast(S.hostCfg.autostart ? 'Velox starts with Windows, quietly in the tray.' : 'Velox no longer starts with Windows.') } catch (e) { toast(e.message, 1) } render() },
+  'set-lang': el => { const l = el.dataset.lang; if ((S.store.lang || 'en') === l) return; S.store.lang = l; S.B.save(S.store); setTimeout(() => location.reload(), 400) },
+  'set-clean': el => { S.store.autoclean = { ...(S.store.autoclean || {}), every: el.dataset.every }; save(); render(); autoClean() },
+  syscheck: async () => {
+    if (S.checking) return; S.checking = true; const up = () => { const c = $('#syscheck'); if (c) c.innerHTML = checkCard() }; up();
+    try {
+      // frame pacing: spread of frame times over ~3 s; the browser pauses frames while the window is hidden, so give up after 5 s
+      const pace = await Promise.race([new Promise(res => { const ts = []; const f = t => { ts.push(t); if (ts.length < 181) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]), m = d.reduce((a, b) => a + b, 0) / d.length; res(Math.sqrt(d.reduce((a, b) => a + (b - m) ** 2, 0) / d.length)) } }; requestAnimationFrame(f) }), new Promise(res => setTimeout(() => res(null), 5000))]);
+      const [sys, pings, st] = await Promise.all([S.B.syscheck(), S.B.ping().catch(() => []), S.startup ? Promise.resolve(S.startup) : S.B.startup().catch(() => null)]);
+      const best = pings.filter(p => p.avg > 0).map(p => p.avg);
+      const m = { pace, timer: sys.timer, procs: sys.procs, ram: sys.ram, cpu: S.now?.cpu ?? null, startup: st ? st.filter(x => x.on).length : null, ping: best.length ? Math.min(...best) : null };
+      S.store.checks = [...(S.store.checks || []).slice(0, 1), { at: new Date().toISOString(), m }]; save();
+      log('apply', 'System check done');
+    } catch (e) { toast('System check failed: ' + e.message, 1) }
+    S.checking = false; up();
+  },
+  export: async () => {
+    const on = TWEAKS.filter(t => S.on[t.id]).map(t => t.id);
+    const data = { app: 'Velox', kind: 'setup', v: APP_VERSION, at: new Date().toISOString(), tweaks: on, gm: S.store.gm, games: S.store.games, res: S.store.res.rules };
+    const txt = JSON.stringify(data, null, 2), name = `Velox-setup-${new Date().toISOString().slice(0, 10)}.json`;
+    if (S.B.live && S.D?.fs) {
+      try { await S.D.fs.writeFile('~/Documents/' + name, txt, 'utf8'); toast(`Saved ${on.length} tweaks to Documents\\${name}.`) } catch (e) { toast('Could not save the file: ' + e.message, 1) }
+    } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; a.click(); toast(`Downloaded ${name} with ${on.length} tweaks.`) }
+  },
+  import: () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = async () => {
+      const f = inp.files?.[0]; if (!f) return;
+      let d; try { d = JSON.parse(await f.text()) } catch (e) { return toast('That file is not a Velox setup.', 1) }
+      if (d?.app !== 'Velox' || !Array.isArray(d.tweaks)) return toast('That file is not a Velox setup.', 1);
+      if (Array.isArray(d.games)) { d.games.filter(g => typeof g === 'string' && /^[\w .+-]{2,60}$/.test(g)).forEach(g => { if (!S.store.games.includes(g)) S.store.games.push(g) }); S.B.games([...GAMES.map(g => g[0]), ...S.store.games]).catch(() => {}) }
+      if (d.gm && PRESETS[d.gm.preset]) S.store.gm.preset = unlocked(PRESETS[d.gm.preset].tier) ? d.gm.preset : S.store.gm.preset;
+      if (d.res && typeof d.res === 'object') Object.entries(d.res).forEach(([exe, r]) => { if (r && +r.w > 0 && +r.h > 0) S.store.res.rules[exe] = { w: +r.w, h: +r.h } });
+      save();
+      const list = d.tweaks.map(id => TWEAKS.find(t => t.id === id)).filter(t => t && !S.on[t.id]);
+      if (!list.length) { render(); return toast('Everything in that setup is already on.') }
+      optimize(list.filter(t => unlocked(t.tier)), `Import setup (${list.length} tweaks)`, list.filter(t => !unlocked(t.tier)).length);
+    };
+    inp.click();
+  },
+  profile: el => { const k = el.dataset.p, all = profileTweaks(k), off = all.filter(t => !S.on[t.id]); optimize(off.filter(t => unlocked(t.tier)), PROFILES[k].name, off.filter(t => !unlocked(t.tier)).length) },
   'gm-toggle': () => { const gm = S.store.gm; gm.on = !gm.on; save(); if (!gm.on) unboost(); else if (S.game) boost(S.game); render(); toast(`Game Mode is ${gm.on ? 'on' : 'off'}.`) },
   'gm-config': () => {
     const go = () => { const p = $('#presets'); if (!p) return; p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash') };
@@ -2525,6 +3509,16 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; $('#twl').innerHTML = twList(S.page) } });
 document.addEventListener('submit', e => {
   if (e.target.id === 'authf') { e.preventDefault(); submitAuth(e.target); return }
+  if (e.target.id === 'resf') {
+    e.preventDefault();
+    if (!unlocked('premium')) return upgrade('premium');
+    const exe = $('#res-game').value, [w, h] = $('#res-mode').value.split('x').map(Number);
+    if (!exe || !w || !h) return;
+    S.store.res.rules[exe] = { w, h }; save(); updRes();
+    toast(`${gameOf(exe).name} will run at ${w} x ${h} stretched.`);
+    if (S.game && S.game.exe.toLowerCase() === exe.toLowerCase()) resOnGame(S.game);
+    return;
+  }
   if (e.target.matches('[data-keyform]')) { e.preventDefault(); const v = e.target.querySelector('input').value; if (v.trim()) activate(v); return }
   if (e.target.id !== 'addg') return;
   e.preventDefault();
