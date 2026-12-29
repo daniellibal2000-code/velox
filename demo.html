@@ -310,6 +310,11 @@ body.authing .app{visibility:hidden}
 .link:hover{text-decoration:underline}
 .me .so{flex:none;width:30px;height:30px}
 @media (max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}.auth-art{display:none}}
+.banner.ny{background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,59,92,.12));border-color:rgba(255,209,102,.38)}
+.banner.ny svg.i{color:#ffd166}
+.banner.ny b{color:#fff}
+.banner.ny .ibtn{margin-left:auto}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 /* motion: hover and page animations (all off under prefers-reduced-motion) */
 :root{--ease:cubic-bezier(.22,.9,.28,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 .btn,.ibtn,.nv,.card,.tw,.preset,.seg button,.sw,.sw::after,.ck,.chip,.lockbtn,.eye,.link,.inp,.mlist button,.games .chip{transition:transform .28s var(--ease),background-color .22s var(--ease),border-color .22s var(--ease),color .22s var(--ease),box-shadow .3s var(--ease),opacity .22s var(--ease)}
@@ -403,7 +408,7 @@ body.authing .app{visibility:hidden}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><span id="logo"></span><b>VELOX</b><span class="ver">v1.0</span></div>
+    <div class="brand"><span id="logo"></span><b>VELOX</b><span class="ver">v1.1</span></div>
     <nav id="nav" aria-label="Sections"></nav>
     <div class="me" id="me"></div>
   </aside>
@@ -1066,7 +1071,13 @@ const IC = {
   restart: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5',
 };
 const ico = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n] || IC.info}"/></svg>`;
-const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#16171d"/><path d="M8 11h7.2L20 23.5 24.8 11H32l-9.2 19h-5.6z" fill="url(#lg)"/><path d="M24.8 11H32l-2.2 4.6h-7z" fill="#fff" opacity=".9"/></svg>`;
+// Seasons: Christmas (1–26 Dec, Santa hat), New Year (27 Dec – 6 Jan, party hat, card and confetti).
+const SEASON = (d => { const m = d.getMonth(), day = d.getDate(); return m === 11 && day <= 26 ? 'xmas' : (m === 11 || (m === 0 && day <= 6)) ? 'newyear' : '' })(new Date());
+const NY_YEAR = (d => d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear())(new Date());
+const XMAS = SEASON === 'xmas';
+const PARTY = '<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f2a325"/></linearGradient></defs><path d="M6.8 10.6 L12.5 .8 L19.2 9.6 Z" fill="url(#pg)"/><path d="M8.2 8.15 L17.5 7.4 L16.7 6.3 L9 6.9 Z" fill="#ff3b5c"/><path d="M9.9 5.2 L15.5 4.8 L14.8 3.8 L10.6 4.1 Z" fill="#ff3b5c"/><path d="M6.8 10.6 L19.2 9.6" stroke="#c97c12" stroke-width="1" stroke-linecap="round"/><circle cx="12.5" cy="1.2" r="1.9" fill="#fff"/><path d="M30.5 1.8l.7 1.4 1.4.7-1.4.7-.7 1.4-.7-1.4-1.4-.7 1.4-.7z" fill="#ffd166"/><path d="M35 6.2l.45.9.9.45-.9.45-.45.9-.45-.9-.9-.45.9-.45z" fill="#fff"/><path d="M26.6 4.4l.35.7.7.35-.7.35-.35.7-.35-.7-.7-.35.7-.35z" fill="#ffd166" opacity=".8"/>';
+const HAT = '<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0283f"/><stop offset="1" stop-color="#b3112a"/></linearGradient></defs><path d="M6.6 9.6 C8 5.2 12.2 1.6 17.4 1.4 C21 1.3 24.6 2.6 26.2 5.4 C24.4 4.9 22.6 5 21.4 6 C20 7.2 19.4 8.4 18.8 9.6 Z" fill="url(#hg)"/><path d="M10.5 7.4 C12.4 4.6 15.4 3 18.4 2.9" fill="none" stroke="#ff8a8a" stroke-width=".7" stroke-linecap="round" opacity=".55"/><rect x="5.2" y="8.6" width="15.2" height="3.8" rx="1.9" fill="#fff"/><rect x="5.2" y="11.1" width="15.2" height="1.3" rx=".65" fill="#dfe5ef"/><circle cx="26.6" cy="6.4" r="2.3" fill="#fff"/><circle cx="27.2" cy="7" r="1.2" fill="#e3e8f0"/>';
+const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#16171d"/><path d="M8 11h7.2L20 23.5 24.8 11H32l-9.2 19h-5.6z" fill="url(#lg)"/><path d="M24.8 11H32l-2.2 4.6h-7z" fill="#fff" opacity=".9"/>${XMAS ? HAT : SEASON === 'newyear' ? PARTY : ''}</svg>`;
 
 // ---------- tweak catalogue ----------
 // reg ops: [key, value name, type (D = DWord, S = String), value when applied, Windows default when the value is missing (null = not set)]
@@ -1404,12 +1415,17 @@ const TWEAKS = [
     reg: [['HKCU\\Control Panel\\International\\User Profile', 'HttpAcceptLanguageOptOut', 'D', 1, null]] },
 ];
 // ---------- plans ----------
+// Bump APP_VERSION for each release: build-site.ps1 writes it to the site's version.json, and older installs then show an update banner.
+const APP_VERSION = '1.1';
+const APP_NOTES = 'New Year edition, plus English dates on the BIOS page.';
+const SHOP_URL = 'https://daniellibal2000-code.github.io/velox/';
+const kcPrice = n => n ? n.toLocaleString('cs-CZ') + ' Kč' : '0 Kč';
 // Public half of the license signing key (license/keygen.ps1 holds the private half). Safe to ship.
 const LICENSE_PUB = 'BJxqXLYKfn20NuYzrF_DiGhFYIQhwzA7liymYyqry32-pGUajibjjVsvzaqn220KDdLe0cc0X53u0uCvwp_eJmE';
 const TIERS = {
   free: { name: 'Free', price: 0, rank: 0 },
-  premium: { name: 'Premium', price: 10, rank: 1 },
-  pro: { name: 'Premium Pro', price: 25, rank: 2 },
+  premium: { name: 'Premium', price: 249, rank: 1 },
+  pro: { name: 'Premium Pro', price: 599, rank: 2 },
 };
 const TIER_OF = { hags: 'premium', throttle: 'premium', mmcss: 'premium', parking: 'premium', usb: 'premium', nagle: 'premium', netthrottle: 'premium', dosvc: 'premium', fgboost: 'pro', aspm: 'pro' };
 TWEAKS.forEach(t => { t.tier = t.tier || TIER_OF[t.id] || 'free' });
@@ -1677,7 +1693,7 @@ const GB = 1073741824;
 const fmtB = b => b >= GB ? (b / GB).toFixed(b >= 10 * GB ? 1 : 2) + ' GB' : b >= 1048576 ? Math.round(b / 1048576) + ' MB' : b > 0 ? Math.max(1, Math.round(b / 1024)) + ' KB' : '0 MB';
 const fmtRate = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB/s' : Math.round((b || 0) / 1024) + ' KB/s';
 const fmtUp = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m` };
-const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
+const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) };
 const tint = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `linear-gradient(150deg,hsl(${h} 70% 52%),hsl(${(h + 30) % 360} 60% 30%))` };
 const cleanName = s => String(s || '').replace(/\(R\)|\(TM\)|™|®/g, '').replace(/\s+\d+-Core Processor/, '').replace(/\s+/g, ' ').trim();
 const gameOf = exe => { const g = GAMES.find(x => x[0].toLowerCase() === String(exe).toLowerCase()); return g ? { name: g[1], pub: g[2] } : { name: exe, pub: 'Custom game' } };
@@ -1823,11 +1839,13 @@ function quickWins() {
   return `<div class="kv">${p.map(t => `<div style="gap:12px"><div class="tx" style="flex:1;min-width:0"><b style="font-weight:500;white-space:normal">${esc(t.name)}</b></div>${swHtml(t)}</div>`).join('')}</div>`;
 }
 const swHtml = t => `<span class="swrap"><button class="sw${S.busy.has(t.id) ? ' busy' : ''}" role="switch" aria-checked="${!!S.on[t.id]}" aria-label="${esc(t.name)}" data-tw="${t.id}"></button></span>`;
+const nyCard = () => SEASON !== 'newyear' || S.store.nyHidden === NY_YEAR ? '' :
+  `<div class="banner ny"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 4.6L18.5 8l-4.7 1.4L12 14l-1.8-4.6L5.5 8l4.7-1.4zM19 14l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM5 15l.7 1.6 1.6.7-1.6.7L5 19.6l-.7-1.6-1.6-.7 1.6-.7z"/></svg><span><b>Happy New Year ${NY_YEAR}!</b> Thanks for using Velox. Here's to higher FPS and lower ping in ${NY_YEAR}.</span><button class="ibtn" data-act="ny-hide" aria-label="Close">${ico('x')}</button></div>`;
 function pageHome() {
   const sc = score(), left = pending().length, junk = S.junk ? Object.values(S.junk).reduce((a, b) => a + b, 0) : null;
   const rp = S.store.restore, circ = 2 * Math.PI * 27;
   const u = S.user?.name || S.info?.user || 'Player';
-  return `<div class="top"><div><h1>Welcome back, ${esc(u)}</h1><p>${left ? `Your PC scores ${sc}. ${left} recommended tweak${left > 1 ? 's are' : ' is'} waiting.` : `Your PC scores ${sc}. Every recommended tweak is on.`}</p></div>
+  return nyCard() + `<div class="top"><div><h1>Welcome back, ${esc(u)}</h1><p>${left ? `Your PC scores ${sc}. ${left} recommended tweak${left > 1 ? 's are' : ' is'} waiting.` : `Your PC scores ${sc}. Every recommended tweak is on.`}</p></div>
     <div class="acts"><button class="btn" data-act="restore">${ico('shieldck')} Create restore point</button><button class="btn pri" data-act="optimize">${ico('bolt')} Optimize now</button></div></div>
   <div class="grid">
     <div class="card tile"><div class="tt"><div class="ic">${ico('gauge')}</div><h3>Performance score</h3></div>
@@ -1952,7 +1970,7 @@ function pageFirmware() {
   const ddr = r.type === 34 ? 'DDR5' : r.type === 26 ? 'DDR4' : 'memory';
   const checks = [
     [slow ? 'warn' : 'ok', 'mem', `Memory at ${r.speed || '?'} MT/s`, slow ? `Your ${ddr} is rated for ${r.rated} MT/s. Turn on XMP, EXPO or DOCP in the BIOS memory settings to get the speed you paid for. This is often the biggest free FPS gain.` : `Running at its rated speed${r.rated ? ` of ${r.rated} MT/s` : ''}. ${r.sticks} module${r.sticks > 1 ? 's' : ''}${r.maker ? ' from ' + r.maker : ''}.`],
-    [age > 18 ? 'warn' : 'ok', 'chip', `BIOS ${i.board.bios} from ${new Date(i.board.date).toLocaleDateString([], { month: 'short', year: 'numeric' })}`, age > 18 ? `Over ${Math.floor(age / 12) || 1} year old. Check ${i.board.maker}'s support page for the ${i.board.model}: newer BIOS versions often improve memory stability and CPU boost.` : `Recent firmware for your ${i.board.maker} ${i.board.model}.`],
+    [age > 18 ? 'warn' : 'ok', 'chip', `BIOS ${i.board.bios} from ${new Date(i.board.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`, age > 18 ? `Over ${Math.floor(age / 12) || 1} year old. Check ${i.board.maker}'s support page for the ${i.board.model}: newer BIOS versions often improve memory stability and CPU boost.` : `Recent firmware for your ${i.board.maker} ${i.board.model}.`],
     [i.fw === 'UEFI' ? 'ok' : 'warn', 'shield', i.fw === 'UEFI' ? 'Booting in UEFI mode' : 'Booting in legacy mode', i.fw === 'UEFI' ? 'Required for Resizable BAR and Secure Boot.' : 'Resizable BAR and Secure Boot need UEFI mode with CSM turned off.'],
     [i.secureBoot ? 'ok' : 'warn', 'lock', `Secure Boot ${i.secureBoot ? 'on' : 'off'}`, i.secureBoot ? 'Some anti-cheat systems (for example in VALORANT and Battlefield) require it.' : 'Some anti-cheat systems require Secure Boot. Turn it on in the BIOS boot settings.'],
     [i.cpu.virt ? 'ok' : 'mu', 'cpu', `Virtualization ${i.cpu.virt ? 'on' : 'off'}`, i.cpu.virt ? 'Needed for WSL, Android apps and some anti-cheat. Leave it on.' : 'Only needed for WSL, emulators and some anti-cheat. Turn on SVM or VT-x in the BIOS if you use them.'],
@@ -1977,7 +1995,7 @@ function pagePlans() {
       const n = TWEAKS.filter(t => rank(t.tier) <= p.rank).length, mine = id === cur, below = p.rank < rank(cur);
       return `<div class="card plan${id === 'premium' ? ' pop glow' : ''}${id === 'pro' ? ' pro' : ''}">
         <div class="ch"><h2>${p.name}</h2><div class="r">${id === 'premium' ? '<span class="chip acc">Most popular</span>' : mine ? '<span class="chip ok">Your plan</span>' : ''}</div></div>
-        <div class="price"><span class="num">$${p.price}</span><small>${p.price ? 'one-time' : 'forever'}</small></div>
+        <div class="price"><span class="num">${kcPrice(p.price)}</span><small>${p.price ? 'one-time' : 'forever'}</small></div>
         <div class="sub">${n} tweaks included</div>
         <ul>${PLAN_FEATS[id].map(f => `<li>${ico('check')}${f}</li>`).join('')}</ul>
         ${mine ? '<button class="btn" disabled>Current plan</button>' : below ? '<button class="btn" disabled>Included</button>' : `<button class="btn ${id === 'premium' ? 'pri' : ''}" data-up="${id}">Get ${p.name}</button>`}
@@ -1995,14 +2013,14 @@ function licenseCard() {
 }
 function upgrade(tier) {
   const p = TIERS[tier] || TIERS.premium, gain = TWEAKS.filter(t => rank(t.tier) <= p.rank && !unlocked(t.tier));
-  const s = modal(`<h2>Unlock ${p.name}</h2><p class="sub">$${p.price} one-time. Adds ${gain.length} tweaks${tier === 'pro' ? ' and the Extreme Game Mode preset' : ' and the Performance Game Mode preset'}.</p>
+  const s = modal(`<h2>Unlock ${p.name}</h2><p class="sub">${kcPrice(p.price)} one-time (or the same in €, $, £ on the website). Adds ${gain.length} tweaks${tier === 'pro' ? ' and the Extreme Game Mode preset' : ' and the Performance Game Mode preset'}.</p>
     <div class="mlist">${gain.slice(0, 7).map(t => `<button tabindex="-1">${ico(t.icon)}<span>${esc(t.name)}</span><span class="tags">${tierChip(t.tier)}</span></button>`).join('')}${gain.length > 7 ? `<button tabindex="-1" class="sub">and ${gain.length - 7} more</button>` : ''}</div>
     <p class="note">Have a key already?</p>${keyForm('key-modal')}
-    <div class="acts"><button class="btn" data-a="no">Not now</button><button class="btn pri" data-a="buy">${ico('spark')} Get ${p.name} · $${p.price}</button></div>`);
+    <div class="acts"><button class="btn" data-a="no">Not now</button><a class="btn pri" href="${SHOP_URL}#pricing" target="_blank" rel="noopener" data-a="buy">${ico('spark')} Get ${p.name} · ${kcPrice(p.price)}</a></div>`);
   s.addEventListener('click', e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'no') closeModal();
-    if (a === 'buy') s.querySelector('.modal').innerHTML = `<h2>Checkout isn't open yet</h2><p class="sub">Payments for Velox aren't set up in this version, so ${p.name} can't be bought here yet. Your free plan keeps working as it is. If you already have a license key, enter it here.</p>${keyForm('key-modal')}<div class="acts"><button class="btn pri" data-a="no">Got it</button></div>`;
+    if (a === 'buy') setTimeout(() => { s.querySelector('.modal').innerHTML = `<h2>Finish in your browser</h2><p class="sub">The Velox shop opened in your browser. Pay with the QR code there; your license key arrives by email. Paste it here when you have it.</p>${keyForm('key-modal')}<div class="acts"><button class="btn" data-a="no">Close</button></div>` }, 50);
   });
 }
 
@@ -2016,7 +2034,8 @@ function pageGate() {
 }
 function banner() {
   if (window.VELOX_DEMO) return '';
-  if (S.mode !== 'sim') return S.err ? `<div class="banner warn">${ico('alert')}<span>${esc(S.err)}</span></div>` : '';
+  const up = S.update ? `<div class="banner">${ico('spark')}<span>Velox ${esc(S.update.version)} is out.${S.update.notes ? ' ' + esc(S.update.notes) : ''}</span><a class="btn sm pri" href="${esc(S.update.url)}" target="_blank" rel="noopener">Download update</a></div>` : '';
+  if (S.mode !== 'sim') return up + (S.err ? `<div class="banner warn">${ico('alert')}<span>${esc(S.err)}</span></div>` : '');
   const st = S.install;
   const btn = st === 'available' ? '<button class="btn sm pri" data-act="install">Install as app</button>' : st === 'installed' && S.D?.install?.open ? '<button class="btn sm pri" data-act="open-app">Open app</button>' : '';
   return `<div class="banner">${ico('info')}<span>Preview with sample data. ${st === 'available' || st === 'installed' ? 'Install Velox as a desktop app to read and tune this PC.' : 'Open this page in the Claude desktop app to install Velox and tune your PC.'}</span>${btn}</div>`;
@@ -2327,6 +2346,32 @@ function drawIcon() {
   x.restore();
   return c.toDataURL('image/png');
 }
+// ---------- New Year confetti: one burst when the app opens during the New Year days ----------
+function confettiBurst() {
+  if (SEASON !== 'newyear' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'); cv.className = 'confetti'; document.body.append(cv);
+  const dpr = devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  const g = cv.getContext('2d'), cols = ['#ff3b5c', '#ff7a59', '#ffd166', '#ffffff', '#ff8fb1'];
+  const bits = Array.from({ length: 160 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .35, vx: (Math.random() - .5) * 18, vy: -6 - Math.random() * 14, r: Math.random() * 6, s: 6 + Math.random() * 8, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  const step = now => {
+    const dt = (now - t0) / 1000; g.clearRect(0, 0, cv.width, cv.height);
+    for (const b of bits) { b.vy += .45; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += .12;
+      g.save(); g.globalAlpha = Math.max(0, 1 - dt / 3); g.translate(b.x * dpr, b.y * dpr); g.rotate(b.r); g.scale(1, Math.cos(b.r * 2)); g.fillStyle = b.c; g.fillRect(-b.s * dpr / 2, -b.s * dpr / 4, b.s * dpr, b.s * dpr / 2); g.restore() }
+    if (dt < 3) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
+}
+// ---------- update check: the shop's version.json says which version is current ----------
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
+async function checkUpdate() {
+  try {
+    const v = await (await fetch(SHOP_URL + 'version.json', { cache: 'no-store' })).json();
+    if (!/^\d+(\.\d+){0,3}$/.test(v.version) || !newer(v.version, APP_VERSION)) return;
+    S.update = { version: v.version, notes: String(v.notes || '').slice(0, 140), url: String(v.url || '').startsWith(SHOP_URL) ? v.url : SHOP_URL };
+    render();
+  } catch (e) {}
+}
 async function start(B) {
   S.B = B;
   try {
@@ -2341,6 +2386,8 @@ async function start(B) {
     S.info = await infoP;
     render();
     B.agent(onData, (k, m) => { S.err = m; render() });
+    if (B.live) checkUpdate();
+    if (S.page === 'home' && S.store.nyHidden !== NY_YEAR && !window.VELOX_DEMO) setTimeout(confettiBurst, 400);
     B.games([...GAMES.map(g => g[0]), ...S.store.games]).catch(() => {});
     const st = await B.status(); S.on = st.on; S.scheme = st.scheme;
     render();
@@ -2410,6 +2457,7 @@ function route() {
   clearTimeout(route.t); route.t = setTimeout(() => v.classList.remove('enter'), 900);
 }
 const ACT = {
+  'ny-hide': () => { S.store.nyHidden = NY_YEAR; save(); render() },
   optimize, scan, clean, ping, unlicense, 'undo-all': undoAll, signout: () => signOut(),
   'auth-eye': () => { AUTH.show = !AUTH.show; document.querySelectorAll('#auth [data-pw]').forEach(i => i.type = AUTH.show ? 'text' : 'password') },
   restore: () => restorePoint(true), 'restore-list': () => restorePoint(false),
