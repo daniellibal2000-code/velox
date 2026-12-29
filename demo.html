@@ -310,6 +310,11 @@ body.authing .app{visibility:hidden}
 .link:hover{text-decoration:underline}
 .me .so{flex:none;width:30px;height:30px}
 @media (max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}.auth-art{display:none}}
+.updbtn{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 12px;margin:0 0 6px;border-radius:11px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;animation:verpulse 2s ease-in-out infinite;transition:background-color .2s,transform .28s var(--ease)}
+.updbtn em{margin-left:auto;font-style:normal;font-size:12px;background:rgba(255,255,255,.2);border-radius:20px;padding:1px 8px}
+.updbtn:hover{background:#ff5270;transform:translateY(-1px)}
+@media (max-width:900px) and (min-width:641px){.updbtn{width:48px;justify-content:center;padding:0}.updbtn span,.updbtn em{display:none}}
+@keyframes verpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,92,.5)}50%{box-shadow:0 0 0 6px rgba(255,59,92,0)}}
 .banner.ny{background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,59,92,.12));border-color:rgba(255,209,102,.38)}
 .banner.ny svg.i{color:#ffd166}
 .banner.ny b{color:#fff}
@@ -408,7 +413,7 @@ body.authing .app{visibility:hidden}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><span id="logo"></span><b>VELOX</b><span class="ver">v1.1</span></div>
+    <div class="brand"><span id="logo"></span><b>VELOX</b><span class="ver" id="ver">v1.2</span></div>
     <nav id="nav" aria-label="Sections"></nav>
     <div class="me" id="me"></div>
   </aside>
@@ -1416,8 +1421,8 @@ const TWEAKS = [
 ];
 // ---------- plans ----------
 // Bump APP_VERSION for each release: build-site.ps1 writes it to the site's version.json, and older installs then show an update banner.
-const APP_VERSION = '1.1';
-const APP_NOTES = 'New Year edition, plus English dates on the BIOS page.';
+const APP_VERSION = '1.2';
+const APP_NOTES = 'One-click updates, New Year edition and English dates on the BIOS page.';
 const SHOP_URL = 'https://daniellibal2000-code.github.io/velox/';
 const kcPrice = n => n ? n.toLocaleString('cs-CZ') + ' Kč' : '0 Kč';
 // Public half of the license signing key (license/keygen.ps1 holds the private half). Safe to ship.
@@ -1728,9 +1733,9 @@ function modal(html) {
   return s;
 }
 const closeModal = () => $('#scrim')?.remove();
-function ask(title, body, yes, danger) {
+function ask(title, body, yes, no = 'Cancel') {
   return new Promise(res => {
-    const s = modal(`<h2>${esc(title)}</h2><p class="sub">${esc(body)}</p><div class="acts"><button class="btn" data-a="no">Cancel</button><button class="btn pri" data-a="yes">${esc(yes)}</button></div>`);
+    const s = modal(`<h2>${esc(title)}</h2><p class="sub">${esc(body)}</p><div class="acts"><button class="btn" data-a="no">${esc(no)}</button><button class="btn pri" data-a="yes">${esc(yes)}</button></div>`);
     s.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a) { closeModal(); res(a === 'yes') } });
   });
 }
@@ -1758,7 +1763,7 @@ const NAV = [
   ['Optimize', [['windows', 'Windows', 'win'], ['hardware', 'Hardware', 'cpu'], ['input', 'Input & display', 'mouse'], ['network', 'Network', 'net'], ['privacy', 'Privacy', 'lock'], ['firmware', 'BIOS & firmware', 'chip']]],
 ];
 function renderNav() {
-  $('#nav').innerHTML = NAV.map(([g, items]) => `<div class="navg">${g}</div>` + items.map(([id, name, ic]) => {
+  $('#nav').innerHTML = (S.update ? `<button class="updbtn" data-act="update" title="Velox ${esc(S.update.version)} is out">${ico('spark')}<span>New update available</span></button>` : '') + NAV.map(([g, items]) => `<div class="navg">${g}</div>` + items.map(([id, name, ic]) => {
     let extra = '';
     if (CATS[id]) { const l = TWEAKS.filter(t => t.cat === id), n = l.filter(t => S.on[t.id]).length; extra = `<em class="cnt num">${n}/${l.length}</em>` }
     if (id === 'plans' && S.store.plan !== 'pro') extra = '<em class="cnt up">Upgrade</em>';
@@ -1766,6 +1771,8 @@ function renderNav() {
     const hot = id === 'game-mode' && S.store.gm.on ? ' hot' : '';
     return `<a class="nv${S.page === id ? ' on' : ''}${hot}" href="#${id}" title="${name}">${ico(ic)}<span>${name}</span>${extra}</a>`;
   }).join('')).join('');
+  const v = $('#ver');
+  if (v) v.textContent = 'v' + APP_VERSION;
   const u = S.user?.name || S.info?.user || 'Player';
   $('#me').innerHTML = `<div class="av">${esc(u[0].toUpperCase())}</div><div style="flex:1"><b>${esc(u)}</b><small>${TIERS[S.store.plan].name} plan${S.mode === 'live' ? '' : ' · preview'}</small></div>${S.user && !window.VELOX_DEMO ? `<button class="ibtn so" data-act="signout" aria-label="Sign out" title="Sign out">${ico('power')}</button>` : ''}`;
 }
@@ -2034,7 +2041,7 @@ function pageGate() {
 }
 function banner() {
   if (window.VELOX_DEMO) return '';
-  const up = S.update ? `<div class="banner">${ico('spark')}<span>Velox ${esc(S.update.version)} is out.${S.update.notes ? ' ' + esc(S.update.notes) : ''}</span><a class="btn sm pri" href="${esc(S.update.url)}" target="_blank" rel="noopener">Download update</a></div>` : '';
+  const up = S.update ? `<div class="banner">${ico('spark')}<span>Velox ${esc(S.update.version)} is out.${S.update.notes ? ' ' + esc(S.update.notes) : ''}</span>${window.veloxHost ? '<button class="btn sm pri" data-act="update">Update now</button>' : `<a class="btn sm pri" href="${esc(S.update.url)}" target="_blank" rel="noopener">Download update</a>`}</div>` : '';
   if (S.mode !== 'sim') return up + (S.err ? `<div class="banner warn">${ico('alert')}<span>${esc(S.err)}</span></div>` : '');
   const st = S.install;
   const btn = st === 'available' ? '<button class="btn sm pri" data-act="install">Install as app</button>' : st === 'installed' && S.D?.install?.open ? '<button class="btn sm pri" data-act="open-app">Open app</button>' : '';
@@ -2457,6 +2464,18 @@ function route() {
   clearTimeout(route.t); route.t = setTimeout(() => v.classList.remove('enter'), 900);
 }
 const ACT = {
+  update: async () => {
+    const v = S.update; if (!v) return;
+    if (!window.veloxHost) { window.open(v.url, '_blank'); return }
+    if (!await ask(`Update to Velox ${v.version}?`, `${v.notes ? v.notes + ' ' : ''}Velox will close, install the update and open again by itself. Your settings, tweaks and license key stay as they are.`, 'Yes, update', 'No')) return;
+    const s = modal(`<h2>Updating Velox…</h2><p class="sub">Downloading version ${esc(v.version)} and checking that it's genuine.</p><div class="step"><span class="sp"></span>Downloading and verifying</div>`);
+    s.dataset.lock = 1;
+    try {
+      const r = await window.veloxHost.update();
+      if (!r.ok) throw new Error(r.error || 'Update failed');
+      s.querySelector('.modal').innerHTML = `<h2>Installing Velox ${esc(v.version)}…</h2><p class="sub">Velox closes now and opens again in a few seconds.</p><div class="step done">${ico('check')}Verified and ready</div>`;
+    } catch (e) { delete s.dataset.lock; closeModal(); toast('Update failed: ' + e.message, 1) }
+  },
   'ny-hide': () => { S.store.nyHidden = NY_YEAR; save(); render() },
   optimize, scan, clean, ping, unlicense, 'undo-all': undoAll, signout: () => signOut(),
   'auth-eye': () => { AUTH.show = !AUTH.show; document.querySelectorAll('#auth [data-pw]').forEach(i => i.type = AUTH.show ? 'text' : 'password') },
