@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Velox PC optimizer</title>
-<meta name="claude:search" content="Velox is a Windows PC optimization app for gamers. A dark dashboard shows live CPU, GPU and RAM graphs, a Game Mode that detects and boosts games, over 350 one-click reversible Windows, hardware, input latency, ping and privacy tweaks split into Free, Premium and Premium Pro plans, a junk file cleaner, a startup app manager, restore points and BIOS checks. Installed as a desktop app it reads and tunes the real PC; in a browser it shows sample data. Similar to FPS boosters and tweaking utilities.">
+<meta name="claude:search" content="Velox is a Windows PC optimization app for gamers. A dark dashboard shows live CPU, GPU and RAM graphs, a Game Mode that detects and boosts games, over 330 one-click reversible Windows, hardware, input latency, ping and privacy tweaks split into Free, Premium and Premium Pro plans, a junk file cleaner, a startup app manager, restore points and BIOS checks. Installed as a desktop app it reads and tunes the real PC; in a browser it shows sample data. Similar to FPS boosters and tweaking utilities.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Unbounded:wght@800&display=swap">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
@@ -452,6 +452,8 @@ kbd{font:600 11px/1 inherit;font-family:inherit;color:var(--dim);border:1px soli
   .lat div{grid-template-columns:80px minmax(0,1fr) 92px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* light mode: no animation work while a game is in front */
+.lite *,.lite *::before,.lite *::after{animation-play-state:paused!important;transition:none!important}
 
 #mlogo svg{width:24px;height:24px;display:block}
 #logo{display:block;width:30px;height:30px}
@@ -498,11 +500,18 @@ function Is-Denied($e) {
 function Fail($e) { @{ ok = $false; denied = (Is-Denied $e); err = "$($e.Exception.Message)" } }
 
 # ---------- registry ----------
+$MySid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+# Set in the elevated helper: whose settings "HKCU" means. On a standard account Windows runs the helper as the
+# administrator who typed the password, so its own HKCU would be the wrong person's.
+$UserSid = ''
 function Split-Key([string]$k) {
   $hive, $sub = $k -split '\\', 2
   if ($Sandbox) { return @([Microsoft.Win32.Registry]::CurrentUser, "Software\VeloxSandbox\$hive\$sub") }
   switch ($hive) {
-    'HKCU' { return @([Microsoft.Win32.Registry]::CurrentUser, $sub) }
+    'HKCU' {
+      if ($UserSid -and $UserSid -ne $MySid) { return @([Microsoft.Win32.Registry]::Users, "$UserSid\$sub") }
+      return @([Microsoft.Win32.Registry]::CurrentUser, $sub)
+    }
     'HKLM' { return @([Microsoft.Win32.Registry]::LocalMachine, $sub) }
   }
   throw "Unknown hive $hive"
@@ -527,11 +536,30 @@ function Read-Val([string]$k, [string]$n) {
     return @{ e = $true; t = "$kind"; v = $v }
   } finally { $key.Close() }
 }
+# How many levels of this key path do not exist yet. Undo removes exactly those again, if they are empty.
+function Missing-Levels([string]$k) {
+  $root, $sub = Split-Key $k; $n = 0
+  while ($sub) {
+    $key = $root.OpenSubKey($sub)
+    if ($key) { $key.Close(); break }
+    $n++; $i = $sub.LastIndexOf('\'); if ($i -lt 0) { break }; $sub = $sub.Substring(0, $i)
+  }
+  $n
+}
 function Write-Val($op) {
   $root, $sub = Split-Key $op.k
   if ($op.del) {
     $key = $root.OpenSubKey($sub, $true)
     if ($key) { try { $key.DeleteValue($op.n, $false) } finally { $key.Close() } }
+    for ($i = 0; $i -lt [int]$op.mk; $i++) {
+      $key = $root.OpenSubKey($sub)
+      if ($key) {
+        $used = $key.ValueCount + $key.SubKeyCount; $key.Close()
+        if ($used) { break }
+        $root.DeleteSubKey($sub, $false)
+      }
+      $x = $sub.LastIndexOf('\'); if ($x -lt 0) { break }; $sub = $sub.Substring(0, $x)
+    }
     return
   }
   # services: check the real registry (also in sandbox mode, whose copy has no services)
@@ -544,6 +572,7 @@ function Write-Val($op) {
       'QWord'  { $key.SetValue($op.n, [int64]$op.v, 'QWord') }
       'Binary' { $h = "$($op.v)"; $b = New-Object byte[] ($h.Length / 2); for ($i = 0; $i -lt $b.Length; $i++) { $b[$i] = [Convert]::ToByte($h.Substring($i * 2, 2), 16) }; $key.SetValue($op.n, $b, 'Binary') }
       'ExpandString' { $key.SetValue($op.n, "$($op.v)", 'ExpandString') }
+      'MultiString' { $key.SetValue($op.n, [string[]]("$($op.v)" -split "`n"), 'MultiString') }
       default  { $key.SetValue($op.n, "$($op.v)", 'String') }
     }
   } finally { $key.Close() }
@@ -566,6 +595,7 @@ function Pcfg-Read($sub, $set) {
   if ($hex.Count -lt 2) { throw 'Setting not found' }
   @{ ac = [Convert]::ToInt32($hex[$hex.Count - 2].Value, 16); dc = [Convert]::ToInt32($hex[$hex.Count - 1].Value, 16) }
 }
+$VeloxPlan = '5645584f-7b64-4d0f-9a18-5645584f5831'
 function Active-Scheme {
   $o = (powercfg /getactivescheme) -join ' '
   $m = [regex]::Match($o, '([0-9a-fA-F-]{36})\s+\((.*)\)')
@@ -687,7 +717,7 @@ public static class VxIco {
 $ApproveBase ='Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
 function Exe-Of([string]$cmd) {
   $c = [Environment]::ExpandEnvironmentVariables($cmd.Trim())
-  if ($c.StartsWith('"')) { return $c.Substring(1, $c.IndexOf('"', 1) - 1) }
+  if ($c.StartsWith('"')) { $q = $c.IndexOf('"', 1); if ($q -lt 0) { $q = $c.Length }; return $c.Substring(1, $q - 1) }
   $i = $c.ToLower().IndexOf('.exe')
   if ($i -gt 0) { return $c.Substring(0, $i + 4) }
   return ($c -split ' ')[0]
@@ -756,58 +786,95 @@ function Clean-Paths($id) {
     default { @() }
   }
 }
+function Use-Clean {
+  if ('VxClean' -as [type]) { return }
+  Add-Type -TypeDefinition @"
+using System; using System.IO;
+public static class VxClean {
+  // Returns { bytes, files } found (or deleted). Links to other folders are left alone, files in use are skipped.
+  public static long[] Walk(string root, long cutoff, bool delete) { var r = new long[2]; Dir(new DirectoryInfo(root), cutoff, delete, r); return r; }
+  static void Dir(DirectoryInfo d, long cutoff, bool del, long[] r) {
+    FileSystemInfo[] items; try { items = d.GetFileSystemInfos(); } catch { return; }
+    foreach (FileSystemInfo i in items) {
+      try {
+        if ((i.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+        bool old = Math.Max(i.LastWriteTimeUtc.Ticks, i.CreationTimeUtc.Ticks) < cutoff;
+        var sub = i as DirectoryInfo;
+        if (sub != null) { Dir(sub, cutoff, del, r); if (del && old) sub.Delete(false); continue; }
+        if (!old) continue;
+        long n = ((FileInfo)i).Length;
+        if (del) { if ((i.Attributes & FileAttributes.ReadOnly) != 0) i.Attributes = FileAttributes.Normal; i.Delete(); }
+        r[0] += n; r[1]++;
+      } catch { }
+    }
+  }
+}
+"@
+}
+function Clean-Walk($id, [bool]$delete) {
+  Use-Clean
+  $cut = if ($id -eq 'temp' -or $id -eq 'wintemp') { [DateTime]::UtcNow.AddHours(-24).Ticks } else { [long]::MaxValue }
+  $bytes = 0; $count = 0; $found = $false
+  foreach ($p in (Clean-Paths $id)) {
+    if (-not $p -or -not (Test-Path -LiteralPath $p -PathType Container)) { continue }
+    # a TEMP variable pointing at a drive or a normal folder must never be emptied
+    if ($id -eq 'temp' -and $p -notmatch '^[A-Za-z]:\\(.*\\)?te?mp(\\\d+)?\\?$') { continue }
+    $found = $true
+    $r = [VxClean]::Walk($p, $cut, $delete)
+    $bytes += $r[0]; $count += $r[1]
+  }
+  @{ bytes = $bytes; files = $count; found = $found }
+}
 function Size-Of($id) {
   if ($id -eq 'recycle') {
     $bytes = 0; $count = 0
     try { foreach ($i in (New-Object -ComObject Shell.Application).Namespace(10).Items()) { $bytes += [int64]$i.Size; $count++ } } catch {}
     return @{ id = $id; bytes = $bytes; files = $count; found = $true }
   }
-  $bytes = 0; $count = 0; $found = $false
-  foreach ($p in (Clean-Paths $id)) {
-    if (-not (Test-Path -LiteralPath $p)) { continue }
-    $found = $true
-    $m = Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum
-    $bytes += [int64]$m.Sum; $count += $m.Count
-  }
-  @{ id = $id; bytes = $bytes; files = $count; found = $found }
+  $r = Clean-Walk $id $false
+  @{ id = $id; bytes = $r.bytes; files = $r.files; found = $r.found }
 }
 function Clean-One($id) {
-  $before = Size-Of $id
-  if ($Sandbox) { return @{ id = $id; freed = $before.bytes; left = 0 } }
-  if ($id -eq 'recycle') { Clear-RecycleBin -Force -ErrorAction SilentlyContinue }
-  else {
-    $wu = $id -eq 'wu'
-    if ($wu) { Stop-Service wuauserv -Force -ErrorAction SilentlyContinue }
-    foreach ($p in (Clean-Paths $id)) {
-      if (Test-Path -LiteralPath $p) { Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
-    }
-    if ($wu) { Start-Service wuauserv -ErrorAction SilentlyContinue }
+  if ($Sandbox) { return @{ id = $id; freed = (Size-Of $id).bytes; left = 0 } }
+  if ($id -eq 'recycle') {
+    $before = Size-Of $id
+    Clear-RecycleBin -Force -ErrorAction SilentlyContinue
+    $after = Size-Of $id
+    return @{ id = $id; freed = [math]::Max(0, $before.bytes - $after.bytes); left = $after.bytes }
   }
-  $after = Size-Of $id
-  @{ id = $id; freed = [math]::Max(0, $before.bytes - $after.bytes); left = $after.bytes }
+  # Windows Update: stop the service only if it runs, and leave it the way it was
+  $wu = $id -eq 'wu' -and (Get-Service wuauserv -ErrorAction SilentlyContinue).Status -eq 'Running'
+  if ($wu) { Stop-Service wuauserv -Force -ErrorAction SilentlyContinue }
+  try { $r = Clean-Walk $id $true } finally { if ($wu) { Start-Service wuauserv -ErrorAction SilentlyContinue } }
+  @{ id = $id; freed = $r.bytes; left = (Size-Of $id).bytes }
 }
 
 # ---------- info ----------
+function Try-Cim($class, $filter) {
+  try { if ($filter) { Get-CimInstance $class -Filter $filter -ErrorAction Stop } else { Get-CimInstance $class -ErrorAction Stop } } catch {}
+}
 function Sys-Info {
-  $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
-  $os = Get-CimInstance Win32_OperatingSystem
-  $mods = @(Get-CimInstance Win32_PhysicalMemory)
-  $cs = Get-CimInstance Win32_ComputerSystem
+  $cpu = Try-Cim Win32_Processor | Select-Object -First 1
+  $os = Try-Cim Win32_OperatingSystem
+  $mods = @(Try-Cim Win32_PhysicalMemory)
+  $cs = Try-Cim Win32_ComputerSystem
   $vram = @{}
   Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue | ForEach-Object {
     $p = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
     if ($p.DriverDesc -and $p.'HardwareInformation.qwMemorySize') { $vram[$p.DriverDesc] = [int64]$p.'HardwareInformation.qwMemorySize' }
   }
-  $gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object {
+  $gpus = @(Try-Cim Win32_VideoController | ForEach-Object {
     $mem = if ($vram.ContainsKey($_.Name)) { $vram[$_.Name] } else { [int64]$_.AdapterRAM }
     @{ name = "$($_.Name)".Trim(); driver = "$($_.DriverVersion)"; vram = $mem; w = $_.CurrentHorizontalResolution; h = $_.CurrentVerticalResolution; hz = $_.CurrentRefreshRate }
   } | Sort-Object { $_.vram } -Descending)
-  $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$($env:SystemDrive)'"
+  $disk = Try-Cim Win32_LogicalDisk "DeviceID='$($env:SystemDrive)'"
   $media = ''
   try { $media = "$((Get-PhysicalDisk | Sort-Object DeviceId | Select-Object -First 1).MediaType)" } catch {}
   $dv = ''
   try { $dv = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').DisplayVersion } catch {}
-  $bios = Get-CimInstance Win32_BIOS; $board = Get-CimInstance Win32_BaseBoard
+  $bios = Try-Cim Win32_BIOS; $board = Try-Cim Win32_BaseBoard
+  $boot = if ($os.LastBootUpTime) { $os.LastBootUpTime } else { (Get-Date).AddMilliseconds(-[double][uint32]([Environment]::TickCount -band 0x7FFFFFFF)) }
+  $biosDate = if ($bios.ReleaseDate) { $bios.ReleaseDate.ToString('yyyy-MM-dd') } else { '' }
   $sb = Read-Val 'HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\State' 'UEFISecureBootEnabled'
   if ($Sandbox) { $sb = @{ e = $true; v = 1 } }
   $ifs = @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces' -ErrorAction SilentlyContinue | Where-Object {
@@ -821,9 +888,9 @@ function Sys-Info {
     cpu = @{ name = "$($cpu.Name)".Trim(); cores = $cpu.NumberOfCores; threads = $cpu.NumberOfLogicalProcessors; mhz = $cpu.MaxClockSpeed; virt = [bool]$cpu.VirtualizationFirmwareEnabled }
     gpus = $gpus
     ram = @{ total = [int64]$cs.TotalPhysicalMemory; sticks = $mods.Count; rated = ($mods | Measure-Object Speed -Maximum).Maximum; speed = ($mods | Measure-Object ConfiguredClockSpeed -Minimum).Minimum; maker = "$($mods[0].Manufacturer)".Trim(); part = "$($mods[0].PartNumber)".Trim(); type = $mods[0].SMBIOSMemoryType }
-    os = @{ name = "$($os.Caption)".Replace('Microsoft ', ''); build = "$($os.BuildNumber)"; ver = "$dv"; boot = $os.LastBootUpTime.ToUniversalTime().ToString('o') }
+    os = @{ name = "$($os.Caption)".Replace('Microsoft ', ''); build = "$($os.BuildNumber)"; ver = "$dv"; boot = $boot.ToUniversalTime().ToString('o') }
     disk = @{ drive = $env:SystemDrive; size = [int64]$disk.Size; free = [int64]$disk.FreeSpace; media = $media }
-    board = @{ maker = "$($board.Manufacturer)".Trim(); model = "$($board.Product)".Trim(); bios = "$($bios.SMBIOSBIOSVersion)"; date = $bios.ReleaseDate.ToString('yyyy-MM-dd') }
+    board = @{ maker = "$($board.Manufacturer)".Trim(); model = "$($board.Product)".Trim(); bios = "$($bios.SMBIOSBIOSVersion)"; date = $biosDate }
     fw = "$env:firmware_type"; secureBoot = ($sb.e -and $sb.v -eq 1)
     ifaces = $ifs
     scheme = (Active-Scheme); schemes = (Scheme-List)
@@ -843,11 +910,21 @@ function Run-Step($s) {
       'regset' {
         $prev = New-Object System.Collections.ArrayList
         $mouse = $false
-        foreach ($op in $s.ops) {
-          $old = Read-Val $op.k $op.n
-          [void]$prev.Add(@{ k = $op.k; n = $op.n; e = $old.e; t = $old.t; v = $old.v })
-          Write-Val $op
-          if ($op.k -like '*Control Panel\Mouse') { $mouse = $true }
+        try {
+          foreach ($op in $s.ops) {
+            $old = Read-Val $op.k $op.n
+            $mk = if ($old.e -or $op.del) { 0 } else { Missing-Levels $op.k }
+            [void]$prev.Add(@{ k = $op.k; n = $op.n; e = $old.e; t = $old.t; v = $old.v; mk = $mk })
+            Write-Val $op
+            if ($op.k -like '*Control Panel\Mouse') { $mouse = $true }
+          }
+        } catch {
+          $why = $_
+          for ($i = $prev.Count - 1; $i -ge 0; $i--) {
+            $p = $prev[$i]
+            try { if ($p.e) { Write-Val @{ k = $p.k; n = $p.n; t = $p.t; v = $p.v } } else { Write-Val @{ k = $p.k; n = $p.n; del = 1; mk = $p.mk } } } catch {}
+          }
+          return (Fail $why)
         }
         if ($mouse) { Refresh-Mouse }
         return @{ ok = $true; prev = $prev.ToArray() }
@@ -858,11 +935,17 @@ function Run-Step($s) {
         return @{ ok = $true; v = $l.ToArray(); scheme = (Active-Scheme) }
       }
       'pcfgset' {
-        $old = Pcfg-Read $s.s $s.g
         $scheme = (Active-Scheme).guid
+        $plan = 'SCHEME_CURRENT'
+        if ("$($s.scheme)" -match '^[0-9a-fA-F-]{36}$' -and "$($s.scheme)" -ne $scheme) {
+          # that power plan no longer exists: nothing left to put back
+          if (@(Scheme-List | ForEach-Object { $_.guid }) -notcontains "$($s.scheme)".ToLower()) { return @{ ok = $true; prev = $s.v; scheme = $scheme } }
+          $plan = "$($s.scheme)"
+        }
+        $old = if ($plan -eq 'SCHEME_CURRENT') { Pcfg-Read $s.s $s.g } else { @{ ac = $null } }
         if ($Sandbox) { Write-Val @{ k = 'HKCU\pcfg'; n = "$($s.s)-$($s.g)"; t = 'DWord'; v = $s.v } }
         else {
-          $o = powercfg /setacvalueindex SCHEME_CURRENT $s.s $s.g $s.v 2>&1
+          $o = powercfg /setacvalueindex $plan $s.s $s.g $s.v 2>&1
           if ($LASTEXITCODE -ne 0) { return @{ ok = $false; denied = $true; err = "$o" } }
           powercfg /setactive SCHEME_CURRENT | Out-Null
         }
@@ -873,13 +956,18 @@ function Run-Step($s) {
         $target = "$($s.guid)"
         if ($target -eq 'high') {
           $hp = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
-          if ((Scheme-List | ForEach-Object { $_.guid }) -contains $hp) { $target = $hp }
+          $have = @(Scheme-List | ForEach-Object { $_.guid })
+          if ($have -contains $hp) { $target = $hp }
+          elseif ($have -contains $VeloxPlan) { $target = $VeloxPlan }
           elseif (-not $Sandbox) {
-            $m = [regex]::Match(((powercfg -duplicatescheme $hp) -join ' '), '[0-9a-fA-F-]{36}')
-            if (-not $m.Success) { return @{ ok = $false; denied = $true; err = 'Could not create the High performance plan' } }
-            $target = $m.Value
+            $o = powercfg /duplicatescheme $hp $VeloxPlan 2>&1
+            if ($LASTEXITCODE -ne 0) { return @{ ok = $false; denied = $true; err = "Could not create the High performance plan: $o" } }
+            $target = $VeloxPlan
           }
         }
+        # Undo to a plan that was deleted in the meantime: use Windows' own Balanced plan.
+        elseif ($target -notmatch '^[0-9a-fA-F-]{36}$') { return @{ ok = $false; err = 'Bad power plan' } }
+        elseif (@(Scheme-List | ForEach-Object { $_.guid }) -notcontains $target.ToLower()) { $target = '381b4222-f694-41f0-9685-ff5bb260df2e' }
         if (-not $Sandbox) {
           $o = powercfg /setactive $target 2>&1
           if ($LASTEXITCODE -ne 0) { return @{ ok = $false; denied = $true; err = "$o" } }
@@ -987,14 +1075,16 @@ function Run-Step($s) {
         if ($Sandbox -or (Test-Admin)) { return @{ ok = $true; v = @($s.steps | ForEach-Object { Run-Step $_ }) } }
         $id = [guid]::NewGuid().ToString('N')
         $inF = Join-Path $Dir "elev-$id.json"; $outF = Join-Path $Dir "elev-$id.out.json"
-        [IO.File]::WriteAllText($inF, (J @{ steps = $s.steps }))
+        [IO.File]::WriteAllText($inF, (J @{ steps = $s.steps; sid = $MySid }))
         try {
           $args2 = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"", '-In', "`"$inF`"", '-Out', "`"$outF`"")
           try { Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList $args2 }
           catch { return @{ ok = $false; cancelled = $true; err = 'Windows permission was declined' } }
           if (-not (Test-Path -LiteralPath $outF)) { return @{ ok = $false; err = 'The elevated helper did not finish' } }
           $res = [IO.File]::ReadAllText($outF) | ConvertFrom-Json
-          return @{ ok = $true; v = $res.r }
+          # With User Account Control off, Windows "elevates" a standard account without giving it any rights.
+          if (-not $res.admin) { foreach ($x in @($res.r)) { if (-not $x.ok -and $x.denied) { $x.err = 'Windows did not grant administrator rights. Turn User Account Control (UAC) on, or use an administrator account.' } } }
+          return @{ ok = $true; v = @($res.r) }
         } finally { Remove-Item -LiteralPath $inF, $outF -ErrorAction SilentlyContinue }
       }
       default { return @{ ok = $false; err = "Unknown step $($s.t)" } }
@@ -1004,6 +1094,10 @@ function Run-Step($s) {
 
 $raw = if ($In) { [IO.File]::ReadAllText($In) } else { [Console]::In.ReadToEnd() }
 $req = $raw | ConvertFrom-Json
+if ("$($req.sid)" -match '^S-1-[0-9-]+$') {
+  $UserSid = "$($req.sid)"
+  if ($UserSid -ne $MySid) { $h = [Microsoft.Win32.Registry]::Users.OpenSubKey($UserSid); if ($h) { $h.Close() } else { throw 'Your Windows account is not signed in' } }
+}
 $results = New-Object System.Collections.ArrayList
 foreach ($s in @($req.steps)) { [void]$results.Add((Run-Step $s)) }
 $json = J @{ ok = $true; admin = (Test-Admin); sandbox = $Sandbox; r = $results.ToArray() }
@@ -1012,9 +1106,10 @@ if ($Out) { [IO.File]::WriteAllText($Out, $json) } else { [Console]::Out.WriteLi
 </script>
 <script type="text/plain" id="ps-agent">
 # Velox live agent: prints one JSON line of performance data per second until stdout closes.
+# While mode.txt says "lite" (a game is in front, or the window is hidden) it only looks for running games, every 3 seconds.
 $ErrorActionPreference = 'Stop'
 $Dir = $PSScriptRoot
-$Ver = 3
+$Ver = 4
 $Dll = Join-Path $Dir "VeloxAgent$Ver.dll"
 $Src = @'
 using System;
@@ -1039,14 +1134,63 @@ public static class VeloxAgent {
   [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, uint flags, StringBuilder sb, ref uint size);
 
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Proc { public uint Size; public uint Usage; public uint Pid; public IntPtr Heap; public uint Module; public uint Threads; public uint Parent; public int Pri; public uint Flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Exe; }
+  [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32FirstW(IntPtr h, ref Proc p);
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32NextW(IntPtr h, ref Proc p);
+
   const uint DBL = 0x200, NOCAP = 0x8000;
-  static IntPtr q;
+  static IntPtr q, qp; // qp: the per-process counters, which are the expensive ones
+  static HashSet<string> games = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  static DateTime gamesTime = DateTime.MinValue, modeTime = DateTime.MinValue;
+  static bool lite;
+  static int gpid; static string gname, gpath;
+
+  static void ReadMode(string file) {
+    try {
+      DateTime t = File.GetLastWriteTimeUtc(file);
+      if (t == modeTime) return;
+      lite = File.Exists(file) && File.ReadAllText(file).Trim() == "lite";
+      modeTime = t;
+    } catch { }
+  }
+  static void ReadGames(string file) {
+    try {
+      if (!File.Exists(file)) return;
+      DateTime t = File.GetLastWriteTimeUtc(file);
+      if (t == gamesTime) return;
+      var n = File.ReadAllLines(file);
+      games.Clear();
+      foreach (var line in n) { var x = line.Trim(); if (x.Length > 0) games.Add(x); }
+      gamesTime = t;
+    } catch { }
+  }
+  // The running game from the list. Stays on the same process as long as it runs. A failed look changes nothing.
+  static void FindGame() {
+    IntPtr h = CreateToolhelp32Snapshot(2, 0);
+    if (h == new IntPtr(-1)) return;
+    int pid = 0; string name = null;
+    try {
+      var p = new Proc(); p.Size = (uint)Marshal.SizeOf(typeof(Proc));
+      if (!Process32FirstW(h, ref p)) return;
+      do {
+        string n = p.Exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? p.Exe.Substring(0, p.Exe.Length - 4) : p.Exe;
+        if (!games.Contains(n)) continue;
+        if ((int)p.Pid == gpid && n == gname) return;
+        if (pid == 0) { pid = (int)p.Pid; name = n; }
+      } while (Process32NextW(h, ref p));
+    } finally { CloseHandle(h); }
+    gpid = pid; gname = name; gpath = pid == 0 ? null : ImagePath(pid);
+  }
+  static string GameJson() {
+    return gpid == 0 ? "null" : "{\"exe\":" + S(gname) + ",\"pid\":" + gpid.ToString(CultureInfo.InvariantCulture) + ",\"path\":" + S(gpath) + "}";
+  }
   static Dictionary<string, IntPtr> c = new Dictionary<string, IntPtr>();
 
-  static void Add(string key, string path, string fallback) {
+  static void Add(IntPtr query, string key, string path, string fallback) {
     IntPtr h;
-    if (PdhAddEnglishCounter(q, path, IntPtr.Zero, out h) == 0) { c[key] = h; return; }
-    if (fallback != null && PdhAddEnglishCounter(q, fallback, IntPtr.Zero, out h) == 0) c[key] = h;
+    if (PdhAddEnglishCounter(query, path, IntPtr.Zero, out h) == 0) { c[key] = h; return; }
+    if (fallback != null && PdhAddEnglishCounter(query, fallback, IntPtr.Zero, out h) == 0) c[key] = h;
   }
   static double One(string key, uint fmt) {
     IntPtr h; Val v;
@@ -1089,37 +1233,38 @@ public static class VeloxAgent {
     finally { CloseHandle(h); }
   }
 
-  public static void Run(string gamesFile, double baseMhz, int threads) {
+  public static void Run(string gamesFile, string modeFile, double baseMhz, int threads) {
+    try { System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal; } catch { }
+    PdhOpenQuery(null, IntPtr.Zero, out qp);
     PdhOpenQuery(null, IntPtr.Zero, out q);
-    Add("cpu", "\\Processor Information(_Total)\\% Processor Utility", "\\Processor(_Total)\\% Processor Time");
-    Add("perf", "\\Processor Information(_Total)\\% Processor Performance", null);
-    Add("gpu", "\\GPU Engine(*)\\Utilization Percentage", null);
-    Add("vram", "\\GPU Adapter Memory(*)\\Dedicated Usage", null);
-    Add("disk", "\\PhysicalDisk(_Total)\\% Idle Time", null);
-    Add("rd", "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", null);
-    Add("wr", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec", null);
-    Add("rx", "\\Network Interface(*)\\Bytes Received/sec", null);
-    Add("tx", "\\Network Interface(*)\\Bytes Sent/sec", null);
-    Add("pcpu", "\\Process(*)\\% Processor Time", null);
-    Add("pmem", "\\Process(*)\\Working Set - Private", null);
-    Add("pid", "\\Process(*)\\ID Process", null);
-    PdhCollectQueryData(q);
-    var games = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-    DateTime gamesTime = DateTime.MinValue;
-    var paths = new Dictionary<int, string>();
+    Add(q, "cpu", "\\Processor Information(_Total)\\% Processor Utility", "\\Processor(_Total)\\% Processor Time");
+    Add(q, "perf", "\\Processor Information(_Total)\\% Processor Performance", null);
+    Add(q, "gpu", "\\GPU Engine(*)\\Utilization Percentage", null);
+    Add(q, "vram", "\\GPU Adapter Memory(*)\\Dedicated Usage", null);
+    Add(q, "disk", "\\PhysicalDisk(_Total)\\% Idle Time", null);
+    Add(q, "rd", "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", null);
+    Add(q, "wr", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec", null);
+    Add(q, "rx", "\\Network Interface(*)\\Bytes Received/sec", null);
+    Add(q, "tx", "\\Network Interface(*)\\Bytes Sent/sec", null);
+    Add(qp, "pcpu", "\\Process(*)\\% Processor Time", null);
+    Add(qp, "pmem", "\\Process(*)\\Working Set - Private", null);
+    PdhCollectQueryData(q); PdhCollectQueryData(qp);
     var stdout = Console.Out;
     long tick = 0;
     while (true) {
+      ReadMode(modeFile);
+      if (lite) {
+        ReadGames(gamesFile); FindGame();
+        try { stdout.WriteLine("{\"lite\":1,\"game\":" + GameJson() + "}"); stdout.Flush(); } catch { return; }
+        for (int i = 0; i < 6 && lite; i++) { Thread.Sleep(500); ReadMode(modeFile); }
+        if (!lite) { PdhCollectQueryData(q); PdhCollectQueryData(qp); tick = 0; } // fresh starting point for the averages
+        continue;
+      }
       Thread.Sleep(1000);
       tick++;
       PdhCollectQueryData(q);
-      try {
-        if (File.Exists(gamesFile) && File.GetLastWriteTimeUtc(gamesFile) != gamesTime) {
-          gamesTime = File.GetLastWriteTimeUtc(gamesFile);
-          games.Clear();
-          foreach (var line in File.ReadAllLines(gamesFile)) { var t = line.Trim(); if (t.Length > 0) games.Add(t); }
-        }
-      } catch { }
+      if (tick % 2 == 0) PdhCollectQueryData(qp);
+      if (tick % 2 == 1) { ReadGames(gamesFile); FindGame(); }
       var m = new Mem(); m.Len = (uint)Marshal.SizeOf(typeof(Mem)); GlobalMemoryStatusEx(ref m);
       var engines = new Dictionary<string, double>();
       foreach (var kv in Many("gpu", DBL | NOCAP)) {
@@ -1147,18 +1292,12 @@ public static class VeloxAgent {
       sb.Append(",\"rx\":").Append(N(rx)).Append(",\"tx\":").Append(N(tx));
       sb.Append(",\"up\":").Append((Environment.TickCount64Safe() / 1000).ToString(CultureInfo.InvariantCulture));
 
-      var cpuBy = new Dictionary<string, double>(); var memBy = new Dictionary<string, double>(); var pidBy = new Dictionary<string, int>();
-      var pc = Many("pcpu", DBL | NOCAP); var pm = Many("pmem", DBL); var pi = Many("pid", DBL);
+      sb.Append(",\"game\":").Append(GameJson());
+      if (tick % 2 == 0) {
+      var cpuBy = new Dictionary<string, double>(); var memBy = new Dictionary<string, double>();
+      var pc = Many("pcpu", DBL | NOCAP); var pm = Many("pmem", DBL);
       foreach (var kv in pc) { string b = Base(kv.Key); if (b == "_Total" || b == "Idle") continue; double cur; cpuBy.TryGetValue(b, out cur); cpuBy[b] = cur + kv.Value / Math.Max(1, threads); }
       foreach (var kv in pm) { string b = Base(kv.Key); double cur; memBy.TryGetValue(b, out cur); memBy[b] = cur + kv.Value; }
-      foreach (var kv in pi) { string b = Base(kv.Key); if (!pidBy.ContainsKey(b) && kv.Value > 0) pidBy[b] = (int)kv.Value; }
-      string game = null; int gpid = 0;
-      foreach (var b in pidBy.Keys) if (games.Contains(b)) { game = b; gpid = pidBy[b]; break; }
-      if (game != null) {
-        if (!paths.ContainsKey(gpid)) paths[gpid] = ImagePath(gpid);
-        sb.Append(",\"game\":{\"exe\":").Append(S(game)).Append(",\"pid\":").Append(gpid).Append(",\"path\":").Append(S(paths[gpid])).Append("}");
-      } else sb.Append(",\"game\":null");
-      if (tick % 2 == 0) {
         var names = new List<string>(cpuBy.Keys);
         names.Sort((a, b2) => cpuBy[b2].CompareTo(cpuBy[a]));
         sb.Append(",\"procs\":[");
@@ -1189,7 +1328,7 @@ try {
 }
 $mhz = 0
 try { $mhz = [double](Get-ItemPropertyValue 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0' '~MHz') } catch {}
-[VeloxAgent]::Run((Join-Path $Dir 'games.txt'), $mhz, [Environment]::ProcessorCount)
+[VeloxAgent]::Run((Join-Path $Dir 'games.txt'), (Join-Path $Dir 'mode.txt'), $mhz, [Environment]::ProcessorCount)
 
 </script>
 <script>
@@ -1629,10 +1768,11 @@ const TWEAKS = [
 ];
 // ---------- plans ----------
 // Bump APP_VERSION for each release: build-site.ps1 writes it to the site's version.json, and older installs then show an update banner.
-const APP_VERSION = '1.9';
-const APP_NOTES = 'Tray icon, start with Windows, automatic cleaning, a welcome tour and Czech language.';
+const APP_VERSION = '2.0';
+const APP_NOTES = 'Important fix for the Optimize now button, safer undo, and a lighter Velox while you play.';
 // Shown in the "What's new" window after an update (newest first). Keep it short and in plain words.
 const CHANGELOG = [
+  { v: '2.0', items: ['Fixed: Optimize now, Fix and Apply all work again (they did nothing in 1.8 and 1.9)', 'New: when a Windows update resets your tweaks, Velox notices and puts them back with one click', 'Lighter while you play: Velox stops measuring and drawing when a game is in front, and its memory no longer grows over time', 'Safer undo: a tweak applies completely or not at all, and undo also removes the keys it created', 'Admin tweaks now always change your own account, even when another administrator types the password', 'Your saved originals are protected if the PC loses power', 'Velox tells you honestly when Windows could not create a restore point', 'The cleaner keeps temp files from the last 24 hours, so it never breaks a running installer', 'Removed 16 tweaks that no longer do anything in current Windows and browsers'] },
   { v: '1.9', items: ['Velox can keep running in the tray, so Game Mode works with the window closed', 'Start with Windows, quietly in the tray', 'Automatic cleaning every day or week', 'A short welcome tour for new users', 'Čeština: the whole app in Czech (Settings, Language)'] },
   { v: '1.8', items: ['One-click profiles: Competitive FPS, Low-latency input, Streaming, Max privacy, Clean desktop', 'System check: before/after numbers for frame pacing, timer resolution, background load and ping', 'Export and import your whole setup from Backups', '30 more tweaks, 350 in total', 'Stronger protection for license keys'] },
   { v: '1.7', items: ['205 new tweaks, 320 in total', 'New category: Apps & browsers (Edge, Chrome, Firefox, Office and more)', 'New category: Explorer & desktop (taskbar, Start, right-click menu, sign-in screen)', 'More privacy, power and service tweaks'] },
@@ -1673,12 +1813,12 @@ const PRESETS = {
   extreme: { name: 'Extreme', tier: 'pro', items: ['Everything in Performance', 'Browsers, Spotify and launchers drop to Below normal'] },
 };
 const CLEAN = [
-  { id: 'temp', name: 'Temporary files', desc: 'Leftovers from apps and installers in your temp folder.', on: 1 },
+  { id: 'temp', name: 'Temporary files', desc: 'Leftovers from apps and installers, older than 24 hours.', on: 1 },
   { id: 'dx', name: 'DirectX shader cache', desc: 'Rebuilt automatically. Clearing fixes stutter after a driver update; the first match after may hitch.', on: 1 },
   { id: 'nv', name: 'NVIDIA shader cache', desc: 'Same as above for NVIDIA drivers. Can grow to many gigabytes.', on: 1 },
   { id: 'amd', name: 'AMD shader cache', desc: 'Same as above for AMD drivers.', on: 1 },
   { id: 'crash', name: 'Crash dumps and error reports', desc: 'Memory dumps and reports saved after apps crashed.', on: 1 },
-  { id: 'wintemp', name: 'Windows temporary files', desc: 'System temp folder. Needs administrator permission.', on: 1, admin: 1 },
+  { id: 'wintemp', name: 'Windows temporary files', desc: 'System temp files older than 24 hours. Needs administrator permission.', on: 1, admin: 1 },
   { id: 'wu', name: 'Windows Update downloads', desc: 'Installer files of updates that are already installed. Needs administrator permission.', admin: 1 },
   { id: 'recycle', name: 'Recycle Bin', desc: 'Permanently deletes everything in the Recycle Bin.' },
 ];
@@ -1976,11 +2116,17 @@ TWEAKS.push(
   tw2("q_chromesignin", "apps", "user", "No Chrome profile pop-ups", "Low", "Chrome stops interrupting you to switch or create profiles when you sign in to Google sites.", [[CHROME, "SigninInterceptionEnabled", "D", 0, null]]),
 );
 TWEAKS.forEach(t => { t.tier = t.tier || "free" });
+// Retired in 2.0: Windows, Chrome, Edge or Firefox dropped the feature behind them, so they no longer do anything on a home PC.
+// They are hidden, but stay here so people who turned one on earlier can still undo it.
+const RETIRED_IDS = ["a_crcleanup", "a_crsbext", "a_edgebar", "a_edgecoll", "q_edgefollow", "q_edgewallet", "a_edgecopilot", "a_ffpocket",
+  "p_cortana", "p_steps", "p_timelinesugg", "n_wifisense", "hotspot", "chaticon", "q_isatap", "q_6to4"];
+const RETIRED = RETIRED_IDS.map(id => TWEAKS.splice(TWEAKS.findIndex(t => t.id === id), 1)[0]);
+const findTweak = id => TWEAKS.find(t => t.id === id) || RETIRED.find(t => t.id === id);
 
 // ---------- one-click profiles: named sets of existing tweaks, applied through the normal Optimize checklist ----------
 const PROFILES = {
   competitive: { name: "Competitive FPS", icon: "bolt", desc: "Highest, steadiest frame rate: power, CPU scheduling, GPU and background apps.",
-    ids: ["gamemode", "gamedvr", "hags", "throttle", "mmcss", "fgboost", "parking", "power", "usb", "aspm", "boost", "epp", "timer", "winopt", "mpo", "bgapps", "edgebg", "chromebg", "gbtips", "nexus", "h_minproc", "h_incthresh", "h_usb3lpm", "a_crcleanup", "a_crmem", "w_ducking", "e_flash", "e_alttab", "nagle", "netthrottle"] },
+    ids: ["gamemode", "gamedvr", "hags", "throttle", "mmcss", "fgboost", "parking", "power", "usb", "aspm", "boost", "epp", "timer", "winopt", "mpo", "bgapps", "edgebg", "chromebg", "gbtips", "nexus", "h_minproc", "h_incthresh", "h_usb3lpm", "a_crmem", "w_ducking", "e_flash", "e_alttab", "nagle", "netthrottle"] },
   input: { name: "Low-latency input", icon: "mouse", desc: "Raw mouse and keyboard response with no accidental pop-ups mid-fight.",
     ids: ["mouse", "mouseq", "kbq", "keyrep", "hiddelay", "usb", "h_usb3lpm", "sticky", "hover", "menus", "anim", "timer", "mpo", "w_bgscroll", "w_narrator", "e_flash"] },
   streaming: { name: "Streaming & recording", icon: "monitor", desc: "Nothing interrupts a stream: no wake-ups, update restarts, call ducking or pop-ups.",
@@ -1988,13 +2134,15 @@ const PROFILES = {
   privacy: { name: "Max privacy", icon: "lock", desc: "Every privacy tweak that doesn't switch off a feature you would miss.",
     ids: () => TWEAKS.filter(t => t.cat === "privacy" && !["location", "p_locpol", "p_radios", "p_accinfo", "p_findmy", "p_contacts", "p_calendar"].includes(t.id)).map(t => t.id) },
   clean: { name: "Clean desktop", icon: "home", desc: "No ads, suggestions, widgets or clutter in Windows, Start and File Explorer.",
-    ids: ["e_compact", "e_widgetbtn", "e_copilotbtn", "e_quickcloud", "e_classicmenu", "e_infotip", "e_badges", "e_alttab", "p_consumer", "p_spotlight", "p_3rdsugg", "p_softland", "p_settingsads", "p_welcome", "p_suggnotif", "p_accnotif", "startrec", "widgets", "chaticon", "lockads", "syncads", "gbtips", "e_logonblur", "fileext", "a_edgentp", "a_edgesidebar", "a_edgeshop"] },
+    ids: ["e_compact", "e_widgetbtn", "e_copilotbtn", "e_quickcloud", "e_classicmenu", "e_infotip", "e_badges", "e_alttab", "p_consumer", "p_spotlight", "p_3rdsugg", "p_softland", "p_settingsads", "p_welcome", "p_suggnotif", "p_accnotif", "startrec", "widgets", "lockads", "syncads", "gbtips", "e_logonblur", "fileext", "a_edgentp", "a_edgesidebar", "a_edgeshop"] },
 };
 const profileTweaks = k => { const p = PROFILES[k]; const ids = typeof p.ids === "function" ? p.ids() : p.ids; return ids.map(id => TWEAKS.find(t => t.id === id)).filter(Boolean) };
 // ---------- backends: Live (desktop app, real PC) and Sim (browser preview) ----------
 const TYPE = { D: 'DWord', S: 'String' };
 const IFKEY = 'HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\';
 const BALANCED = '381b4222-f694-41f0-9685-ff5bb260df2e';
+// High performance, Ultimate performance and Velox's own copy of High performance
+const FAST_PLANS = ['8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c', 'e9a42b02-d5df-448d-aa00-03f14749eb61', '5645584f-7b64-4d0f-9a18-5645584f5831'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function regOps(t, info) {
@@ -2012,7 +2160,7 @@ function isOn(op, r) {
 }
 
 function makeLive(D) {
-  let dir = '', info = null;
+  let dir = '', info = null, saving = Promise.resolve();
   const lanes = { a: Promise.resolve(), b: Promise.resolve() };
   const queue = (lane, fn) => (lanes[lane] = lanes[lane].then(fn, fn));
 
@@ -2034,20 +2182,28 @@ function makeLive(D) {
     });
   }
   // Runs user-level steps, then everything that needs (or asked for) admin in one elevated batch: one Windows prompt at most.
-  async function run(steps, lane = 'a') {
+  // adminFirst: the admin batch goes first (a restore point must exist before anything changes) and takes the power steps along.
+  async function run(steps, lane = 'a', adminFirst = false) {
     return queue(lane, async () => {
       const out = new Array(steps.length);
-      const user = [], admin = [];
-      steps.forEach((s, i) => ((s.admin && !info?.admin) ? admin : user).push(i));
+      const elevated = async list => {
+        const e = (await engine([{ t: 'elevate', steps: list.map(i => steps[i].step) }]))[0];
+        list.forEach((i, k) => { out[i] = e.ok ? (e.v[k] || { ok: false, err: 'No result' }) : { ok: false, cancelled: e.cancelled, err: e.err } });
+        return e.ok;
+      };
+      const wants = s => !info?.admin && (s.admin || (adminFirst && s.sys));
+      let user = [], admin = [];
+      steps.forEach((s, i) => (wants(s) ? admin : user).push(i));
+      if (adminFirst && admin.length) {
+        const got = await elevated(admin);
+        if (!got) user = user.concat(admin.filter(i => !steps[i].admin)).sort((a, b) => a - b);
+        admin = [];
+      }
       if (user.length) {
         const r = await engine(user.map(i => steps[i].step));
-        user.forEach((i, k) => { if (r[k]?.denied && !info?.admin) admin.push(i); else out[i] = r[k] });
+        user.forEach((i, k) => { if (r[k]?.denied && !info?.admin && !adminFirst) admin.push(i); else out[i] = r[k] });
       }
-      if (admin.length) {
-        const r = await engine([{ t: 'elevate', steps: admin.map(i => steps[i].step) }]);
-        const e = r[0];
-        admin.forEach((i, k) => { out[i] = e.ok ? (e.v[k] || { ok: false, err: 'No result' }) : { ok: false, cancelled: e.cancelled, err: e.err } });
-      }
+      if (admin.length) await elevated(admin);
       return out;
     });
   }
@@ -2063,10 +2219,15 @@ function makeLive(D) {
       await D.fs.writeFile('~/AppData/Local/Velox/engine.ps1', document.getElementById('ps-engine').textContent.trim() + '\r\n', 'utf8');
       await D.fs.writeFile('~/AppData/Local/Velox/agent.ps1', document.getElementById('ps-agent').textContent.trim() + '\r\n', 'utf8');
     },
+    // state.json holds the original value of every changed setting. Velox.exe keeps the previous copy as state.json.bak.
     async load() {
-      try { return JSON.parse(await D.fs.readFile('~/AppData/Local/Velox/state.json', 'utf8')) } catch (e) { return null }
+      for (const f of ['state.json', 'state.json.bak']) {
+        try { const s = JSON.parse(await D.fs.readFile('~/AppData/Local/Velox/' + f, 'utf8')); if (s?.v === 1) return s } catch (e) {}
+      }
+      return null;
     },
-    save(s) { return D.fs.writeFile('~/AppData/Local/Velox/state.json', JSON.stringify(s), 'utf8') },
+    save(s) { const txt = JSON.stringify(s), w = () => D.fs.writeFile('~/AppData/Local/Velox/state.json', txt, 'utf8'); return (saving = saving.then(w, w)) },
+    mode(m) { return D.fs.writeFile('~/AppData/Local/Velox/mode.txt', m, 'utf8').catch(() => {}) },
     async readJson(n) { try { return JSON.parse(await D.fs.readFile('~/AppData/Local/Velox/' + n, 'utf8')) } catch (e) { return null } },
     writeJson(n, o) { return D.fs.writeFile('~/AppData/Local/Velox/' + n, JSON.stringify(o), 'utf8') },
     async info() { info = ok(await one({ t: 'info' })).v; return info },
@@ -2078,7 +2239,7 @@ function makeLive(D) {
       const on = {}; let i = 0, j = 1;
       TWEAKS.forEach(t => {
         if (t.kind === 'pcfg') { on[t.id] = pg.v[j++]?.ac === t.v; return }
-        if (t.kind === 'power') { on[t.id] = pg.v[0]?.ac === 100; return }
+        if (t.kind === 'power') { on[t.id] = FAST_PLANS.includes(pg.scheme?.guid) || (pg.v[0]?.ac === 100 && !S.store.tw.h_minproc); return }
         const list = regOps(t, info);
         const got = list.map(() => rg.v[i++]);
         on[t.id] = list.length > 0 && list.every((o, k) => isOn(o, got[k]));
@@ -2087,22 +2248,26 @@ function makeLive(D) {
     },
     async apply(list, opts = {}) {
       const steps = list.map(t => {
-        if (t.kind === 'power') return { step: { t: 'powerset', guid: 'high' } };
-        if (t.kind === 'pcfg') return { step: { t: 'pcfgset', s: t.sub, g: t.set, v: t.v } };
+        if (t.kind === 'power') return { step: { t: 'powerset', guid: 'high' }, sys: 1 };
+        if (t.kind === 'pcfg') return { step: { t: 'pcfgset', s: t.sub, g: t.set, v: t.v }, sys: 1 };
         return { step: { t: 'regset', ops: regOps(t, info).map(o => ({ k: o[0], n: o[1], t: TYPE[o[2]], v: o[3], mx: o[5] === 'svc' ? 1 : 0 })) }, admin: needsAdmin(t, info) };
       });
       if (opts.restore) steps.unshift({ step: { t: 'restore', create: true, enable: true, desc: 'Velox: before optimizing' }, admin: true });
-      const r = await run(steps);
-      if (opts.restore) r.shift();
-      return list.map((t, k) => ({ t, ok: !!r[k]?.ok, err: r[k]?.err, cancelled: r[k]?.cancelled, backup: r[k]?.ok ? { prev: r[k].prev, scheme: r[k].scheme } : null }));
+      const r = await run(steps, 'a', !!opts.restore);
+      const point = opts.restore ? r.shift() : null;
+      const res = list.map((t, k) => ({ t, ok: !!r[k]?.ok, err: r[k]?.err, cancelled: r[k]?.cancelled, backup: r[k]?.ok ? { prev: r[k].prev, scheme: r[k].scheme } : null }));
+      res.point = point;
+      return res;
     },
     async revert(list, backups) {
       const steps = list.map(t => {
         const b = backups[t.id];
         if (t.kind === 'power') return { step: { t: 'powerset', guid: b?.prev || BALANCED } };
-        if (t.kind === 'pcfg') return { step: { t: 'pcfgset', s: t.sub, g: t.set, v: b?.prev ?? t.d } };
-        const ops = b?.prev ? b.prev.map(p => p.e ? { k: p.k, n: p.n, t: p.t, v: p.v } : { k: p.k, n: p.n, del: 1 })
-          : regOps(t, info).map(o => o[4] === null ? { k: o[0], n: o[1], del: 1 } : { k: o[0], n: o[1], t: TYPE[o[2]], v: o[4] });
+        if (t.kind === 'pcfg') return { step: { t: 'pcfgset', s: t.sub, g: t.set, v: b?.prev ?? t.d, scheme: b?.scheme } };
+        // mk = key levels Velox created. Changes saved before 2.0 don't have it; for CLSID keys an empty leftover would still count as "on".
+        const lv = (k, mk) => mk ?? (/\\Software\\Classes\\CLSID\\/i.test(k) ? 2 : 0);
+        const ops = b?.prev ? [...b.prev].reverse().map(p => p.e ? { k: p.k, n: p.n, t: p.t, v: p.v } : { k: p.k, n: p.n, del: 1, mk: lv(p.k, p.mk) })
+          : regOps(t, info).map(o => o[4] === null ? { k: o[0], n: o[1], del: 1, mk: lv(o[0]) } : { k: o[0], n: o[1], t: TYPE[o[2]], v: o[4], mx: o[5] === 'svc' ? 1 : 0 });
         return { step: { t: 'regset', ops }, admin: needsAdmin(t, info) };
       });
       const r = await run(steps);
@@ -2167,7 +2332,7 @@ function makeSim() {
     async writeJson(n, o) { try { localStorage.setItem(KEY + '-' + n, JSON.stringify(o)) } catch (e) { throw new Error('this browser blocks saving') } },
     async info() { await sleep(250); return SAMPLE.info },
     async status() { await sleep(200); return { on: { ...st.on }, scheme: SAMPLE.info.scheme } },
-    async apply(list) { await sleep(500 + list.length * 140); list.forEach(x => st.on[x.id] = true); return list.map(x => ({ t: x, ok: true, backup: { sim: 1 } })) },
+    async apply(list, opts = {}) { await sleep(500 + Math.min(list.length, 12) * 140); list.forEach(x => st.on[x.id] = true); const r = list.map(x => ({ t: x, ok: true, backup: { sim: 1 } })); if (opts.restore) r.point = { ok: true }; return r },
     async revert(list) { await sleep(450); list.forEach(x => st.on[x.id] = false); return list.map(x => ({ t: x, ok: true })) },
     async scan() { await sleep(1100); return { ...SAMPLE.clean } },
     async clean(ids) { await sleep(1600); const freed = ids.reduce((a, id) => a + (SAMPLE.clean[id] || 0), 0); ids.forEach(id => SAMPLE.clean[id] = id === 'temp' ? 3.1e7 : 0); return { freed, failed: 0 } },
@@ -2221,6 +2386,7 @@ const S = {
 };
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => S.B && S.B.save(S.store), 300) };
+const saveNow = () => { clearTimeout(saveT); return S.B?.save(S.store) };   // for backups: don't risk losing them if the PC goes off
 const log = (a, s) => { S.store.hist.unshift({ t: new Date().toISOString(), a, s }); S.store.hist.length = Math.min(S.store.hist.length, 80); save() };
 
 // ---------- toasts & modal ----------
@@ -2376,11 +2542,15 @@ function checkCard() {
       <p class="note">${C.length > 1 ? 'Green arrows mean better than your first check. ' : 'This is your starting point. Apply tweaks, restart, then run it again to see the difference. '}These numbers show how busy and responsive Windows is; they are not an FPS benchmark.</p>`
     : '<p class="sub" style="margin-top:8px">Measure how responsive Windows is right now, in about 10 seconds. Run it again after optimizing to see the difference.</p>'}`;
 }
+// Tweaks Velox turned on that read as off now: a Windows update or another program changed them back.
+const lost = () => !S.B?.live || !S.stOk || S.busy.size ? [] : TWEAKS.filter(t => S.store.tw[t.id] && !S.on[t.id] && unlocked(t.tier) && !(S.store.lostHide || []).includes(t.id));
+const lostCard = () => { const l = lost(); return !l.length ? '' :
+  `<div class="banner warn" id="lost">${ico('restart')}<span>${l.length === 1 ? '1 tweak you turned on is off again.' : `${l.length} tweaks you turned on are off again.`} Windows updates sometimes reset them.</span><button class="btn sm" data-act="lost-hide">Leave them</button><button class="btn sm pri" data-act="lost-fix">Put back</button></div>` };
 function pageHome() {
   const sc = score(), left = pending().length, junk = S.junk ? Object.values(S.junk).reduce((a, b) => a + b, 0) : null;
   const rp = S.store.restore, circ = 2 * Math.PI * 27;
   const u = S.user?.name || S.info?.user || 'Player';
-  return nyCard() + `<div class="top"><div><h1>Welcome back, ${esc(u)}</h1><p>${left ? `Your PC scores ${sc}. ${left} recommended tweak${left > 1 ? 's are' : ' is'} waiting.` : `Your PC scores ${sc}. Every recommended tweak is on.`}</p></div>
+  return nyCard() + lostCard() + `<div class="top"><div><h1>Welcome back, ${esc(u)}</h1><p>${left ? `Your PC scores ${sc}. ${left} recommended tweak${left > 1 ? 's are' : ' is'} waiting.` : `Your PC scores ${sc}. Every recommended tweak is on.`}</p></div>
     <div class="acts"><button class="btn" data-act="restore">${ico('shieldck')} Create restore point</button><button class="btn pri" data-act="optimize">${ico('bolt')} Optimize now</button></div></div>
   <div class="grid">
     <div class="card tile"><div class="tt"><div class="ic">${ico('gauge')}</div><h3>Performance score</h3></div>
@@ -2511,7 +2681,7 @@ function pageStartup() {
 
 // ---------- backups ----------
 function pageBackups() {
-  const rp = S.store.restore, tw = Object.entries(S.store.tw).map(([id, b]) => [TWEAKS.find(t => t.id === id), b]).filter(x => x[0]);
+  const rp = S.store.restore, tw = Object.entries(S.store.tw).map(([id, b]) => [findTweak(id), b]).filter(x => x[0]);
   return `<div class="top"><div><h1>Backups</h1><p>Velox saves the original value of every setting before changing it. For bigger safety nets, create a Windows restore point.</p></div>
       <div class="acts"><button class="btn" data-act="export">${ico('arrow')} Export setup</button><button class="btn" data-act="import">${ico('plus')} Import setup</button><button class="btn pri" data-act="restore">${ico('shieldck')} Create restore point</button></div></div>
     <div class="grid"><div class="card s2"><div class="ch"><h2>${ico('undo')} Changes Velox can undo</h2><div class="r"><button class="btn sm" data-act="undo-all" ${tw.length ? '' : 'disabled'}>Undo all</button></div></div>
@@ -2524,11 +2694,11 @@ function pageBackups() {
 // ---------- firmware ----------
 function pageFirmware() {
   const i = S.info; if (!i) return '';
-  const r = i.ram, slow = r.rated && r.speed && r.speed < r.rated * .97, age = (Date.now() - Date.parse(i.board.date)) / 864e5 / 30.4;
+  const r = i.ram, slow = r.rated && r.speed && r.speed < r.rated * .97, age = i.board.date ? (Date.now() - Date.parse(i.board.date)) / 864e5 / 30.4 : 0;
   const ddr = r.type === 34 ? 'DDR5' : r.type === 26 ? 'DDR4' : 'memory';
   const checks = [
     [slow ? 'warn' : 'ok', 'mem', `Memory at ${r.speed || '?'} MT/s`, slow ? `Your ${ddr} is rated for ${r.rated} MT/s. Turn on XMP, EXPO or DOCP in the BIOS memory settings to get the speed you paid for. This is often the biggest free FPS gain.` : `Running at its rated speed${r.rated ? ` of ${r.rated} MT/s` : ''}. ${r.sticks} module${r.sticks > 1 ? 's' : ''}${r.maker ? ' from ' + r.maker : ''}.`],
-    [age > 18 ? 'warn' : 'ok', 'chip', `BIOS ${i.board.bios} from ${new Date(i.board.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`, age > 18 ? `Over ${Math.floor(age / 12) || 1} year old. Check ${i.board.maker}'s support page for the ${i.board.model}: newer BIOS versions often improve memory stability and CPU boost.` : `Recent firmware for your ${i.board.maker} ${i.board.model}.`],
+    [age > 18 ? 'warn' : 'ok', 'chip', `BIOS ${i.board.bios}${i.board.date ? ' from ' + new Date(i.board.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : ''}`, age > 18 ? `Over ${Math.floor(age / 12) || 1} year old. Check ${i.board.maker}'s support page for the ${i.board.model}: newer BIOS versions often improve memory stability and CPU boost.` : `Recent firmware for your ${i.board.maker} ${i.board.model}.`],
     [i.fw === 'UEFI' ? 'ok' : 'warn', 'shield', i.fw === 'UEFI' ? 'Booting in UEFI mode' : 'Booting in legacy mode', i.fw === 'UEFI' ? 'Required for Resizable BAR and Secure Boot.' : 'Resizable BAR and Secure Boot need UEFI mode with CSM turned off.'],
     [i.secureBoot ? 'ok' : 'warn', 'lock', `Secure Boot ${i.secureBoot ? 'on' : 'off'}`, i.secureBoot ? 'Some anti-cheat systems (for example in VALORANT and Battlefield) require it.' : 'Some anti-cheat systems require Secure Boot. Turn it on in the BIOS boot settings.'],
     [i.cpu.virt ? 'ok' : 'mu', 'cpu', `Virtualization ${i.cpu.virt ? 'on' : 'off'}`, i.cpu.virt ? 'Needed for WSL, Android apps and some anti-cheat. Leave it on.' : 'Only needed for WSL, emulators and some anti-cheat. Turn on SVM or VT-x in the BIOS if you use them.'],
@@ -2759,11 +2929,11 @@ const CS_CATS = {
   explorer: ["Průzkumník a plocha", "Čistší a rychlejší Průzkumník, nabídka Start, hlavní panel a přihlašovací obrazovka."],
 };
 const CS_PRESETS = { balanced: ["Vyvážený", ["Hra běží s nadprůměrnou prioritou", "Vše ostatní beze změny"]], performance: ["Výkon", ["Hra běží s vysokou prioritou", "Plán Vysoký výkon během hraní"]], extreme: ["Extrém", ["Vše z Výkonu", "Prohlížeče, Spotify a launchery dostanou nižší prioritu"]] };
-const CS_CLEAN = { temp: ["Dočasné soubory", "Zbytky po aplikacích a instalátorech ve složce temp."], dx: ["Mezipaměť shaderů DirectX", "Obnoví se sama. Vyčištění opraví sekání po aktualizaci ovladače; první zápas poté se může zadrhnout."], nv: ["Mezipaměť shaderů NVIDIA", "Totéž pro ovladače NVIDIA. Může narůst na mnoho gigabajtů."], amd: ["Mezipaměť shaderů AMD", "Totéž pro ovladače AMD."], crash: ["Výpisy pádů a hlášení chyb", "Výpisy paměti a hlášení uložená po pádech aplikací."], wintemp: ["Dočasné soubory Windows", "Systémová složka temp. Vyžaduje oprávnění správce."], wu: ["Stažené aktualizace Windows", "Instalační soubory již nainstalovaných aktualizací. Vyžaduje oprávnění správce."], recycle: ["Koš", "Trvale smaže vše v Koši."] };
+const CS_CLEAN = { temp: ["Dočasné soubory", "Zbytky po aplikacích a instalátorech starší než 24 hodin."], dx: ["Mezipaměť shaderů DirectX", "Obnoví se sama. Vyčištění opraví sekání po aktualizaci ovladače; první zápas poté se může zadrhnout."], nv: ["Mezipaměť shaderů NVIDIA", "Totéž pro ovladače NVIDIA. Může narůst na mnoho gigabajtů."], amd: ["Mezipaměť shaderů AMD", "Totéž pro ovladače AMD."], crash: ["Výpisy pádů a hlášení chyb", "Výpisy paměti a hlášení uložená po pádech aplikací."], wintemp: ["Dočasné soubory Windows", "Systémová složka temp. Vyžaduje oprávnění správce."], wu: ["Stažené aktualizace Windows", "Instalační soubory již nainstalovaných aktualizací. Vyžaduje oprávnění správce."], recycle: ["Koš", "Trvale smaže vše v Koši."] };
 const CS_PROFILES = { competitive: ["Soutěžní FPS", "Nejvyšší a nejstabilnější snímky: napájení, plánování CPU, GPU a aplikace na pozadí."], input: ["Nízká latence vstupu", "Okamžitá odezva myši a klávesnice a žádná nechtěná okna uprostřed boje."], streaming: ["Streamování a nahrávání", "Stream nic nepřeruší: žádné probouzení, restarty, ztišování hovorů ani vyskakovací okna."], privacy: ["Maximální soukromí", "Všechny úpravy soukromí, které nevypnou nic, co byste postrádali."], clean: ["Čistá plocha", "Bez reklam, návrhů, widgetů a nepořádku ve Windows, Startu a Průzkumníku."] };
 const CS_NAV = { home: "Domů", backups: "Zálohy", plans: "Plány", settings: "Nastavení", "game-mode": "Herní režim", cleaner: "Čištění", startup: "Aplikace po spuštění", firmware: "BIOS a firmware" };
 const CS_CHECKS = { pace: ["Plynulost snímků", "Jak rovnoměrně přicházejí snímky. Nižší je plynulejší."], timer: ["Rozlišení časovače", "Jak přesně Windows budí vlákna. Nižší znamená menší zpoždění vstupu."], procs: ["Procesy na pozadí", "Programy, které právě běží. Méně nechá víc pro hru."], startup: ["Aplikace po spuštění", "Aplikace, které startují s Windows."], ram: ["Využitá RAM", "Paměť použitá před spuštěním hry."], cpu: ["CPU v klidu", "Zátěž, když nic neděláte."], ping: ["Ping", "Nejlepší ping na Cloudflare, Google nebo Quad9."] };
-const CS_TOUR = [["Vítejte ve Veloxu", "Připravíme vaše PC na hraní. Zabere to asi minutu a všechno jde později vrátit."], ["Optimalizace jedním klikem", "Optimalizovat zapne doporučené úpravy. Nejdřív uvidíte seznam a můžete cokoli odškrtnout. Každá změna se uloží do Záloh, takže ji jde vrátit."], ["Vyberte profil", "Profily na Domovské stránce nastaví Velox podle toho, co děláte: soutěžní FPS, nízká latence, streamování, soukromí nebo čistá plocha."], ["Herní režim funguje sám", "Velox pozná hru, když se spustí, dá jí prioritu a po ukončení vše vrátí. Během hraní nemusíte nic klikat."], ["Uvidíte rozdíl", "Spusťte teď Kontrolu systému a pak znovu po optimalizaci a restartu. Velox ukáže, co se zlepšilo."], ["Najdete cokoli", "Ctrl+K prohledá všech 350 úprav a nastavení. Lišta, spuštění s Windows a automatické čištění jsou v Nastavení."]];
+const CS_TOUR = [["Vítejte ve Veloxu", "Připravíme vaše PC na hraní. Zabere to asi minutu a všechno jde později vrátit."], ["Optimalizace jedním klikem", "Optimalizovat zapne doporučené úpravy. Nejdřív uvidíte seznam a můžete cokoli odškrtnout. Každá změna se uloží do Záloh, takže ji jde vrátit."], ["Vyberte profil", "Profily na Domovské stránce nastaví Velox podle toho, co děláte: soutěžní FPS, nízká latence, streamování, soukromí nebo čistá plocha."], ["Herní režim funguje sám", "Velox pozná hru, když se spustí, dá jí prioritu a po ukončení vše vrátí. Během hraní nemusíte nic klikat."], ["Uvidíte rozdíl", "Spusťte teď Kontrolu systému a pak znovu po optimalizaci a restartu. Velox ukáže, co se zlepšilo."], ["Najdete cokoli", "Ctrl+K prohledá všechny úpravy a nastavení. Lišta, spuštění s Windows a automatické čištění jsou v Nastavení."]];
 
 const CS = {
   "General": "Obecné", "Tools": "Nástroje", "Optimize": "Optimalizace", "Sections": "Sekce", "Open menu": "Otevřít nabídku",
@@ -2821,9 +2991,15 @@ const CS = {
   ", or Fullscreen at the same resolution. Black bars at the sides? Open NVIDIA Control Panel, Adjust desktop size and position, and pick Full-screen with scaling on the GPU.": ", nebo Celou obrazovku ve stejném rozlišení. Černé pruhy po stranách? Otevřete Ovládací panel NVIDIA, Upravit velikost a polohu plochy, a zvolte Celá obrazovka se škálováním na GPU.",
   "Booting in UEFI mode": "Spouští se v režimu UEFI", "Required for Resizable BAR and Secure Boot.": "Nutné pro Resizable BAR a Secure Boot.", "Secure Boot on": "Secure Boot zapnutý", "Secure Boot off": "Secure Boot vypnutý", "Some anti-cheat systems (for example in VALORANT and Battlefield) require it.": "Některé anti-cheaty (například ve VALORANT a Battlefieldu) ho vyžadují.", "Virtualization on": "Virtualizace zapnutá", "Virtualization off": "Virtualizace vypnutá", "Needed for WSL, Android apps and some anti-cheat. Leave it on.": "Potřebné pro WSL, aplikace pro Android a některé anti-cheaty. Nechte zapnuté.", "Resizable BAR": "Resizable BAR",
   "Lets the CPU reach all of the video memory at once. Turn on \"Above 4G decoding\" and \"Re-Size BAR\" in the BIOS, then confirm in your GPU software.": "CPU může najednou přistupovat k celé paměti grafiky. V BIOSu zapněte „Above 4G decoding“ a „Re-Size BAR“ a ověřte to v softwaru GPU.",
+  "This is a standard Windows account": "Toto je běžný účet Windows", "That's fine. When a tweak needs administrator rights, Windows asks for an administrator's password, and the change is still made for your account.": "To nevadí. Když úprava potřebuje práva správce, Windows se zeptají na heslo správce a změna se přesto provede pro váš účet.",
+  "This is a standard Windows account. Keep Velox open like this: Windows asks for an administrator's password when a tweak needs it.": "Toto je běžný účet Windows. Nechte Velox otevřený takto: když úprava potřebuje správce, Windows se zeptají na jeho heslo.", "Wait until the current change is finished.": "Počkejte, až se dokončí právě probíhající změna.",
+  "Put your tweaks back": "Vrátit vaše úpravy", "Put back": "Vrátit zpět", "Leave them": "Nechat být", "1 tweak you turned on is off again. Windows updates sometimes reset them.": "1 zapnutá úprava je zase vypnutá. Aktualizace Windows je někdy vrátí.",
   "Loading Velox…": "Načítám Velox…", "Reading your system…": "Čtu váš systém…", "Loading…": "Načítám…",
 };
 const CS_RX = [
+  [/^(\d+) tweaks you turned on are off again\. Windows updates sometimes reset them\.$/, "Zapnuté úpravy, které jsou zase vypnuté: $1. Aktualizace Windows je někdy vrátí."],
+  [/^(.+) is how Windows comes by default, so there is nothing to undo\.$/, "$1: takto je to ve Windows od začátku, není co vracet."],
+  [/^(.*)Windows could not create the restore point, but every original value is saved in Backups\.(.*)$/, "$1Windows nedokázaly vytvořit bod obnovení, ale všechny původní hodnoty jsou uložené v Zálohách.$2"],
   [/^(\d+) of (\d+) tweaks on$/, "Zapnuto $1 z $2 úprav"], [/^(\d+)\/(\d+) on$/, "$1/$2 zapnuto"], [/^(\d+) tweaks included$/, "$1 úprav v ceně"], [/^(\d+) tweaks$/, "$1 úprav"], [/^(\d+) games$/, "$1 her"],
   [/^(\d+) quick wins left$/, "zbývá $1 rychlých vylepšení"], [/^Apply (\d+) recommended$/, "Použít $1 doporučených"], [/^Unlock (\d+) more$/, "Odemknout dalších $1"], [/^Clean ([\d.,]+ ?[KMGT]?B)$/, "Vyčistit $1"],
   [/^Your PC scores (\d+)\. (\d+) recommended tweaks? (?:are|is) waiting\.$/, "Vaše PC má skóre $1. Čeká $2 doporučených úprav."], [/^Your PC scores (\d+)\. Every recommended tweak is on\.$/, "Vaše PC má skóre $1. Všechny doporučené úpravy jsou zapnuté."],
@@ -2886,13 +3062,17 @@ async function applyList(list, opts) {
   const good = res.filter(x => x.ok);
   good.forEach(x => { S.on[x.t.id] = true; if (!S.store.tw[x.t.id]) S.store.tw[x.t.id] = { at: Date.now(), ...x.backup } });
   list.forEach(t => S.busy.delete(t.id));
+  if (S.store.lostHide) S.store.lostHide = S.store.lostHide.filter(id => !good.some(x => x.t.id === id));
+  if (good.length) saveNow();
   if (good.length) log('apply', good.length === 1 ? `Applied: ${good[0].t.name}` : `Applied ${good.length} tweaks`);
   refreshStatus();
   render();
   return res;
 }
+// Off by choice, but Velox has no saved original and Windows' own default is the same as "on": there is nothing to switch back.
+const isDefault = t => !S.store.tw[t.id] && (t.kind === 'pcfg' ? t.v === t.d : !t.kind && t.reg.every(o => o[4] !== null && String(o[3]) === String(o[4])));
 async function toggleTweak(id) {
-  const t = TWEAKS.find(x => x.id === id);
+  const t = findTweak(id);
   if (!t || S.busy.has(id) || !S.B) return;
   if (!S.on[id] && !unlocked(t.tier)) return upgrade(t.tier);
   if (!S.on[id]) {
@@ -2900,11 +3080,17 @@ async function toggleTweak(id) {
     res[0].ok ? toast(`Applied: ${t.name}.${afterNote([t])}`) : toast(failMsg(res), 1);
     return;
   }
+  if (isDefault(t)) return toast(`${t.name} is how Windows comes by default, so there is nothing to undo.`);
+  undoTweak(id);
+}
+async function undoTweak(id) {
+  const t = findTweak(id);
+  if (!t || S.busy.has(id) || !S.B) return;
   S.busy.add(id); render();
   let res;
   try { res = await S.B.revert([t], { [id]: S.store.tw[id] }) } catch (e) { res = [{ ok: false, err: e.message }] }
   S.busy.delete(id);
-  if (res[0].ok) { S.on[id] = false; delete S.store.tw[id]; log('revert', `Reverted: ${t.name}`); toast(`Reverted: ${t.name}.`) }
+  if (res[0].ok) { S.on[id] = false; delete S.store.tw[id]; saveNow(); log('revert', `Reverted: ${t.name}`); toast(`Reverted: ${t.name}.`) }
   else toast(failMsg(res), 1);
   refreshStatus(); render();
 }
@@ -2933,14 +3119,15 @@ function optimize(list = pending(), title = 'Optimize this PC', lockedN = locked
     s.dataset.lock = 1;
     s.querySelector('.modal').innerHTML = `<h2>Optimizing…</h2><p class="sub">Applying ${chosen.length} tweaks. ${adm ? 'Approve the Windows prompt if it appears.' : ''}</p><div id="steps">${(restore ? ['Creating a restore point'] : []).concat(chosen.map(t => t.name)).map(n => `<div class="step"><span class="sp"></span>${esc(n)}</div>`).join('')}</div>`;
     const res = await applyList(chosen, { restore });
-    if (restore) log('restore', 'Restore point created before optimizing');
+    const point = !restore || !!res.point?.ok;
+    if (restore && point) log('restore', 'Restore point created before optimizing');
     const box = $('#steps', s); if (!box) return;
     const rows = [...box.children];
-    if (restore) { const r = rows.shift(); r.className = 'step done'; r.querySelector('.sp').outerHTML = ico('check') }
+    if (restore) { const r = rows.shift(); r.className = 'step ' + (point ? 'done' : 'bad'); r.querySelector('.sp').outerHTML = ico(point ? 'check' : 'x') }
     res.forEach((x, k) => { rows[k].className = 'step ' + (x.ok ? 'done' : 'bad'); rows[k].querySelector('.sp').outerHTML = ico(x.ok ? 'check' : 'x') });
     const good = res.filter(x => x.ok);
     s.querySelector('h2').textContent = good.length === res.length ? 'All done' : `${good.length} of ${res.length} applied`;
-    s.querySelector('.sub').textContent = (good.length < res.length ? failMsg(res) + ' ' : '') + afterNote(good.map(x => x.t)).trim();
+    s.querySelector('.sub').textContent = (good.length < res.length ? failMsg(res) + ' ' : '') + (point ? '' : 'Windows could not create the restore point, but every original value is saved in Backups. ') + afterNote(good.map(x => x.t)).trim();
     s.querySelector('.modal').insertAdjacentHTML('beforeend', '<div class="acts"><button class="btn pri" data-a="no">Done</button></div>');
     delete s.dataset.lock;
   });
@@ -2953,11 +3140,12 @@ async function applyCat(cat) {
   good.length === res.length ? toast(`Applied ${good.length} tweaks.${afterNote(list)}`) : toast(`${good.length} of ${res.length} applied. ${failMsg(res)}`, 1);
 }
 async function undoAll() {
-  const ids = Object.keys(S.store.tw), list = ids.map(id => TWEAKS.find(t => t.id === id)).filter(Boolean);
+  const ids = Object.keys(S.store.tw).reverse(), list = ids.map(findTweak).filter(Boolean);
   if (!list.length || !await ask('Undo every Velox change?', `${list.length} settings go back to the values they had before Velox changed them.`, 'Undo all')) return;
   list.forEach(t => S.busy.add(t.id)); render();
   let res; try { res = await S.B.revert(list, S.store.tw) } catch (e) { res = list.map(t => ({ t, ok: false, err: e.message })) }
   res.forEach(x => { S.busy.delete(x.t.id); if (x.ok) { S.on[x.t.id] = false; delete S.store.tw[x.t.id] } });
+  saveNow();
   log('revert', `Undid ${res.filter(x => x.ok).length} changes`);
   res.every(x => x.ok) ? toast('All Velox changes were undone.') : toast(failMsg(res), 1);
   refreshStatus(); render();
@@ -3007,7 +3195,11 @@ async function ping() {
 
 // ---------- game boost ----------
 const notify = body => { if (S.notify === 'granted') S.D?.notification?.show({ body }).catch(() => {}) };
-async function boost(g) {
+let gmQueue = Promise.resolve();
+const gmRun = fn => (gmQueue = gmQueue.then(fn).catch(() => {}));
+const boost = g => gmRun(() => doBoost(g)), unboost = () => gmRun(doUnboost);
+async function doBoost(g) {
+  if (S.game?.pid !== g.pid || S.boosted?.pid === g.pid || !S.store.gm.on) return;   // the game already closed again
   const gm = { ...S.store.gm }, name = gameOf(g.exe).name, notes = [];
   if (!unlocked(PRESETS[gm.preset]?.tier)) gm.preset = 'balanced';
   const pr = await S.B.prio(g.pid, gm.preset === 'balanced' ? 'AboveNormal' : 'High');
@@ -3019,15 +3211,17 @@ async function boost(g) {
   if (gm.preset === 'extreme') { await S.B.prioNames(BG_APPS, 'BelowNormal'); b.bg = true; notes.push('background apps lowered') }
   b.note = notes.join(' · ');
   S.boosted = b;
+  if (b.prevScheme || b.bg) { S.store.boost = { scheme: b.prevScheme, bg: b.bg }; saveNow() }
   log('game', `${name} started: ${b.note}`);
   notify(`${name} detected. Velox Game Mode: ${b.note}.`);
   updGame();
 }
-async function unboost() {
+async function doUnboost() {
   const b = S.boosted; if (!b) return;
   S.boosted = null;
   if (b.prevScheme) await S.B.power(b.prevScheme).catch(() => {});
-  if (b.bg) await S.B.prioNames(BG_APPS, 'Normal');
+  if (b.bg) await S.B.prioNames(BG_APPS, 'Normal').catch(() => {});
+  S.store.boost = null; saveNow();
   log('game', `${b.name} closed: settings restored`);
   updGame();
 }
@@ -3057,20 +3251,41 @@ const updRes = () => { const c = $('#rescard'); if (c) c.innerHTML = resCard() }
 function onGame(g) {
   const prev = S.game; S.game = g;
   if (!S.resTry) resOnGame(g);
-  if (prev && S.boosted) unboost();
+  if (prev) unboost();
   if (g && S.store.gm.on) boost(g);
   if (g?.path && !(g.path in S.icons)) { S.icons[g.path] = null; S.B.icon(g.path).then(v => { S.icons[g.path] = v; updGame() }) }
-  updGame(); renderNav();
+  updGame(); renderNav(); setLite();
 }
 const updGame = () => { const c = $('#gcard'); if (c) c.innerHTML = gameCard() };
 
+// ---------- light mode ----------
+// Nobody looks at the live charts while a game is in front or the window is hidden, so Velox stops measuring and drawing then.
+// Velox.exe reports the window state; in a browser window the page works it out itself.
+const win = { vis: true, act: true };
+const wantLite = () => !win.vis || (!!S.game && !win.act);
+function setLite() {
+  const on = !!S.B?.live && wantLite();
+  if (on === !!S.lite) return;
+  S.lite = on;
+  document.documentElement.classList.toggle('lite', on);
+  S.B.mode?.(on ? 'lite' : 'full');
+  window.veloxHost?.lite?.(on).catch(() => {});
+  if (!on) { S.hist = { cpu: [], gpu: [], ram: [] }; render() }
+}
+window.__veloxWindow = (vis, act) => { win.host = 1; win.vis = !!vis; win.act = !!act; setLite() };
+for (const ev of ['focus', 'blur', 'visibilitychange']) (ev === 'visibilitychange' ? document : window).addEventListener(ev, () => {
+  if (win.host) return;
+  win.vis = !document.hidden; win.act = document.hasFocus(); setLite();
+});
+
 // ---------- live data ----------
 function onData(d) {
+  if (d.lite) { if ((d.game?.pid || 0) !== (S.game?.pid || 0)) onGame(d.game); return }
   S.now = d;
   for (const k of ['cpu', 'gpu', 'ram']) { const a = S.hist[k]; a.push(d[k] ?? 0); if (a.length > 60) a.shift() }
   if (d.procs) S.procs = d.procs;
   if ((d.game?.pid || 0) !== (S.game?.pid || 0)) onGame(d.game);
-  if (S.page !== 'home') return;
+  if (S.page !== 'home' || S.lite) return;
   const r = readout(); const rv = $('#rv'), rm = $('#rm');
   if (rv) { rv.textContent = r.v; rm.innerHTML = r.meta }
   drawChart();
@@ -3128,6 +3343,12 @@ async function start(B) {
     if (S.store.plan !== 'free' && await isRevoked(S.store.license)) S.store.plan = 'free';
     if (!S.store.res?.rules) S.store.res = { rules: {}, active: null };
     if (S.store.lang === 'cs') applyCzech();
+    if (S.store.boost) {   // Velox or the PC stopped while a game was boosted: put the power plan and priorities back
+      const b = S.store.boost; S.store.boost = null;
+      if (b.scheme) await B.power(b.scheme).catch(() => {});
+      if (b.bg) await B.prioNames(BG_APPS, 'Normal').catch(() => {});
+      saveNow();
+    }
     if (S.store.res.active) { try { await B.restoreRes() } catch (e) {} S.store.res.active = null }
     if (!unlocked(PRESETS[S.store.gm.preset]?.tier)) S.store.gm.preset = 'balanced';
     const infoP = B.info();
@@ -3135,8 +3356,10 @@ async function start(B) {
     render();
     S.info = await infoP;
     render();
+    await B.mode?.('full');
     B.agent(onData, (k, m) => { S.err = m; render() });
-    if (B.live) { checkUpdate(); checkRevoked(); setTimeout(autoClean, 60e3); setInterval(autoClean, 30 * 60e3) }
+    setLite();
+    if (B.live) { checkUpdate(); checkRevoked(); setInterval(() => { if (!S.game) { checkUpdate(); checkRevoked() } }, 6 * 3600e3); setTimeout(autoClean, 60e3); setInterval(autoClean, 30 * 60e3) }
     if (!S.store.tourDone && !S.store.hist.length && !Object.keys(S.store.tw).length && !window.VELOX_DEMO) setTimeout(() => startTour(0), 600);
     { const seen = S.store.seenVer, existing = seen || S.store.hist.length || Object.keys(S.store.tw).length;
       if (existing && seen !== APP_VERSION && !window.VELOX_DEMO) setTimeout(() => whatsNew(seen || '1.6'), 1000);
@@ -3144,7 +3367,7 @@ async function start(B) {
     if (B.live && S.info && !S.info.admin && !S.store.adminHide && !window.VELOX_DEMO) setTimeout(adminPrompt, 700);
     if (S.page === 'home' && S.store.nyHidden !== NY_YEAR && !window.VELOX_DEMO) setTimeout(confettiBurst, 400);
     B.games([...GAMES.map(g => g[0]), ...S.store.games]).catch(() => {});
-    const st = await B.status(); S.on = st.on; S.scheme = st.scheme;
+    const st = await B.status(); S.on = st.on; S.scheme = st.scheme; S.stOk = 1;
     render();
     scan(); loadStartup();
   } catch (e) { S.err = 'Velox could not start: ' + e.message; render() }
@@ -3156,7 +3379,7 @@ const TOUR = [
   ['layers', 'Pick a profile', 'Profiles on the Home page set Velox up for what you do: Competitive FPS, low-latency input, streaming, privacy or a clean desktop.'],
   ['pad', 'Game Mode works by itself', 'Velox spots your game when it starts, gives it priority and puts everything back when you quit. Nothing to click while you play.'],
   ['gauge', 'See the difference', 'Run the System check now, then again after optimizing and a restart. Velox shows what improved.'],
-  ['search', 'Find anything', 'Press Ctrl+K to search all 350 tweaks and settings. Tray, start with Windows and automatic cleaning are in Settings.'],
+  ['search', 'Find anything', 'Press Ctrl+K to search every tweak and setting. Tray, start with Windows and automatic cleaning are in Settings.'],
 ];
 function startTour(i = 0) {
   if ($('#scrim') && i === 0) return setTimeout(() => startTour(0), 1200);
@@ -3170,7 +3393,7 @@ function startTour(i = 0) {
     if (a === 'skip') return closeModal();
     if (a === 'back') return startTour(i - 1);
     if (a === 'next') return startTour(i + 1);
-    if (a === 'go') { closeModal(); location.hash = 'home'; setTimeout(optimize, 250) }
+    if (a === 'go') { closeModal(); location.hash = 'home'; setTimeout(() => optimize(), 250) }
   });
 }
 // ---------- automatic cleaning (only while Velox runs) ----------
@@ -3201,6 +3424,14 @@ function whatsNew(since) {
 // Shown at start when Velox runs without administrator rights.
 function adminPrompt() {
   if ($('#scrim')) return setTimeout(adminPrompt, 1500);
+  if (S.info && S.info.canElevate === false) {
+    const s = modal(`<div class="adm-ic">${ico('shield')}</div><h2>This is a standard Windows account</h2>
+      <p class="sub">That's fine. When a tweak needs administrator rights, Windows asks for an administrator's password, and the change is still made for your account.</p>
+      <label class="admchk"><input type="checkbox" id="adm-never"> Don't show this again</label>
+      <div class="acts"><button class="btn pri" data-a="later">Got it</button></div>`);
+    s.addEventListener('click', e => { if (!e.target.closest('[data-a="later"]')) return; if ($('#adm-never')?.checked) { S.store.adminHide = 1; save() } closeModal() });
+    return;
+  }
   const can = !!window.veloxHost?.restartAdmin;
   const s = modal(`<div class="adm-ic">${ico('shield')}</div><h2>Run Velox as administrator</h2>
     <p class="sub">It's better to open Velox as administrator. Many tweaks change system settings, and with admin rights they apply straight away, without a Windows prompt for each change.</p>
@@ -3419,14 +3650,15 @@ const ACT = {
     s.addEventListener('click', e => { if (e.target.closest('[data-a="back"]')) done() });
   },
   'ny-hide': () => { S.store.nyHidden = NY_YEAR; save(); render() },
-  optimize, scan, clean, ping, unlicense, 'undo-all': undoAll, signout: () => signOut(),
+  optimize: () => optimize(), 'lost-fix': () => optimize(lost(), 'Put your tweaks back', 0),
+  'lost-hide': () => { S.store.lostHide = [...new Set([...(S.store.lostHide || []), ...lost().map(t => t.id)])]; save(); render() }, scan: () => scan(), clean: () => clean(), ping: () => ping(), unlicense: () => unlicense(), 'undo-all': () => undoAll(), signout: () => signOut(),
   'auth-eye': () => { AUTH.show = !AUTH.show; document.querySelectorAll('#auth [data-pw]').forEach(i => i.type = AUTH.show ? 'text' : 'password') },
   restore: () => restorePoint(true), 'restore-list': () => restorePoint(false),
   'startup-refresh': () => { S.startup = null; render(); loadStartup() },
   'apply-cat': el => applyCat(el.dataset.cat),
   'set-tray': async () => { if (!S.hostCfg) return; try { S.hostCfg = await window.veloxHost.setConfig({ ...S.hostCfg, tray: !S.hostCfg.tray }); toast(S.hostCfg.tray ? 'Velox keeps running in the tray when you close it.' : 'Closing the window now quits Velox.') } catch (e) { toast(e.message, 1) } render() },
   'set-autostart': async () => { if (!S.hostCfg) return; try { S.hostCfg = await window.veloxHost.setConfig({ ...S.hostCfg, autostart: !S.hostCfg.autostart }); toast(S.hostCfg.autostart ? 'Velox starts with Windows, quietly in the tray.' : 'Velox no longer starts with Windows.') } catch (e) { toast(e.message, 1) } render() },
-  'set-lang': el => { const l = el.dataset.lang; if ((S.store.lang || 'en') === l) return; S.store.lang = l; S.B.save(S.store); setTimeout(() => location.reload(), 400) },
+  'set-lang': async el => { const l = el.dataset.lang; if ((S.store.lang || 'en') === l) return; if (S.busy.size || S.scanning) return toast('Wait until the current change is finished.'); S.store.lang = l; try { await saveNow() } catch (e) {} location.reload() },
   'set-clean': el => { S.store.autoclean = { ...(S.store.autoclean || {}), every: el.dataset.every }; save(); render(); autoClean() },
   syscheck: async () => {
     if (S.checking) return; S.checking = true; const up = () => { const c = $('#syscheck'); if (c) c.innerHTML = checkCard() }; up();
@@ -3457,7 +3689,7 @@ const ACT = {
       if (d?.app !== 'Velox' || !Array.isArray(d.tweaks)) return toast('That file is not a Velox setup.', 1);
       if (Array.isArray(d.games)) { d.games.filter(g => typeof g === 'string' && /^[\w .+-]{2,60}$/.test(g)).forEach(g => { if (!S.store.games.includes(g)) S.store.games.push(g) }); S.B.games([...GAMES.map(g => g[0]), ...S.store.games]).catch(() => {}) }
       if (d.gm && PRESETS[d.gm.preset]) S.store.gm.preset = unlocked(PRESETS[d.gm.preset].tier) ? d.gm.preset : S.store.gm.preset;
-      if (d.res && typeof d.res === 'object') Object.entries(d.res).forEach(([exe, r]) => { if (r && +r.w > 0 && +r.h > 0) S.store.res.rules[exe] = { w: +r.w, h: +r.h } });
+      if (d.res && typeof d.res === 'object') Object.entries(d.res).forEach(([exe, r]) => { if (/^[\w .+-]{2,60}$/.test(exe) && r && +r.w >= 640 && +r.h >= 480) S.store.res.rules[exe] = { w: +r.w, h: +r.h } });
       save();
       const list = d.tweaks.map(id => TWEAKS.find(t => t.id === id)).filter(t => t && !S.on[t.id]);
       if (!list.length) { render(); return toast('Everything in that setup is already on.') }
@@ -3504,7 +3736,7 @@ document.addEventListener('click', e => {
   else if (d.su) toggleStartup(+d.su);
   else if (d.preset) { S.store.gm.preset = d.preset; save(); render() }
   else if (d.rmg) { S.store.games = S.store.games.filter(x => x !== d.rmg); save(); S.B.games([...GAMES.map(g => g[0]), ...S.store.games]); render() }
-  else if (d.undo) toggleTweak(d.undo);
+  else if (d.undo) undoTweak(d.undo);
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; $('#twl').innerHTML = twList(S.page) } });
 document.addEventListener('submit', e => {
